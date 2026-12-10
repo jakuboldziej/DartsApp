@@ -27,4 +27,25 @@ Projekt realizowany w ramach pracy licencjackiej (specjalizacja: Programista w c
 
 ## Struktura
 
-Monorepo: `apps/web`, `apps/api`, `packages/shared` (w przygotowaniu).
+Monorepo oparte na pnpm workspaces:
+
+| Pakiet | Opis |
+| --- | --- |
+| `apps/web` | front-end (React, Vite) |
+| `apps/api` | back-end (Express, Socket.IO) |
+| `packages/shared` | kod wspólny: typy, schematy, silnik reguł gry |
+
+## Uruchomienie
+
+Wymagany Node.js 22.18+ i pnpm (przez Corepack: `corepack enable`).
+
+```bash
+pnpm install
+pnpm dev
+```
+
+| Skrypt | Działanie |
+| --- | --- |
+| `pnpm dev` | front-end i API równolegle w trybie deweloperskim |
+| `pnpm build` | build wszystkich pakietów |
+| `pnpm typecheck` | sprawdzenie typów we wszystkich pakietach |
