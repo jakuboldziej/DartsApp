@@ -4,6 +4,8 @@ Chmurowa aplikacja webowa PWA do prowadzenia rozgrywek i turniejów w darta w cz
 
 Projekt realizowany w ramach pracy licencjackiej (specjalizacja: Programista w chmurze).
 
+Adres produkcyjny: [darts.oldziej.pl](https://darts.oldziej.pl)
+
 ## Funkcje
 
 - gry X01, Cricket i Around the Clock z synchronizacją stanu w czasie rzeczywistym
@@ -16,23 +18,24 @@ Projekt realizowany w ramach pracy licencjackiej (specjalizacja: Programista w c
 
 ## Technologie
 
-| Obszar | Technologie |
-| --- | --- |
-| Front-end | React, TypeScript, Vite, Tailwind CSS, TanStack Query, Zustand, Service Worker |
-| Back-end | Node.js, Express, TypeScript, Socket.IO, Zod |
-| Baza danych i cache | MongoDB (Mongoose), Redis |
-| Uwierzytelnianie i płatności | JWT, Argon2, OAuth 2.0 (Google), Stripe |
-| Testy | Vitest, Playwright |
-| Wdrożenie | Docker, GitHub Actions, własny serwer Linux, Amazon S3, Cloudflare |
+| Obszar                       | Technologie                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------- |
+| Front-end                    | React, TypeScript, Vite, Tailwind CSS, TanStack Query, Zustand, Service Worker                    |
+| Back-end                     | Node.js, Express, TypeScript, Socket.IO, Zod                                                      |
+| Baza danych i cache          | MongoDB (Mongoose), Redis                                                                         |
+| Uwierzytelnianie i płatności | JWT, Argon2, OAuth 2.0 (Google), Stripe                                                           |
+| Testy                        | Vitest, Playwright                                                                                |
+| Wdrożenie                    | Docker, GitHub Actions, własny serwer Linux, Cloudflare Tunnel (cloudflared), Amazon S3 (backupy) |
+| Sieć i bezpieczeństwo        | Cloudflare: DNS, CDN, WAF, ochrona DDoS                                                           |
 
 ## Struktura
 
 Monorepo oparte na pnpm workspaces:
 
-| Pakiet | Opis |
-| --- | --- |
-| `apps/web` | front-end (React, Vite) |
-| `apps/api` | back-end (Express, Socket.IO) |
+| Pakiet            | Opis                                          |
+| ----------------- | --------------------------------------------- |
+| `apps/web`        | front-end (React, Vite)                       |
+| `apps/api`        | back-end (Express, Socket.IO)                 |
 | `packages/shared` | kod wspólny: typy, schematy, silnik reguł gry |
 
 ## Uruchomienie
@@ -44,8 +47,12 @@ pnpm install
 pnpm dev
 ```
 
-| Skrypt | Działanie |
-| --- | --- |
-| `pnpm dev` | front-end i API równolegle w trybie deweloperskim |
-| `pnpm build` | build wszystkich pakietów |
-| `pnpm typecheck` | sprawdzenie typów we wszystkich pakietach |
+Przy commicie hook pre-commit (husky + lint-staged) uruchamia ESLint i Prettier na zmienionych plikach.
+
+| Skrypt                              | Działanie                                         |
+| ----------------------------------- | ------------------------------------------------- |
+| `pnpm dev`                          | front-end i API równolegle w trybie deweloperskim |
+| `pnpm build`                        | build wszystkich pakietów                         |
+| `pnpm typecheck`                    | sprawdzenie typów we wszystkich pakietach         |
+| `pnpm lint` / `pnpm lint:fix`       | ESLint (reguły z typami TypeScript, hooki Reacta) |
+| `pnpm format` / `pnpm format:check` | formatowanie Prettierem                           |
