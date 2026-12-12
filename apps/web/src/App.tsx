@@ -1,10 +1,12 @@
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@dartsapp/shared';
+import { useTranslation } from 'react-i18next';
 
-export const App = () => (
-  <main className='app'>
-    <h1>DartsApp</h1>
-    <p>
-      {SUPPORTED_LOCALES.join(' / ').toUpperCase()} · {DEFAULT_LOCALE}
-    </p>
-  </main>
-);
+export const App = () => {
+  const { t } = useTranslation();
+
+  return (
+    <main className='app'>
+      <h1>DartsApp</h1>
+      <p>{t('app.tagline')}</p>
+    </main>
+  );
+};
