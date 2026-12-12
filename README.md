@@ -54,5 +54,6 @@ Przy commicie hook pre-commit (husky + lint-staged) uruchamia ESLint i Prettier 
 | `pnpm dev`                          | front-end i API równolegle w trybie deweloperskim |
 | `pnpm build`                        | build wszystkich pakietów                         |
 | `pnpm typecheck`                    | sprawdzenie typów we wszystkich pakietach         |
+| `pnpm test` / `pnpm test:watch`     | testy Vitest we wszystkich pakietach              |
 | `pnpm lint` / `pnpm lint:fix`       | ESLint (reguły z typami TypeScript, hooki Reacta) |
 | `pnpm format` / `pnpm format:check` | formatowanie Prettierem                           |
