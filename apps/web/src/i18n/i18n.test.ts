@@ -13,7 +13,6 @@ test.each([
   expect(detectLocale(languages)).toBe(expected);
 });
 
-// Plural suffixes differ between languages (pl has _few and _many), so they are ignored.
 const keys = (node: object, prefix = ''): string[] =>
   Object.entries(node).flatMap(([key, value]: [string, unknown]) =>
     typeof value === 'object' && value !== null

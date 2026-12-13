@@ -14,5 +14,5 @@ void i18n.use(initReactI18next).init({
   lng: detectLocale(navigator.languages),
   fallbackLng: DEFAULT_LOCALE,
   supportedLngs: SUPPORTED_LOCALES,
-  interpolation: { escapeValue: false }, // React already escapes
+  interpolation: { escapeValue: false },
 });
