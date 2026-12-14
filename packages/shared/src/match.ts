@@ -39,8 +39,17 @@ export const legSchema = z.object({ turns: z.array(turnSchema) });
 
 export const setSchema = z.object({ legs: z.array(legSchema) });
 
+export const x01SettingsSchema = z.object({
+  startScore: z.literal([301, 501, 701]),
+  doubleIn: z.boolean(),
+  out: z.enum(['double', 'straight']),
+  legsToWin: z.int().min(1),
+  setsToWin: z.int().min(1),
+});
+
 export const matchSchema = z
   .object({
+    settings: x01SettingsSchema,
     sides: z.array(sideSchema).min(1),
     sets: z.array(setSchema),
   })
@@ -65,4 +74,5 @@ export type Dart = z.infer<typeof dartSchema>;
 export type Turn = z.infer<typeof turnSchema>;
 export type Leg = z.infer<typeof legSchema>;
 export type MatchSet = z.infer<typeof setSchema>;
+export type X01Settings = z.infer<typeof x01SettingsSchema>;
 export type Match = z.infer<typeof matchSchema>;

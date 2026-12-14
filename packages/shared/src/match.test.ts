@@ -3,7 +3,9 @@ import { dartSchema, matchSchema, playerSchema, turnSchema } from './match';
 
 const player = (id: string) => ({ id, name: `Player ${id}` });
 const turn = (playerId: string) => ({ playerId, darts: [{ segment: 20, multiplier: 3 }] });
+const settings = { startScore: 501, doubleIn: false, out: 'double', legsToWin: 3, setsToWin: 1 };
 const match = (sides: string[][], turns: object[] = []) => ({
+  settings,
   sides: sides.map((ids) => ({ players: ids.map(player) })),
   sets: [{ legs: [{ turns }] }],
 });
@@ -59,6 +61,7 @@ test.each([
   ['8 players', match('a b c d e f g h'.split(' ').map((id) => [id])), true],
   ['9 players', match('a b c d e f g h i'.split(' ').map((id) => [id])), false],
   ['no sides', match([]), false],
+  ['no settings', { ...match([['a']]), settings: undefined }, false],
   ['the same player twice', match([['a'], ['a']]), false],
   ['a turn of an unknown player', match([['a']], [turn('x')]), false],
 ])('match: %s', (_name, input, valid) => {

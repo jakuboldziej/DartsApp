@@ -1,8 +1,14 @@
 import { expect, test } from 'vitest';
-import type { Dart, Turn } from './match';
-import { playLeg, playTurn, x01SettingsSchema, type X01Settings } from './x01';
+import { x01SettingsSchema, type Dart, type Turn, type X01Settings } from './match';
+import { playLeg, playMatch, playTurn } from './x01';
 
-const doubleOut: X01Settings = { startScore: 501, doubleIn: false, out: 'double' };
+const doubleOut: X01Settings = {
+  startScore: 501,
+  doubleIn: false,
+  out: 'double',
+  legsToWin: 2,
+  setsToWin: 2,
+};
 const straightOut: X01Settings = { ...doubleOut, out: 'straight' };
 const doubleIn: X01Settings = { ...doubleOut, doubleIn: true };
 
@@ -61,6 +67,7 @@ test('a leg without turns starts at the start score', () => {
   expect(playLeg([side('a'), side('b')], [], doubleOut)).toEqual({
     remaining: [501, 501],
     winner: null,
+    nextPlayerId: 'a',
   });
 });
 
@@ -77,6 +84,7 @@ test('a nine-darter wins the leg and later turns do not count', () => {
   expect(playLeg([side('a'), side('b')], turns, doubleOut)).toEqual({
     remaining: [0, 396],
     winner: 0,
+    nextPlayerId: null,
   });
 });
 
@@ -85,6 +93,7 @@ test('teammates share one score', () => {
   expect(playLeg([side('a', 'b'), side('c', 'd')], turns, doubleOut)).toEqual({
     remaining: [361, 441],
     winner: null,
+    nextPlayerId: 'd',
   });
 });
 
@@ -97,6 +106,122 @@ test.each([
   ['straight out', straightOut, true],
   ['an unknown out', { ...doubleOut, out: 'triple' }, false],
   ['an unsupported start score', { ...doubleOut, startScore: 101 }, false],
+  ['no legs to win', { ...doubleOut, legsToWin: 0 }, false],
+  ['no sets to win', { ...doubleOut, setsToWin: 0 }, false],
 ])('settings with %s', (_name, input, valid) => {
   expect(x01SettingsSchema.safeParse(input).success).toBe(valid);
+});
+
+test.each([
+  ['an unfinished turn', [thrown(single(20))], 'a'],
+  ['three darts', [thrown(single(20), miss, miss)], 'b'],
+  [
+    'a bust on the first dart',
+    [
+      total(180),
+      by('b', total(0)),
+      total(180),
+      by('b', total(0)),
+      total(139),
+      by('b', total(0)),
+      thrown(single(5)),
+    ],
+    'b',
+  ],
+  ['a whole round', [total(60), by('b', total(60))], 'a'],
+])('next player after %s', (_name, turns, next) => {
+  expect(playLeg([side('a'), side('b')], turns, doubleOut).nextPlayerId).toBe(next);
+});
+
+test.each([
+  ['the same player twice', [total(60), total(60)]],
+  ['the second player first', [by('b', total(60))]],
+  ['a turn after an unfinished one', [thrown(single(20)), by('b', total(60))]],
+])('rejects %s', (_name, turns) => {
+  expect(() => playLeg([side('a'), side('b')], turns, doubleOut)).toThrow('Turn out of order');
+});
+
+const quick: X01Settings = { ...doubleOut, startScore: 301 };
+const pair = [side('a'), side('b')];
+
+const wonBy = (winner: string, starter: string) => {
+  const other = winner === 'a' ? 'b' : 'a';
+  const turns = [by(winner, total(180)), by(other, total(0)), by(winner, total(121))];
+  return { turns: winner === starter ? turns : [by(other, total(0)), ...turns] };
+};
+
+test('a new match waits for the first player', () => {
+  expect(playMatch({ settings: quick, sides: pair, sets: [] })).toEqual({
+    remaining: [301, 301],
+    legsWon: [0, 0],
+    setsWon: [0, 0],
+    winner: null,
+    next: { set: 0, leg: 0, playerId: 'a' },
+  });
+});
+
+test('the next leg is started by the next side', () => {
+  const sets = [{ legs: [wonBy('a', 'a')] }];
+  expect(playMatch({ settings: quick, sides: pair, sets })).toEqual({
+    remaining: [301, 301],
+    legsWon: [1, 0],
+    setsWon: [0, 0],
+    winner: null,
+    next: { set: 0, leg: 1, playerId: 'b' },
+  });
+});
+
+test('a won set resets legs and the next set is started by the next side', () => {
+  const sets = [{ legs: [wonBy('a', 'a'), wonBy('b', 'b'), wonBy('a', 'a')] }];
+  expect(playMatch({ settings: quick, sides: pair, sets })).toEqual({
+    remaining: [301, 301],
+    legsWon: [0, 0],
+    setsWon: [1, 0],
+    winner: null,
+    next: { set: 1, leg: 0, playerId: 'b' },
+  });
+});
+
+const firstSet = { legs: [wonBy('a', 'a'), wonBy('a', 'b')] };
+const secondSet = { legs: [wonBy('a', 'b'), wonBy('a', 'a')] };
+
+test('the match ends when a side wins enough sets', () => {
+  expect(playMatch({ settings: quick, sides: pair, sets: [firstSet, secondSet] })).toEqual({
+    remaining: [0, 301],
+    legsWon: [2, 0],
+    setsWon: [2, 0],
+    winner: 0,
+    next: null,
+  });
+});
+
+test('a leg in progress keeps its score', () => {
+  const sets = [firstSet, { legs: [{ turns: [by('b', total(100))] }] }];
+  expect(playMatch({ settings: quick, sides: pair, sets })).toMatchObject({
+    remaining: [301, 201],
+    setsWon: [1, 0],
+    next: { set: 1, leg: 0, playerId: 'a' },
+  });
+});
+
+test('a solo player plays every leg', () => {
+  const won = { turns: [total(180), total(121)] };
+  expect(playMatch({ settings: quick, sides: [side('a')], sets: [{ legs: [won] }] })).toMatchObject(
+    {
+      legsWon: [1],
+      next: { set: 0, leg: 1, playerId: 'a' },
+    },
+  );
+});
+
+test.each([
+  ['after an unfinished leg', [{ legs: [{ turns: [] }, { turns: [] }] }]],
+  ['after a won set', [{ legs: [...firstSet.legs, { turns: [] }] }]],
+  [
+    'in a new set before the last one is won',
+    [{ legs: [wonBy('a', 'a')] }, { legs: [{ turns: [] }] }],
+  ],
+  ['after a won match', [firstSet, secondSet, { legs: [{ turns: [] }] }]],
+])('rejects a leg %s', (_name, sets) => {
+  expect(() => playMatch({ settings: quick, sides: pair, sets })).toThrow('Leg out of order');
 });
