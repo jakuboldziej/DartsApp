@@ -4,15 +4,16 @@ export type X01TurnResult = { remaining: number; result: 'scored' | 'bust' | 'wo
 
 export type X01LegState = {
   remaining: number[];
-  winner: number | null;
+  places: number[];
   nextPlayerId: string | null;
 };
 
 export type X01MatchState = {
   remaining: number[];
+  legPlaces: number[];
   legsWon: number[];
   setsWon: number[];
-  winner: number | null;
+  places: number[];
   next: { set: number; leg: number; playerId: string } | null;
 };
 
@@ -42,12 +43,11 @@ export const playTurn = (
   return { remaining: left, result: 'scored' };
 };
 
-const throwerAt = (sides: Side[], startingSide: number, turnIndex: number) => {
-  const side = (startingSide + turnIndex) % sides.length;
+const playerAt = (sides: Side[], side: number, turnsTaken: number) => {
   const players = sides[side]?.players ?? [];
-  const player = players[Math.floor(turnIndex / sides.length) % players.length];
+  const player = players[turnsTaken % players.length];
   if (!player) throw new Error('Side without players');
-  return { side, playerId: player.id };
+  return player.id;
 };
 
 export const playLeg = (
@@ -57,27 +57,46 @@ export const playLeg = (
   startingSide = 0,
 ): X01LegState => {
   const remaining: number[] = sides.map(() => settings.startScore);
-  let finishedTurns = 0;
+  const turnsTaken = sides.map(() => 0);
+  const places: number[] = [];
+  let side = startingSide % sides.length;
+  let nextPlayerId = playerAt(sides, side, 0);
+  let isTurnOpen = false;
 
-  for (const [index, turn] of turns.entries()) {
-    const { side, playerId } = throwerAt(sides, startingSide, index);
-    if (turn.playerId !== playerId || finishedTurns !== index) throw new Error('Turn out of order');
+  for (const turn of turns) {
+    if (isTurnOpen || turn.playerId !== nextPlayerId) throw new Error('Turn out of order');
 
     const played = playTurn(remaining[side] ?? settings.startScore, turn, settings);
     remaining[side] = played.remaining;
-    if (played.result === 'won') return { remaining, winner: side, nextPlayerId: null };
 
-    const isUnfinished =
+    isTurnOpen =
       played.result === 'scored' && 'darts' in turn && turn.darts.length < DARTS_PER_TURN;
-    if (!isUnfinished) finishedTurns += 1;
+    if (isTurnOpen) continue;
+
+    if (played.result === 'won') {
+      places.push(side);
+      if (places.length >= sides.length - 1) {
+        const last = [...sides.keys()].filter((index) => !places.includes(index));
+        return { remaining, places: [...places, ...last], nextPlayerId: null };
+      }
+    }
+
+    turnsTaken[side] = (turnsTaken[side] ?? 0) + 1;
+    do side = (side + 1) % sides.length;
+    while (places.includes(side));
+    nextPlayerId = playerAt(sides, side, turnsTaken[side] ?? 0);
   }
 
-  const { playerId: nextPlayerId } = throwerAt(sides, startingSide, finishedTurns);
-  return { remaining, winner: null, nextPlayerId };
+  return { remaining, places, nextPlayerId };
 };
 
 const addWin = (wins: number[], side: number) =>
   wins.map((count, index) => (index === side ? count + 1 : count));
+
+const rankSides = (lastLegPlaces: number[], setsWon: number[], legsWon: number[]) => {
+  const byMost = (wins: number[], a: number, b: number) => (wins[b] ?? 0) - (wins[a] ?? 0);
+  return [...lastLegPlaces].sort((a, b) => byMost(setsWon, a, b) || byMost(legsWon, a, b));
+};
 
 export const playMatch = ({ sides, sets, settings }: Match): X01MatchState => {
   const noWins = sides.map(() => 0);
@@ -88,13 +107,13 @@ export const playMatch = ({ sides, sets, settings }: Match): X01MatchState => {
 
   for (const [set, { legs }] of sets.entries()) {
     for (const [leg, { turns }] of legs.entries()) {
-      if (current.winner !== null || set !== position.set || leg !== position.leg) {
+      if (current.nextPlayerId === null || set !== position.set || leg !== position.leg) {
         throw new Error('Leg out of order');
       }
 
       current = playLeg(sides, turns, settings, set + leg);
-      const { winner } = current;
-      if (winner === null) continue;
+      const [winner] = current.places;
+      if (winner === undefined || current.nextPlayerId !== null) continue;
 
       legsWon = addWin(legsWon, winner);
       position = { set, leg: leg + 1 };
@@ -110,7 +129,8 @@ export const playMatch = ({ sides, sets, settings }: Match): X01MatchState => {
     }
   }
 
-  const { remaining, winner, nextPlayerId } = current;
+  const { remaining, places: legPlaces, nextPlayerId } = current;
   const next = nextPlayerId === null ? null : { ...position, playerId: nextPlayerId };
-  return { remaining, legsWon, setsWon, winner, next };
+  const places = next === null ? rankSides(legPlaces, setsWon, legsWon) : [];
+  return { remaining, legPlaces, legsWon, setsWon, places, next };
 };
