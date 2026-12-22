@@ -14,19 +14,21 @@ const TvLobby = ({ room }: { room: Room }) => {
   const { t } = useTranslation();
 
   return (
-    <main className='flex h-dvh items-center justify-center gap-[6vw] p-[4vmin]'>
-      <div className='flex flex-col items-center gap-[2vmin]'>
+    <main className='flex h-screen items-center justify-center p-[4vmin]'>
+      <div className='flex flex-col items-center'>
         <JoinQr code={room.code} className='size-[52vmin]' />
-        <p className='text-[3vmin] text-muted-foreground'>{t('room.scan')}</p>
+        <p className='my-[2vmin] text-[3vmin] text-muted-foreground'>{t('room.scan')}</p>
         <p className='font-display text-[11vmin] leading-none font-bold tracking-widest'>
           {room.code}
         </p>
       </div>
-      <div>
+      <div className='ml-[6vw]'>
         <h1 className='mb-[3vmin] font-display text-[5vmin] font-bold'>{t('newGame.players')}</h1>
-        <ol className='flex flex-col gap-[1.5vmin] text-[4.5vmin] font-semibold'>
+        <ol className='text-[4.5vmin] font-semibold'>
           {playerNames(room.match).map((name) => (
-            <li key={name}>{name}</li>
+            <li key={name} className='mb-[1.5vmin]'>
+              {name}
+            </li>
           ))}
         </ol>
       </div>
@@ -58,7 +60,7 @@ const TvGame = ({ match, code }: { match: Match; code: string }) => {
   });
 
   return (
-    <main className='flex h-dvh flex-col gap-[2vmin] p-[3vmin]'>
+    <main className='flex h-screen flex-col p-[3vmin]'>
       <header className='flex items-center justify-between text-[3vmin]'>
         <h1 className='font-display font-bold'>
           <MatchTitle match={match} state={state} />
@@ -68,46 +70,46 @@ const TvGame = ({ match, code }: { match: Match; code: string }) => {
         </p>
       </header>
 
-      <ul className='grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-[1.5vmin]'>
+      <ul className='-mx-[0.75vmin] my-[1.25vmin] flex min-h-0 flex-1 flex-wrap'>
         {match.sides.map(({ players }, side) => {
           const isCurrent = players.some(({ id }) => id === next?.playerId);
           const place = legPlaces.indexOf(side) + 1;
           const { average = 0, lastTurn = null } = stats[side] ?? {};
 
           return (
-            <li
-              key={players[0]?.id}
-              aria-current={isCurrent}
-              className={`flex min-w-0 gap-[1vmin] rounded-[2vmin] border-2 border-border bg-card px-[3vmin] py-[1.5vmin] aria-[current=true]:border-primary aria-[current=true]:bg-primary/10 ${size.card}`}
-            >
-              <div className='flex min-w-0 flex-col'>
-                <span className={`truncate font-display font-bold ${size.name}`}>
-                  {sideName(match, side)}
-                </span>
-                <span className='text-[2.6vmin] text-muted-foreground'>
-                  {match.settings.setsToWin > 1 && `${t('game.sets')} ${setsWon[side] ?? 0} · `}
-                  {t('game.legs')} <b className='text-foreground'>{legsWon[side] ?? 0}</b> ·{' '}
-                  {t('game.average')} {number.format(average)} · {t('game.last')}{' '}
-                  {lastTurn?.result === 'bust' ? 'BUST' : (lastTurn?.points ?? '–')}
+            <li key={players[0]?.id} aria-current={isCurrent} className='flex w-1/2 p-[0.75vmin]'>
+              <div
+                className={`flex min-w-0 flex-1 rounded-[2vmin] border-2 px-[3vmin] py-[1.5vmin] ${isCurrent ? 'border-primary bg-primary/10' : 'bg-card'} ${size.card}`}
+              >
+                <div className='flex min-w-0 flex-col pr-[1vmin]'>
+                  <span className={`truncate font-display font-bold ${size.name}`}>
+                    {sideName(match, side)}
+                  </span>
+                  <span className='text-[2.6vmin] text-muted-foreground'>
+                    {match.settings.setsToWin > 1 && `${t('game.sets')} ${setsWon[side] ?? 0} · `}
+                    {t('game.legs')} <b className='text-foreground'>{legsWon[side] ?? 0}</b> ·{' '}
+                    {t('game.average')} {number.format(average)} · {t('game.last')}{' '}
+                    {lastTurn?.result === 'bust' ? 'BUST' : (lastTurn?.points ?? '–')}
+                  </span>
+                </div>
+                <span
+                  className={`font-display leading-none font-bold tabular-nums ${size.score} ${place > 0 ? 'text-primary' : ''}`}
+                >
+                  {place > 0 ? t('game.place', { place }) : remaining[side]}
                 </span>
               </div>
-              <span
-                className={`font-display leading-none font-bold tabular-nums ${size.score} ${place > 0 ? 'text-primary' : ''}`}
-              >
-                {place > 0 ? t('game.place', { place }) : remaining[side]}
-              </span>
             </li>
           );
         })}
       </ul>
 
-      <footer className='flex h-[11vmin] items-center gap-[2vmin] text-[4vmin] font-semibold'>
+      <footer className='flex h-[11vmin] items-center text-[4vmin] font-semibold'>
         {next ? (
           <>
             <span className='min-w-0 flex-1 truncate'>
               <span className='text-muted-foreground'>{t('game.throws')}</span> {playerName}
             </span>
-            <span className='flex w-[60vmin] gap-[1.5vmin]'>
+            <span className='mx-[2vmin] flex w-[60vmin] [&>*+*]:ml-[1.5vmin]'>
               <TurnDarts darts={darts} className='h-[9vmin] text-[5vmin]' />
             </span>
             <span className='flex-1 text-right text-primary'>

@@ -6,12 +6,12 @@ export const RoomMessage = ({ code, isMissing }: { code: string; isMissing: bool
   const { t } = useTranslation();
 
   return (
-    <main className='grid min-h-dvh place-content-center justify-items-center gap-4 p-5 text-center'>
+    <main className='grid min-h-screen place-content-center justify-items-center p-5 text-center'>
       <p className='text-lg font-semibold'>
         {isMissing ? t('room.missing', { code }) : t('room.loading')}
       </p>
       {isMissing && (
-        <Button asChild>
+        <Button asChild className='mt-4'>
           <Link to='/'>{t('room.backHome')}</Link>
         </Button>
       )}
