@@ -6,6 +6,7 @@ import { BusyPlayerNotice } from '@/components/room/BusyPlayerNotice';
 import { Lobby } from '@/components/room/Lobby';
 import { RoomMessage } from '@/components/room/RoomMessage';
 import { RoomStatus } from '@/components/room/RoomStatus';
+import { UnsavedGameNotice } from '@/components/room/UnsavedGameNotice';
 import { saveRoomCode } from '@/lib/roomCode';
 import { useRoom } from '@/lib/useRoom';
 
@@ -24,6 +25,7 @@ export const RoomPage = () => {
   return (
     <>
       <RoomStatus isConnected={isConnected} wasRejected={wasRejected} />
+      {!room.ownerId && <UnsavedGameNotice code={code} />}
       {busy && (
         <div className='mx-auto max-w-xl px-5 pt-6'>
           <BusyPlayerNotice {...busy} />

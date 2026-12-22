@@ -28,7 +28,7 @@ export const Lobby = ({ room, isDisabled, onAction }: LobbyProps) => {
       <div className='grid gap-5 xl:grid-cols-2 xl:items-start'>
         <Card>
           <CardContent className='flex flex-col items-center gap-3'>
-            <JoinQr code={code} />
+            <JoinQr path={`/room/${code}`} title={t('room.qr')} />
             <p className='text-sm text-muted-foreground'>{t('room.scan')}</p>
             <p className='font-display text-4xl font-bold tracking-widest select-all'>{code}</p>
             {isLocalhost && (

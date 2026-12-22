@@ -8,6 +8,7 @@ import {
   type ServerToClientEvents,
 } from '@dartsapp/shared';
 import { io, type Socket } from 'socket.io-client';
+import { fetchWithSession } from '@/lib/auth';
 
 const REPLY_TIMEOUT_MS = 5000;
 const RETRY_DELAY_MS = 2000;
@@ -30,7 +31,7 @@ export const initialRoomView: RoomView = {
   busy: null,
 };
 
-const openSocket = (): RoomSocket => io({ transports: ['websocket'], forceNew: true });
+export const openSocket = (): RoomSocket => io({ transports: ['websocket'], forceNew: true });
 
 export const connectToRoom = (
   code: string,
@@ -143,6 +144,13 @@ export const connectToRoom = (
       socket.disconnect();
     },
   };
+};
+
+export const claimRoom = async (code: string): Promise<BusyPlayer | null> => {
+  const response = await fetchWithSession(`/api/rooms/${code}/claim`, { method: 'POST' });
+  if (response.status === 409) return ((await response.json()) as { busy: BusyPlayer }).busy;
+  if (!response.ok) throw new Error(`Room was not claimed: ${response.status}`);
+  return null;
 };
 
 export const createOnlineRoom = async (

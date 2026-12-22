@@ -13,9 +13,11 @@ import {
 import type { Logger } from 'pino';
 import type { Server } from 'socket.io';
 import type { GameStore } from '@/games/gameStore';
+import { recordGame } from '@/games/recordGame';
 import { logger } from '@/logger';
 import type { RoomPlayers } from '@/rooms/roomPlayers';
 import type { RoomStore } from '@/rooms/roomStore';
+import { tvChannel, type TvStore } from '@/rooms/tvStore';
 
 export type RoomServer = Server<ClientToServerEvents, ServerToClientEvents>;
 
@@ -27,15 +29,7 @@ const tryAction = (room: Room, action: RoomAction) => {
   }
 };
 
-const record = async (log: Logger, games: GameStore, before: Room, after: Room) => {
-  try {
-    await games.record(before, after);
-  } catch (err) {
-    log.error({ err, code: after.code }, 'Game was not recorded');
-  }
-};
-
-type RoomServices = { rooms: RoomStore; players: RoomPlayers; games: GameStore };
+type RoomServices = { rooms: RoomStore; players: RoomPlayers; games: GameStore; tvs: TvStore };
 
 const act = async (
   { rooms, players, games }: RoomServices,
@@ -62,7 +56,7 @@ const act = async (
     if (isStarting) await players.markPlaying(changed.match, code);
   }
   if (await rooms.save(changed, version)) {
-    await record(log, games, room, changed);
+    await recordGame(log, games, room, changed);
     return { ok: true, room: changed };
   }
 
@@ -116,6 +110,19 @@ export const handleRooms = (io: RoomServer, services: RoomServices) => {
         if (result.ok) socket.to(result.room.code).emit('room:state', result.room);
         return result;
       });
+    });
+
+    socket.on('tv:wait', (reply: ((token: string) => void) | undefined) => {
+      if (typeof reply !== 'function') return;
+      services.tvs
+        .create()
+        .then(async (token) => {
+          await socket.join(tvChannel(token));
+          reply(token);
+        })
+        .catch((err: unknown) => {
+          logger.error({ err, event: 'tv:wait' }, 'Room request failed');
+        });
     });
   });
 };

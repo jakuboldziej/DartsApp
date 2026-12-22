@@ -18,7 +18,7 @@ const TvLobby = ({ room }: { room: Room }) => {
   return (
     <main className='flex h-screen items-center justify-center p-[4vmin]'>
       <div className='flex flex-col items-center'>
-        <JoinQr code={room.code} className='size-[52vmin]' />
+        <JoinQr path={`/room/${room.code}`} title={t('room.qr')} className='size-[52vmin]' />
         <p className='my-[2vmin] text-[3vmin] text-muted-foreground'>{t('room.scan')}</p>
         <p className='font-display text-[11vmin] leading-none font-bold tracking-widest'>
           {room.code}

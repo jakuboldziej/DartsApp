@@ -16,6 +16,7 @@ import { logger } from '@/logger';
 import { handleRooms, type RoomServer } from '@/rooms/roomSocket';
 import { createRoomPlayers } from '@/rooms/roomPlayers';
 import { createRoomStore } from '@/rooms/roomStore';
+import { createTvStore, tvChannel } from '@/rooms/tvStore';
 
 type ServerOptions = {
   port: number;
@@ -51,14 +52,16 @@ export const startServer = async ({
   await Promise.all([redis.connect(), subscriber.connect(), mongo.connect()]);
 
   const rooms = createRoomStore(redis);
+  const tvs = createTvStore(redis);
   const users = await createUserStore(mongo.db());
   const players = createRoomPlayers(redis, rooms, users);
   const games = await createGameStore(mongo.db(), users);
   const httpServer = createServer(
-    createApp(
+    createApp({
       rooms,
       players,
-      {
+      tvs,
+      auth: {
         users,
         games,
         sessions: createSessionStore(redis),
@@ -67,9 +70,15 @@ export const startServer = async ({
         limits: createRateLimits(redis),
         mails: createAccountMails(sendMail, appUrl),
       },
+      announce: (room) => {
+        io.to(room.code).emit('room:state', room);
+      },
+      openOnTv: (token, code) => {
+        io.to(tvChannel(token)).emit('tv:open', code);
+      },
       trustedProxies,
       webDir,
-    ),
+    }),
   );
   const io: RoomServer = new Server(httpServer, {
     adapter: createAdapter(redis, subscriber, { key: 'dartsapp' }),
@@ -77,7 +86,7 @@ export const startServer = async ({
     serveClient: false,
     maxHttpBufferSize: MAX_MESSAGE_BYTES,
   });
-  handleRooms(io, { rooms, players, games });
+  handleRooms(io, { rooms, players, games, tvs });
 
   await new Promise<void>((resolve) => httpServer.listen(port, resolve));
 

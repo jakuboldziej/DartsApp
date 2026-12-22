@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/TextField';
 import { loadRoomCode } from '@/lib/roomCode';
 
-export const JoinForm = () => {
+export const JoinForm = ({ onJoin }: { onJoin?: (code: string) => void }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [code, setCode] = useState(loadRoomCode);
@@ -16,7 +16,8 @@ export const JoinForm = () => {
       className='flex items-start gap-2'
       onSubmit={(event) => {
         event.preventDefault();
-        void navigate(`/room/${code}`);
+        if (onJoin) onJoin(code);
+        else void navigate(`/room/${code}`);
       }}
     >
       <TextField

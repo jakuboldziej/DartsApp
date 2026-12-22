@@ -71,10 +71,12 @@ export type RoomReply =
 export type ClientToServerEvents = {
   'room:watch': (code: string, reply: (reply: RoomReply) => void) => void;
   'room:act': (request: RoomRequest, reply: (reply: RoomReply) => void) => void;
+  'tv:wait': (reply: (token: string) => void) => void;
 };
 
 export type ServerToClientEvents = {
   'room:state': (room: Room) => void;
+  'tv:open': (code: string) => void;
 };
 
 export const createRoom = (

@@ -76,7 +76,10 @@ const openRoom = async (client: ReturnType<typeof request.agent>, names: string[
       version += 1;
     }
   };
-  return Object.assign(act, { code, send });
+  const skipVersion = () => {
+    version += 1;
+  };
+  return Object.assign(act, { code, send, skipVersion });
 };
 
 test('a finished game counts for every player whose nick was entered', async () => {
@@ -122,6 +125,57 @@ test('a game started without logging in is not saved', async () => {
   expect(await ania.games()).toEqual([]);
   expect((await request(server.httpServer).get('/api/games')).status).toBe(401);
   expect((await request(server.httpServer).get('/api/games/stats')).status).toBe(401);
+});
+
+test('logging in during a guest game saves it and the rematches', async () => {
+  const [ania, bartek] = [await signUp(), await signUp()];
+  const act = await openRoom(request.agent(server.httpServer), [ania.nick, bartek.nick, 'Gość']);
+  await act({ type: 'remove', playerId: '2' }, { type: 'start' }, total(180));
+  const claim = `/api/rooms/${act.code}/claim`;
+  expect((await request(server.httpServer).post(claim)).status).toBe(401);
+
+  await socket.timeout(2000).emitWithAck('room:watch', act.code);
+  const announced = new Promise<unknown>((resolve) => socket.once('room:state', resolve));
+  expect((await ania.client.post(claim)).status).toBe(204);
+  expect(await announced).toMatchObject({ version: 5, ownerId: expect.any(String) as string });
+  expect((await bartek.client.post(claim)).status).toBe(204);
+
+  act.skipVersion();
+  await act(...firstWins.slice(1), { type: 'rematch' }, ...firstWins);
+  expect(await ania.stats()).toMatchObject({ games: 2, wins: 2 });
+  expect(await bartek.games()).toHaveLength(2);
+});
+
+test('a guest game can be saved after it ends, unless a player is busy elsewhere', async () => {
+  const ania = await signUp();
+  const ended = await openRoom(request.agent(server.httpServer), [ania.nick, 'Gość']);
+  await ended({ type: 'start' }, ...firstWins);
+  await ania.client.post(`/api/rooms/${ended.code}/claim`);
+  expect(await ania.games()).toHaveLength(1);
+
+  const playing = await openRoom(ania.client, [ania.nick, 'Gość']);
+  await playing({ type: 'start' });
+  const second = await openRoom(request.agent(server.httpServer), [ania.nick, 'Gość']);
+  await second({ type: 'start' });
+  const refused = await ania.client.post(`/api/rooms/${second.code}/claim`);
+  expect([refused.status, refused.body]).toEqual([
+    409,
+    { error: 'player-busy', busy: { name: ania.nick, code: playing.code } },
+  ]);
+  expect((await ania.client.post('/api/rooms/AAAAAA/claim')).status).toBe(404);
+});
+
+test('a phone opens its game on a waiting TV once', async () => {
+  const { code } = await openRoom(request.agent(server.httpServer), ['Ania', 'Bartek']);
+  const token = (await socket.timeout(2000).emitWithAck('tv:wait')) as string;
+  const opened = new Promise((resolve) => socket.once('tv:open', resolve));
+  const connect = (roomCode: string) =>
+    request(server.httpServer).post(`/api/tv/${token}`).send({ code: roomCode });
+
+  expect((await connect('AAAAAA')).status).toBe(404);
+  expect((await connect(code)).status).toBe(204);
+  expect(await opened).toBe(code);
+  expect((await connect(code)).status).toBe(410);
 });
 
 test('a deleted account disappears from the games of others', async () => {

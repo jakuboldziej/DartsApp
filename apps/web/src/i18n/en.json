@@ -82,11 +82,33 @@
     "offline": "Connection lost. Reconnecting…",
     "rejected": "The entry was not saved. Check the score and enter it again.",
     "localhostHint": "This address works only on this computer. To join by phone, open the app at its network address.",
+    "notSaved": "This game will not be saved",
+    "saveFailed": "Saving could not be turned on. Try again.",
+    "save": "Save this game",
+    "logInAndSave": "Log in and save",
     "account": "account",
     "guest": "guest",
     "playerBusy": "{{name}} is now playing in game {{code}}",
     "playerBusyHint": "Finish or abandon that game, then try again.",
     "openGame": "Open game {{code}}"
+  },
+  "tv": {
+    "title": "Show a game on this screen",
+    "qr": "QR code that connects a phone with this screen",
+    "scan": "Scan with the phone that is in the game",
+    "address": "You can also open {{address}} and add the game code",
+    "connecting": "Connecting…",
+    "opening": "Opening the game on the TV…",
+    "failures": {
+      "no-room": "This phone is not in a game",
+      "expired": "This QR code no longer works",
+      "failed": "Could not connect to the TV"
+    },
+    "hints": {
+      "no-room": "Enter a game code to show it on the TV. You can also create a new game and scan the code again.",
+      "expired": "Scan the code the TV is showing now.",
+      "failed": "Check your connection and try again."
+    }
   },
   "auth": {
     "mode": "Log in or sign up",

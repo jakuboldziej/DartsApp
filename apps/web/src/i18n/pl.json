@@ -82,11 +82,33 @@
     "offline": "Brak połączenia. Łączę ponownie…",
     "rejected": "Wpis nie został zapisany. Sprawdź wynik i wpisz ponownie.",
     "localhostHint": "Ten adres działa tylko na tym komputerze. Żeby dołączyć telefonem, otwórz aplikację pod adresem sieciowym.",
+    "notSaved": "Ta gra się nie zapisze",
+    "saveFailed": "Nie udało się włączyć zapisu. Spróbuj ponownie.",
+    "save": "Zapisuj tę grę",
+    "logInAndSave": "Zaloguj się i zapisuj",
     "account": "konto",
     "guest": "gość",
     "playerBusy": "{{name}} gra teraz w grze {{code}}",
     "playerBusyHint": "Dokończcie tamtą grę albo ją przerwijcie, potem spróbuj ponownie.",
     "openGame": "Otwórz grę {{code}}"
+  },
+  "tv": {
+    "title": "Pokaż grę na tym ekranie",
+    "qr": "Kod QR do połączenia telefonu z tym ekranem",
+    "scan": "Zeskanuj telefonem, na którym trwa gra",
+    "address": "Możesz też otworzyć {{address}} i dopisać kod gry",
+    "connecting": "Łączenie…",
+    "opening": "Otwieram grę na telewizorze…",
+    "failures": {
+      "no-room": "Ten telefon nie jest w żadnej grze",
+      "expired": "Ten kod QR już nie działa",
+      "failed": "Nie udało się połączyć z telewizorem"
+    },
+    "hints": {
+      "no-room": "Wpisz kod gry, żeby pokazać ją na telewizorze. Możesz też utworzyć nową grę i potem zeskanować kod jeszcze raz.",
+      "expired": "Zeskanuj kod, który telewizor pokazuje teraz.",
+      "failed": "Sprawdź połączenie i spróbuj ponownie."
+    }
   },
   "auth": {
     "mode": "Logowanie albo rejestracja",

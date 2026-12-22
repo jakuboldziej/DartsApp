@@ -43,10 +43,10 @@ const readFailure = async (response: Response): Promise<AuthFailure | null> => {
   return authErrorSchema.parse(error);
 };
 
-export const fetchWithSession = async (path: string): Promise<Response> => {
-  const response = await fetch(path);
+export const fetchWithSession = async (path: string, init?: RequestInit): Promise<Response> => {
+  const response = await fetch(path, init);
   if (response.status !== 401 || !(await post('refresh')).ok) return response;
-  return fetch(path);
+  return fetch(path, init);
 };
 
 export const fetchUser = async (): Promise<User | null> => {

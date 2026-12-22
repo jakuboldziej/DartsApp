@@ -9,16 +9,20 @@ import { HomePage } from '@/pages/HomePage';
 import { NewGamePage } from '@/pages/NewGamePage';
 import { RoomPage } from '@/pages/RoomPage';
 import { StatsPage } from '@/pages/StatsPage';
+import { TvConnectPage } from '@/pages/TvConnectPage';
 import { TvPage } from '@/pages/TvPage';
+import { TvWaitPage } from '@/pages/TvWaitPage';
 
 export const App = () => (
   <Routes>
     <Route path='game' element={<GamePage />} />
     <Route path='room/:code' element={<RoomPage />} />
+    <Route path='tv' element={<TvWaitPage />} />
     <Route path='tv/:code' element={<TvPage />} />
     <Route element={<Layout />}>
       <Route index element={<HomePage />} />
       <Route path='play' element={<NewGamePage />} />
+      <Route path='tv/connect/:token' element={<TvConnectPage />} />
       <Route path='login' element={<AuthPage mode='login' />} />
       <Route path='register' element={<AuthPage mode='register' />} />
       <Route path='forgot-password' element={<ForgotPasswordPage />} />

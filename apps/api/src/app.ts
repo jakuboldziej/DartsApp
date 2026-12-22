@@ -1,30 +1,48 @@
 import { join } from 'node:path';
+import type { Room } from '@dartsapp/shared';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import type { AuthServices } from '@/auth/http';
 import { handleError, logRequests } from '@/requestLog';
 import type { RoomPlayers } from '@/rooms/roomPlayers';
 import type { RoomStore } from '@/rooms/roomStore';
+import type { TvStore } from '@/rooms/tvStore';
 import { createAccountRouter } from '@/routes/account';
 import { createAuthRouter } from '@/routes/auth';
 import { createGamesRouter } from '@/routes/games';
 import { healthRouter } from '@/routes/health';
 import { createRoomsRouter } from '@/routes/rooms';
+import { createTvRouter } from '@/routes/tv';
 
-export const createApp = (
-  rooms: RoomStore,
-  players: RoomPlayers,
-  auth: AuthServices,
-  trustedProxies: number,
-  webDir?: string,
-) => {
+type AppOptions = {
+  rooms: RoomStore;
+  players: RoomPlayers;
+  tvs: TvStore;
+  auth: AuthServices;
+  announce: (room: Room) => void;
+  openOnTv: (token: string, code: string) => void;
+  trustedProxies: number;
+  webDir?: string | undefined;
+};
+
+export const createApp = ({
+  rooms,
+  players,
+  tvs,
+  auth,
+  announce,
+  openOnTv,
+  trustedProxies,
+  webDir,
+}: AppOptions) => {
   const app = express();
 
   app.disable('x-powered-by');
   app.set('trust proxy', trustedProxies);
   app.use('/health', healthRouter);
   app.use('/api', logRequests, express.json(), cookieParser());
-  app.use('/api/rooms', createRoomsRouter(rooms, players, auth));
+  app.use('/api/rooms', createRoomsRouter(rooms, players, auth, announce));
+  app.use('/api/tv', createTvRouter(rooms, tvs, openOnTv));
   app.use('/api/games', createGamesRouter(auth));
   app.use('/api/auth', createAuthRouter(auth), createAccountRouter(auth));
 

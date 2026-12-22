@@ -24,6 +24,8 @@ export type GameDocument = Timestamps & {
 const PAGE_SIZE = 20;
 const DELETED_PLAYER = '—';
 
+const isRecorded = (room: Room) => Boolean(room.ownerId) && isRoomOver(room);
+
 const idOf = ({ code, createdAt, matchNumber }: Room) => `${code}-${createdAt}-${matchNumber}`;
 
 export const createGameStore = async (db: Db, users: UserStore) => {
@@ -56,8 +58,8 @@ export const createGameStore = async (db: Db, users: UserStore) => {
 
   return {
     record: async (before: Room, after: Room) => {
-      if (!after.ownerId || isRoomOver(before) === isRoomOver(after)) return;
-      if (isRoomOver(after)) await save(after);
+      if (isRecorded(before) === isRecorded(after)) return;
+      if (isRecorded(after)) await save(after);
       else if (before.matchNumber === after.matchNumber)
         await games.deleteOne({ _id: idOf(after) });
     },
