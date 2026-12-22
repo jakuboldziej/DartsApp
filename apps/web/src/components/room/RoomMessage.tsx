@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { ButtonLink } from '@/components/Button';
+import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
 
 export const RoomMessage = ({ code, isMissing }: { code: string; isMissing: boolean }) => {
   const { t } = useTranslation();
@@ -9,7 +10,11 @@ export const RoomMessage = ({ code, isMissing }: { code: string; isMissing: bool
       <p className='text-lg font-semibold'>
         {isMissing ? t('room.missing', { code }) : t('room.loading')}
       </p>
-      {isMissing && <ButtonLink to='/'>{t('room.backHome')}</ButtonLink>}
+      {isMissing && (
+        <Button asChild>
+          <Link to='/'>{t('room.backHome')}</Link>
+        </Button>
+      )}
     </main>
   );
 };

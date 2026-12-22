@@ -1,8 +1,9 @@
 import { MIN_PLAYERS, playerNames, type Room, type RoomAction } from '@dartsapp/shared';
 import { Tv } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button, ButtonLink } from '@/components/Button';
-import { Card } from '@/components/Card';
+import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { PlayerList } from '@/components/PlayerList';
 import { JoinQr } from '@/components/room/JoinQr';
 
@@ -18,38 +19,44 @@ export const Lobby = ({ room, isDisabled, onAction }: LobbyProps) => {
     <fieldset disabled={isDisabled} className='flex flex-col gap-5'>
       <div>
         <h1 className='font-display text-2xl font-semibold'>{t('room.lobby')}</h1>
-        <p className='text-sm text-muted'>
+        <p className='text-sm text-muted-foreground'>
           {match.settings.startScore} · {match.settings.out} out
           {match.settings.doubleIn && ' · double in'}
         </p>
       </div>
 
       <div className='grid gap-5 xl:grid-cols-2 xl:items-start'>
-        <Card className='flex flex-col items-center gap-3'>
-          <JoinQr code={code} />
-          <p className='text-sm text-muted'>{t('room.scan')}</p>
-          <p className='font-display text-4xl font-bold tracking-widest select-all'>{code}</p>
-          {isLocalhost && (
-            <p className='text-center text-sm text-double'>{t('room.localhostHint')}</p>
-          )}
+        <Card>
+          <CardContent className='flex flex-col items-center gap-3'>
+            <JoinQr code={code} />
+            <p className='text-sm text-muted-foreground'>{t('room.scan')}</p>
+            <p className='font-display text-4xl font-bold tracking-widest select-all'>{code}</p>
+            {isLocalhost && (
+              <p className='text-center text-sm text-double'>{t('room.localhostHint')}</p>
+            )}
+          </CardContent>
         </Card>
 
         <div className='flex flex-col gap-5'>
-          <Card className='flex flex-col gap-4'>
-            <PlayerList
-              names={names}
-              {...(room.ownerId && {
-                hasAccount: match.sides.map(({ players }) => players.some(({ userId }) => userId)),
-              })}
-              canRemove={names.length > 1}
-              onAdd={(name) => {
-                onAction({ type: 'join', name });
-              }}
-              onRemove={(index) => {
-                const playerId = match.sides[index]?.players[0]?.id;
-                if (playerId) onAction({ type: 'remove', playerId });
-              }}
-            />
+          <Card>
+            <CardContent className='flex flex-col gap-4'>
+              <PlayerList
+                names={names}
+                {...(room.ownerId && {
+                  hasAccount: match.sides.map(({ players }) =>
+                    players.some(({ userId }) => userId),
+                  ),
+                })}
+                canRemove={names.length > 1}
+                onAdd={(name) => {
+                  onAction({ type: 'join', name });
+                }}
+                onRemove={(index) => {
+                  const playerId = match.sides[index]?.players[0]?.id;
+                  if (playerId) onAction({ type: 'remove', playerId });
+                }}
+              />
+            </CardContent>
           </Card>
 
           <Button
@@ -60,10 +67,12 @@ export const Lobby = ({ room, isDisabled, onAction }: LobbyProps) => {
           >
             {t('newGame.start')}
           </Button>
-          <ButtonLink to={`/tv/${code}`} variant='secondary'>
-            <Tv aria-hidden className='size-5' />
-            {t('room.tv')}
-          </ButtonLink>
+          <Button asChild variant='secondary'>
+            <Link to={`/tv/${code}`}>
+              <Tv aria-hidden className='size-5' />
+              {t('room.tv')}
+            </Link>
+          </Button>
         </div>
       </div>
     </fieldset>

@@ -17,7 +17,7 @@ const TvLobby = ({ room }: { room: Room }) => {
     <main className='flex h-dvh items-center justify-center gap-[6vw] p-[4vmin]'>
       <div className='flex flex-col items-center gap-[2vmin]'>
         <JoinQr code={room.code} className='size-[52vmin]' />
-        <p className='text-[3vmin] text-muted'>{t('room.scan')}</p>
+        <p className='text-[3vmin] text-muted-foreground'>{t('room.scan')}</p>
         <p className='font-display text-[11vmin] leading-none font-bold tracking-widest'>
           {room.code}
         </p>
@@ -63,8 +63,8 @@ const TvGame = ({ match, code }: { match: Match; code: string }) => {
         <h1 className='font-display font-bold'>
           <MatchTitle match={match} state={state} />
         </h1>
-        <p className='text-muted'>
-          {t('room.code')} <b className='font-display tracking-widest text-ink'>{code}</b>
+        <p className='text-muted-foreground'>
+          {t('room.code')} <b className='font-display tracking-widest text-foreground'>{code}</b>
         </p>
       </header>
 
@@ -78,21 +78,21 @@ const TvGame = ({ match, code }: { match: Match; code: string }) => {
             <li
               key={players[0]?.id}
               aria-current={isCurrent}
-              className={`flex min-w-0 gap-[1vmin] rounded-[2vmin] border-2 border-line bg-surface px-[3vmin] py-[1.5vmin] aria-[current=true]:border-accent aria-[current=true]:bg-accent/10 ${size.card}`}
+              className={`flex min-w-0 gap-[1vmin] rounded-[2vmin] border-2 border-border bg-card px-[3vmin] py-[1.5vmin] aria-[current=true]:border-primary aria-[current=true]:bg-primary/10 ${size.card}`}
             >
               <div className='flex min-w-0 flex-col'>
                 <span className={`truncate font-display font-bold ${size.name}`}>
                   {sideName(match, side)}
                 </span>
-                <span className='text-[2.6vmin] text-muted'>
+                <span className='text-[2.6vmin] text-muted-foreground'>
                   {match.settings.setsToWin > 1 && `${t('game.sets')} ${setsWon[side] ?? 0} · `}
-                  {t('game.legs')} <b className='text-ink'>{legsWon[side] ?? 0}</b> ·{' '}
+                  {t('game.legs')} <b className='text-foreground'>{legsWon[side] ?? 0}</b> ·{' '}
                   {t('game.average')} {number.format(average)} · {t('game.last')}{' '}
                   {lastTurn?.result === 'bust' ? 'BUST' : (lastTurn?.points ?? '–')}
                 </span>
               </div>
               <span
-                className={`font-display leading-none font-bold tabular-nums ${size.score} ${place > 0 ? 'text-accent' : ''}`}
+                className={`font-display leading-none font-bold tabular-nums ${size.score} ${place > 0 ? 'text-primary' : ''}`}
               >
                 {place > 0 ? t('game.place', { place }) : remaining[side]}
               </span>
@@ -105,17 +105,17 @@ const TvGame = ({ match, code }: { match: Match; code: string }) => {
         {next ? (
           <>
             <span className='min-w-0 flex-1 truncate'>
-              <span className='text-muted'>{t('game.throws')}</span> {playerName}
+              <span className='text-muted-foreground'>{t('game.throws')}</span> {playerName}
             </span>
             <span className='flex w-[60vmin] gap-[1.5vmin]'>
               <TurnDarts darts={darts} className='h-[9vmin] text-[5vmin]' />
             </span>
-            <span className='flex-1 text-right text-accent'>
+            <span className='flex-1 text-right text-primary'>
               {checkout?.map(dartLabel).join(' ')}
             </span>
           </>
         ) : (
-          <span className='flex-1 text-center font-display text-[7vmin] text-accent'>
+          <span className='flex-1 text-center font-display text-[7vmin] text-primary'>
             {t('game.wonBy', { name: sideName(match, places[0] ?? 0) })}
           </span>
         )}

@@ -11,7 +11,7 @@ export const RoomStatus = ({
   return (
     <p
       role='alert'
-      className='sticky top-0 z-20 bg-danger px-4 py-2 text-center text-sm font-semibold text-ground'
+      className='sticky top-0 z-20 bg-destructive px-4 py-2 text-center text-sm font-semibold text-primary-foreground'
     >
       {t(isConnected ? 'room.rejected' : 'room.offline')}
     </p>

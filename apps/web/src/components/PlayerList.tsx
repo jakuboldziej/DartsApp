@@ -2,8 +2,9 @@ import { isNameTaken, MAX_PLAYERS } from '@dartsapp/shared';
 import { X } from 'lucide-react';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/Button';
-import { Field } from '@/components/Field';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { TextField } from '@/components/TextField';
 
 type PlayerListProps = {
   names: string[];
@@ -42,26 +43,31 @@ export const PlayerList = ({
           {names.map((player, index) => (
             <li
               key={player}
-              className='flex min-h-12 items-center gap-3 rounded-xl border border-line bg-ground pl-4'
+              className='flex min-h-12 items-center gap-3 rounded-xl border border-border bg-background pl-4'
             >
-              <span className='w-4 font-display font-bold text-muted'>{index + 1}</span>
+              <span className='w-4 font-display font-bold text-muted-foreground'>{index + 1}</span>
               <span className='min-w-0 flex-1 truncate font-medium'>{player}</span>
               {hasAccount && (
-                <span className='pr-4 text-xs text-muted'>
+                <Badge
+                  variant={hasAccount[index] ? 'default' : 'outline'}
+                  className={canRemove ? '' : 'mr-4'}
+                >
                   {t(hasAccount[index] ? 'room.account' : 'room.guest')}
-                </span>
+                </Badge>
               )}
               {canRemove && (
-                <button
+                <Button
                   type='button'
+                  variant='ghost'
+                  size='icon'
                   aria-label={t('newGame.removePlayer', { name: player })}
-                  className='grid size-12 place-items-center text-muted hover:text-ink'
+                  className='text-muted-foreground'
                   onClick={() => {
                     onRemove(index);
                   }}
                 >
                   <X aria-hidden className='size-5' />
-                </button>
+                </Button>
               )}
             </li>
           ))}
@@ -69,7 +75,7 @@ export const PlayerList = ({
       )}
       {names.length < MAX_PLAYERS && (
         <form onSubmit={addPlayer} className='flex items-start gap-2'>
-          <Field
+          <TextField
             label={t('newGame.playerName')}
             value={newName}
             maxLength={30}

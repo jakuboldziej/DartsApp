@@ -1,5 +1,6 @@
 import { SUPPORTED_LOCALES } from '@dartsapp/shared';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 
 export const LanguageSwitch = () => {
   const { t, i18n } = useTranslation();
@@ -7,15 +8,15 @@ export const LanguageSwitch = () => {
   return (
     <div role='group' aria-label={t('language')} className='flex'>
       {SUPPORTED_LOCALES.map((locale) => (
-        <button
+        <Button
           key={locale}
-          type='button'
+          variant='ghost'
           aria-pressed={locale === i18n.language}
           onClick={() => void i18n.changeLanguage(locale)}
-          className='min-h-11 min-w-9 text-xs font-medium text-muted uppercase hover:text-ink aria-pressed:font-semibold aria-pressed:text-ink'
+          className='h-11 min-w-9 px-0 text-xs font-medium text-muted-foreground uppercase aria-pressed:font-semibold aria-pressed:text-foreground'
         >
           {locale}
-        </button>
+        </Button>
       ))}
     </div>
   );

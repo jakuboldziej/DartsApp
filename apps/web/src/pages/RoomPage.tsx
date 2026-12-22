@@ -41,7 +41,10 @@ export const RoomPage = () => {
         />
       ) : (
         <main className='mx-auto max-w-xl px-5 py-6 xl:max-w-5xl'>
-          <Link to='/' className='mb-4 inline-flex min-h-11 items-center text-sm text-muted'>
+          <Link
+            to='/'
+            className='mb-4 inline-flex min-h-11 items-center text-sm text-muted-foreground'
+          >
             ← {t('room.backHome')}
           </Link>
           <Lobby room={room} isDisabled={!isConnected} onAction={act} />

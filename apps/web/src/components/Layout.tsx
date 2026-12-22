@@ -27,7 +27,7 @@ export const Layout = () => {
         <LanguageSwitch />
       </header>
 
-      <aside className='fixed inset-x-0 bottom-0 z-10 border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:gap-7 lg:border-t-0 lg:border-r lg:px-3.5 lg:py-6'>
+      <aside className='fixed inset-x-0 bottom-0 z-10 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:gap-7 lg:border-t-0 lg:border-r lg:px-3.5 lg:py-6'>
         <div className='hidden px-2.5 lg:block'>
           <Logo />
         </div>
@@ -36,7 +36,7 @@ export const Layout = () => {
             <NavLink
               key={to}
               to={to}
-              className='flex flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-muted hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-accent lg:min-h-11 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-sm lg:aria-[current=page]:bg-surface'
+              className='flex flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-primary lg:min-h-11 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-sm lg:aria-[current=page]:bg-card'
             >
               <Icon aria-hidden className='size-5.5 lg:size-4.5' />
               {t(label)}

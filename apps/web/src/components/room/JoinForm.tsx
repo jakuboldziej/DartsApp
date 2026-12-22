@@ -2,8 +2,8 @@ import { ROOM_CODE_LENGTH, roomCodeSchema } from '@dartsapp/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { Button } from '@/components/Button';
-import { Field } from '@/components/Field';
+import { Button } from '@/components/ui/button';
+import { TextField } from '@/components/TextField';
 import { loadRoomCode } from '@/lib/roomCode';
 
 export const JoinForm = () => {
@@ -19,7 +19,7 @@ export const JoinForm = () => {
         void navigate(`/room/${code}`);
       }}
     >
-      <Field
+      <TextField
         label={t('room.enterCode')}
         value={code}
         maxLength={ROOM_CODE_LENGTH}

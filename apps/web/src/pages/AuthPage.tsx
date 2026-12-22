@@ -33,20 +33,17 @@ export const AuthPage = ({ mode }: { mode: 'login' | 'register' }) => {
         <h1 className='font-display text-3xl font-bold'>
           {t(isRegistration ? 'auth.registerTitle' : 'auth.loginTitle')}
         </h1>
-        <p className='mt-2 text-muted'>{t('auth.intro')}</p>
+        <p className='mt-2 text-muted-foreground'>{t('auth.intro')}</p>
       </div>
 
-      <nav
-        aria-label={t('auth.mode')}
-        className='flex rounded-xl border border-line bg-surface p-1'
-      >
+      <nav aria-label={t('auth.mode')} className='flex rounded-xl border border-border bg-card p-1'>
         {tabs.map(({ to, label }) => (
           <NavLink
             key={to}
             to={to}
             replace
             state={state}
-            className='flex min-h-11 flex-1 items-center justify-center rounded-lg text-sm font-semibold text-muted aria-[current=page]:bg-raised aria-[current=page]:text-ink'
+            className='flex min-h-11 flex-1 items-center justify-center rounded-lg text-sm font-semibold text-muted-foreground aria-[current=page]:bg-secondary aria-[current=page]:text-foreground'
           >
             {t(label)}
           </NavLink>
@@ -61,18 +58,18 @@ export const AuthPage = ({ mode }: { mode: 'login' | 'register' }) => {
         onSend={(values) => send(mode, values)}
       />
 
-      <div className='text-center text-sm text-muted'>
+      <div className='text-center text-sm text-muted-foreground'>
         {!isRegistration && (
           <Link
             to='/forgot-password'
-            className='inline-flex min-h-11 items-center font-semibold text-accent'
+            className='inline-flex min-h-11 items-center font-semibold text-primary'
           >
             {t('auth.forgot')}
           </Link>
         )}
         <p>
           {t('auth.guestHint')}{' '}
-          <Link to='/play' className='inline-flex min-h-11 items-center font-semibold text-accent'>
+          <Link to='/play' className='inline-flex min-h-11 items-center font-semibold text-primary'>
             {t('auth.guest')}
           </Link>
         </p>

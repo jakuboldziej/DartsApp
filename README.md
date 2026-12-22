@@ -20,7 +20,7 @@ Adres produkcyjny: [darts.oldziej.pl](https://darts.oldziej.pl)
 
 | Obszar                       | Technologie                                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------------------------------- |
-| Front-end                    | React, TypeScript, Vite, Tailwind CSS, TanStack Query, Zustand, Service Worker                    |
+| Front-end                    | React, TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Query, Zustand, Service Worker         |
 | Back-end                     | Node.js, Express, TypeScript, Socket.IO, Zod                                                      |
 | Baza danych i cache          | MongoDB (Mongoose), Redis                                                                         |
 | Uwierzytelnianie i płatności | JWT, Argon2, OAuth 2.0 (Google), Stripe                                                           |

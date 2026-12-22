@@ -9,7 +9,7 @@ export const RequireAuth = ({ children }: { children: (user: User) => ReactNode 
   const { user, isLoading } = useAuth();
   const { pathname } = useLocation();
 
-  if (isLoading) return <p className='text-muted'>{t('auth.loading')}</p>;
+  if (isLoading) return <p className='text-muted-foreground'>{t('auth.loading')}</p>;
   if (!user) return <Navigate to='/login' replace state={{ from: pathname }} />;
   return children(user);
 };

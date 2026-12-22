@@ -12,7 +12,7 @@ export const TurnDarts = ({
     return (
       <span
         key={index}
-        className={`grid flex-1 place-items-center rounded-lg font-display font-bold ${className} ${dart ? 'bg-raised' : 'border border-dashed border-line text-muted'}`}
+        className={`grid flex-1 place-items-center rounded-lg font-display font-bold ${className} ${dart ? 'bg-secondary' : 'border border-dashed border-border text-muted-foreground'}`}
       >
         {dart ? dartLabel(dart) : '–'}
       </span>

@@ -164,5 +164,6 @@
     "empty": "Nie masz jeszcze zapisanych gier. Utwórz grę na wiele urządzeń i dodaj gracza {{nick}}.",
     "loading": "Wczytuję statystyki…",
     "failed": "Nie udało się wczytać gier. Spróbuj ponownie."
-  }
+  },
+  "cancel": "Anuluj"
 }

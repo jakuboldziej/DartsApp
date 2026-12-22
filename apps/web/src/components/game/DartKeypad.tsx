@@ -11,13 +11,13 @@ const multipliers = [
     value: 2,
     label: 'DOUBLE',
     className:
-      'border-double/50 bg-double/15 text-double aria-pressed:bg-double aria-pressed:text-ground',
+      'border-double/50 bg-double/15 text-double hover:bg-double/25 aria-pressed:bg-double aria-pressed:text-primary-foreground',
   },
   {
     value: 3,
     label: 'TRIPLE',
     className:
-      'border-triple/50 bg-triple/15 text-triple aria-pressed:bg-triple aria-pressed:text-ground',
+      'border-triple/50 bg-triple/15 text-triple hover:bg-triple/25 aria-pressed:bg-triple aria-pressed:text-primary-foreground',
   },
 ] as const;
 

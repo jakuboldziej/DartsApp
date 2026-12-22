@@ -7,7 +7,7 @@ export const UndoKey = (props: Pick<ComponentProps<'button'>, 'disabled' | 'onCl
   const { t } = useTranslation();
 
   return (
-    <Key className='bg-raised px-4 font-sans! text-sm!' {...props}>
+    <Key variant='secondary' className='px-4 font-sans text-sm' {...props}>
       <Undo2 aria-hidden className='size-4.5 shrink-0' />
       {t('game.undo')}
     </Key>

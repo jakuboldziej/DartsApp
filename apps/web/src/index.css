@@ -1,39 +1,55 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/space-grotesk';
+
+@custom-variant dark (&:is(.dark *));
 
 @theme {
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
 
   --color-*: initial;
-  --color-ground: #0b0c0e;
-  --color-surface: #15171b;
-  --color-raised: #1d2025;
-  --color-line: #2a2e35;
-  --color-ink: #f2f3f5;
-  --color-muted: #9ba1ab;
-  --color-accent: #b7eb34;
-  --color-accent-hover: #cff26f;
+  --color-background: #0b0c0e;
+  --color-foreground: #f2f3f5;
+  --color-card: #15171b;
+  --color-card-foreground: #f2f3f5;
+  --color-popover: #15171b;
+  --color-popover-foreground: #f2f3f5;
+  --color-primary: #b7eb34;
+  --color-primary-foreground: #0b0c0e;
+  --color-secondary: #1d2025;
+  --color-secondary-foreground: #f2f3f5;
+  --color-muted: #1d2025;
+  --color-muted-foreground: #9ba1ab;
+  --color-accent: #1d2025;
+  --color-accent-foreground: #f2f3f5;
+  --color-destructive: #f06363;
+  --color-border: #2a2e35;
+  --color-input: #2a2e35;
+  --color-ring: #b7eb34;
   --color-double: #ffd100;
   --color-triple: #ff8a00;
-  --color-danger: #f06363;
 }
 
 @layer base {
-  :root {
-    color-scheme: dark;
-    background: var(--color-ground);
-    color: var(--color-ink);
+  * {
+    border-color: var(--color-border);
   }
 
-  button:not(:disabled),
-  label:has(input:is([type='checkbox'], [type='radio']):not(:disabled)) {
+  :root {
+    color-scheme: dark;
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  button:not(:disabled) {
     cursor: pointer;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-ring);
     outline-offset: 2px;
   }
 }

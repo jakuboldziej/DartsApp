@@ -99,7 +99,7 @@ test('a new game remembers the last players and rules', async () => {
   const html = await render('/play');
 
   expect(html).toContain('Marek');
-  expect(html).toContain('checked=""/>301<');
+  expect(html).toMatch(/aria-checked="true"[^>]*>301</);
 });
 
 test('without a remembered game the logged in player is already on the list', async () => {

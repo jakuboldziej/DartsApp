@@ -164,5 +164,6 @@
     "empty": "You have no saved games yet. Create a multi-device game and add the player {{nick}}.",
     "loading": "Loading stats…",
     "failed": "Games could not be loaded. Try again."
-  }
+  },
+  "cancel": "Cancel"
 }

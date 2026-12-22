@@ -27,10 +27,10 @@ const LinkPage = ({
     <div className='mx-auto flex max-w-sm flex-col gap-6 lg:pt-10'>
       <div className='text-center'>
         <h1 className='font-display text-3xl font-bold'>{title}</h1>
-        <p className='mt-2 text-muted'>{intro}</p>
+        <p className='mt-2 text-muted-foreground'>{intro}</p>
       </div>
       {children}
-      <Link to={next} className='inline-flex min-h-11 items-center self-center text-accent'>
+      <Link to={next} className='inline-flex min-h-11 items-center self-center text-primary'>
         {t(next === '/login' ? 'auth.backToLogin' : 'auth.backToAccount')}
       </Link>
     </div>

@@ -9,7 +9,9 @@ import { Tv, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { Button } from '@/components/Button';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { AlertDialogAction } from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import { DartKeypad } from '@/components/game/DartKeypad';
 import { MatchTitle } from '@/components/game/MatchTitle';
 import { Scoreboard } from '@/components/game/Scoreboard';
@@ -53,28 +55,28 @@ export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false 
 
   return (
     <div className='mx-auto flex min-h-dvh max-w-7xl flex-col'>
-      <header className='grid h-14 shrink-0 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-line px-1.5'>
-        <Link to='/' aria-label={t('game.exit')} className='grid size-11 place-items-center'>
-          <X aria-hidden className='size-5' />
-        </Link>
+      <header className='grid h-14 shrink-0 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-border px-1.5'>
+        <Button asChild variant='ghost' size='icon' className='size-11'>
+          <Link to='/' aria-label={t('game.exit')}>
+            <X aria-hidden className='size-5' />
+          </Link>
+        </Button>
         <div className='text-center'>
           <h1 className='font-display font-semibold'>
             <MatchTitle match={match} state={state} />
           </h1>
           {roomCode && (
-            <p className='text-xs text-muted'>
+            <p className='text-xs text-muted-foreground'>
               {t('room.code')} {roomCode}
             </p>
           )}
         </div>
         {roomCode && (
-          <Link
-            to={`/tv/${roomCode}`}
-            aria-label={t('room.tv')}
-            className='grid size-11 place-items-center'
-          >
-            <Tv aria-hidden className='size-5' />
-          </Link>
+          <Button asChild variant='ghost' size='icon' className='size-11'>
+            <Link to={`/tv/${roomCode}`} aria-label={t('room.tv')}>
+              <Tv aria-hidden className='size-5' />
+            </Link>
+          </Button>
         )}
       </header>
 
@@ -83,7 +85,7 @@ export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false 
           <Scoreboard match={match} state={state} />
 
           {next && (
-            <section className='flex flex-col gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 lg:p-5'>
+            <section className='flex flex-col gap-2 rounded-xl border border-border bg-card px-3 py-2.5 lg:p-5'>
               {mode === 'darts' && (
                 <div className='flex items-center gap-2'>
                   <TurnDarts darts={darts} />
@@ -93,11 +95,11 @@ export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false 
                 </div>
               )}
               <div className='flex justify-between gap-3 text-sm lg:text-base'>
-                <span className='truncate text-muted'>
-                  {t('game.throws')} <b className='text-ink'>{playerName}</b>
+                <span className='truncate text-muted-foreground'>
+                  {t('game.throws')} <b className='text-foreground'>{playerName}</b>
                 </span>
                 {checkout && (
-                  <span className='shrink-0 font-semibold text-accent'>
+                  <span className='shrink-0 font-semibold text-primary'>
                     {checkout.map(dartLabel).join(' ')}
                   </span>
                 )}
@@ -105,14 +107,14 @@ export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false 
             </section>
           )}
 
-          <p role='status' className='text-center font-semibold text-accent empty:hidden'>
+          <p role='status' className='text-center font-semibold text-primary empty:hidden'>
             {next && winner !== -1 && t('game.legFor', { name: sideName(match, winner) })}
           </p>
         </div>
 
         <fieldset disabled={isDisabled} className='mt-auto min-w-0 lg:mt-0 lg:w-110'>
           {next ? (
-            <section className='flex flex-col gap-2 lg:rounded-2xl lg:border lg:border-line lg:p-4'>
+            <section className='flex flex-col gap-2 lg:rounded-2xl lg:border lg:border-border lg:p-4'>
               <SegmentedControl
                 label={t('game.inputMode')}
                 options={[
@@ -145,7 +147,7 @@ export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false 
               )}
             </section>
           ) : (
-            <section className='flex flex-col gap-4 rounded-2xl border border-accent bg-accent/10 p-5'>
+            <section className='flex flex-col gap-4 rounded-2xl border border-primary bg-primary/10 p-5'>
               <h2 className='font-display text-2xl font-bold'>
                 {t('game.wonBy', { name: sideName(match, places[0] ?? 0) })}
               </h2>
@@ -167,15 +169,19 @@ export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false 
             </section>
           )}
           {next && onAbandon && (
-            <details className='mt-3 text-sm'>
-              <summary className='flex min-h-11 cursor-pointer items-center justify-center text-muted'>
-                {t('game.abandon')}
-              </summary>
-              <p className='mb-3 text-center text-muted'>{t('game.abandonHint')}</p>
-              <Button variant='secondary' className='w-full' onClick={onAbandon}>
+            <ConfirmDialog
+              trigger={
+                <Button variant='ghost' className='mt-3 w-full text-sm text-muted-foreground'>
+                  {t('game.abandon')}
+                </Button>
+              }
+              title={t('game.abandon')}
+              description={t('game.abandonHint')}
+            >
+              <AlertDialogAction variant='destructive' disabled={isDisabled} onClick={onAbandon}>
                 {t('game.abandonConfirm')}
-              </Button>
-            </details>
+              </AlertDialogAction>
+            </ConfirmDialog>
           )}
         </fieldset>
       </main>

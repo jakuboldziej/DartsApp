@@ -1,20 +1,19 @@
 import type { BusyPlayer } from '@dartsapp/shared';
 import { useTranslation } from 'react-i18next';
-import { ButtonLink } from '@/components/Button';
-import { Card } from '@/components/Card';
+import { Link } from 'react-router';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 
 export const BusyPlayerNotice = ({ name, code }: BusyPlayer) => {
   const { t } = useTranslation();
 
   return (
-    <Card className='flex flex-col gap-3'>
-      <p role='alert' className='font-semibold'>
-        {t('room.playerBusy', { name, code })}
-      </p>
-      <p className='text-sm text-muted'>{t('room.playerBusyHint')}</p>
-      <ButtonLink to={`/room/${code}`} variant='secondary'>
-        {t('room.openGame', { code })}
-      </ButtonLink>
-    </Card>
+    <Alert>
+      <AlertTitle className='text-base'>{t('room.playerBusy', { name, code })}</AlertTitle>
+      <AlertDescription>{t('room.playerBusyHint')}</AlertDescription>
+      <Button asChild variant='secondary' className='mt-3'>
+        <Link to={`/room/${code}`}>{t('room.openGame', { code })}</Link>
+      </Button>
+    </Alert>
   );
 };

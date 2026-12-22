@@ -50,26 +50,26 @@ export const Scoreboard = ({ match, state }: ScoreboardProps) => {
           <li
             key={players[0]?.id}
             aria-current={isCurrent}
-            className={`flex min-w-0 rounded-xl border border-line bg-surface aria-[current=true]:border-accent aria-[current=true]:bg-accent/10 ${layout.card}`}
+            className={`flex min-w-0 rounded-xl border border-border bg-card aria-[current=true]:border-primary aria-[current=true]:bg-primary/10 ${layout.card}`}
           >
             <div className='flex min-w-0 flex-1 items-baseline justify-between gap-2'>
               <span className='truncate text-sm font-semibold lg:text-lg'>
                 {players.map(({ name }) => name).join(' / ')}
               </span>
-              <span className='shrink-0 text-xs text-muted lg:text-sm'>
+              <span className='shrink-0 text-xs text-muted-foreground lg:text-sm'>
                 {settings.setsToWin > 1 && `${t('game.sets')} ${setsWon[side] ?? 0} · `}
-                {t('game.legs')} <b className='text-ink'>{legsWon[side] ?? 0}</b>
+                {t('game.legs')} <b className='text-foreground'>{legsWon[side] ?? 0}</b>
               </span>
             </div>
             <span className={`font-display leading-none font-bold tabular-nums ${layout.score}`}>
               {place > 0 ? (
-                <span className='text-accent'>{t('game.place', { place })}</span>
+                <span className='text-primary'>{t('game.place', { place })}</span>
               ) : (
                 remaining[side]
               )}
             </span>
             <div
-              className={`justify-between gap-2 text-xs text-muted lg:text-sm ${layout.details}`}
+              className={`justify-between gap-2 text-xs text-muted-foreground lg:text-sm ${layout.details}`}
             >
               <span>
                 {t('game.average')} {number.format(average)}

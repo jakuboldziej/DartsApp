@@ -1,8 +1,10 @@
 import type { Game, PlayerStats, User } from '@dartsapp/shared';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, ButtonLink } from '@/components/Button';
-import { Card } from '@/components/Card';
+import { Link } from 'react-router';
+import { Alert, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { GameList } from '@/components/GameList';
 import { StatsSummary } from '@/components/StatsSummary';
 import { fetchGames, fetchStats } from '@/lib/games';
@@ -65,16 +67,20 @@ export const StatsPage = ({ user }: { user: User }) => {
         </div>
       )}
       {stats?.games === 0 && (
-        <Card className='flex flex-col gap-4'>
-          <p>{t('stats.empty', { nick: user.nick })}</p>
-          <ButtonLink to='/play'>{t('home.newGame')}</ButtonLink>
+        <Card>
+          <CardContent className='flex flex-col gap-4'>
+            <p>{t('stats.empty', { nick: user.nick })}</p>
+            <Button asChild>
+              <Link to='/play'>{t('home.newGame')}</Link>
+            </Button>
+          </CardContent>
         </Card>
       )}
-      {isLoading && !stats && <p className='text-muted'>{t('stats.loading')}</p>}
+      {isLoading && !stats && <p className='text-muted-foreground'>{t('stats.loading')}</p>}
       {hasFailed && (
-        <p role='alert' className='text-sm font-semibold text-danger'>
-          {t('stats.failed')}
-        </p>
+        <Alert variant='destructive'>
+          <AlertTitle>{t('stats.failed')}</AlertTitle>
+        </Alert>
       )}
     </div>
   );

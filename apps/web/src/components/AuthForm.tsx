@@ -2,8 +2,9 @@ import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@dartsapp/shared';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ZodType } from 'zod';
-import { Button } from '@/components/Button';
-import { Field } from '@/components/Field';
+import { Alert, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { TextField } from '@/components/TextField';
 import type { AuthFailure } from '@/lib/auth';
 
 const inputs = {
@@ -25,7 +26,7 @@ type AuthFormProps = {
   submitLabel: string;
   doneText?: string;
   isOneTime?: boolean;
-  variant?: 'primary' | 'secondary';
+  variant?: 'default' | 'secondary' | 'destructive';
   onSend: (values: object) => Promise<AuthFailure | null>;
 };
 
@@ -40,7 +41,7 @@ export const AuthForm = ({
   submitLabel,
   doneText,
   isOneTime = false,
-  variant = 'primary',
+  variant = 'default',
   onSend,
 }: AuthFormProps) => {
   const { t } = useTranslation();
@@ -71,7 +72,7 @@ export const AuthForm = ({
   };
 
   const done = status === 'done' && doneText && (
-    <p role='status' className='text-sm font-semibold text-accent'>
+    <p role='status' className='text-sm font-semibold text-primary'>
       {doneText}
     </p>
   );
@@ -87,7 +88,7 @@ export const AuthForm = ({
       }}
     >
       {fields.map((name) => (
-        <Field
+        <TextField
           key={name}
           {...inputs[name]}
           label={t(`auth.fields.${name}`, { min: MIN_PASSWORD_LENGTH })}
@@ -99,9 +100,9 @@ export const AuthForm = ({
         />
       ))}
       {failure && !fieldOf(failure) && (
-        <p role='alert' className='text-sm font-semibold text-danger'>
-          {t(`auth.errors.${failure}`)}
-        </p>
+        <Alert variant='destructive'>
+          <AlertTitle>{t(`auth.errors.${failure}`)}</AlertTitle>
+        </Alert>
       )}
       {done}
       <Button type='submit' variant={variant} disabled={status === 'sending'}>

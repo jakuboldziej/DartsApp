@@ -38,6 +38,10 @@ export default defineConfig(
     },
   },
   {
+    files: ['apps/web/src/components/ui/**'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
     files: ['apps/api/**/*.ts'],
     languageOptions: {
       globals: globals.node,

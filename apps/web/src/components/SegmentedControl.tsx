@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 type SegmentedControlProps<T extends string | number> = {
   label: string;
@@ -14,33 +14,28 @@ export const SegmentedControl = <T extends string | number>({
   value,
   onChange,
   disabled = false,
-}: SegmentedControlProps<T>) => {
-  const name = useId();
-
-  return (
-    <div
-      role='radiogroup'
-      aria-label={label}
-      className='flex rounded-xl border border-line bg-surface p-1'
-    >
-      {options.map((option) => (
-        <label
-          key={option.value}
-          className='flex min-h-11 min-w-11 flex-1 items-center justify-center rounded-lg px-3 text-sm font-semibold text-muted has-checked:bg-raised has-checked:text-ink has-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-accent'
-        >
-          <input
-            type='radio'
-            name={name}
-            disabled={disabled}
-            checked={option.value === value}
-            onChange={() => {
-              onChange(option.value);
-            }}
-            className='sr-only'
-          />
-          {option.label}
-        </label>
-      ))}
-    </div>
-  );
-};
+}: SegmentedControlProps<T>) => (
+  <ToggleGroup
+    type='single'
+    role='radiogroup'
+    aria-label={label}
+    spacing={0}
+    disabled={disabled}
+    value={String(value)}
+    onValueChange={(chosen) => {
+      const option = options.find((candidate) => String(candidate.value) === chosen);
+      if (option) onChange(option.value);
+    }}
+    className='w-full rounded-xl border bg-card p-1'
+  >
+    {options.map((option) => (
+      <ToggleGroupItem
+        key={option.value}
+        value={String(option.value)}
+        className='h-11 flex-1 rounded-lg! font-semibold text-muted-foreground data-[state=on]:text-foreground'
+      >
+        {option.label}
+      </ToggleGroupItem>
+    ))}
+  </ToggleGroup>
+);

@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Key } from '@/components/game/Key';
 import { UndoKey } from '@/components/game/UndoKey';
+import { Input } from '@/components/ui/input';
 
 const quickTotals = [26, 41, 45, 60, 100, 140];
 const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -71,7 +72,7 @@ export const TotalKeypad = ({ remaining, out, onTotal, onUndo, canUndo }: TotalK
             <Key
               key={dartCount}
               disabled={!checkoutDartCounts(remaining, out).includes(dartCount)}
-              className='bg-accent text-ground hover:bg-accent-hover'
+              variant='default'
               onClick={() => {
                 finish(dartCount);
               }}
@@ -97,7 +98,7 @@ export const TotalKeypad = ({ remaining, out, onTotal, onUndo, canUndo }: TotalK
         if (entry) submit(Number(entry));
       }}
     >
-      <input
+      <Input
         aria-label={t('game.turnTotal')}
         placeholder={t('game.turnTotal')}
         inputMode='none'
@@ -107,16 +108,17 @@ export const TotalKeypad = ({ remaining, out, onTotal, onUndo, canUndo }: TotalK
         onChange={(event) => {
           type(event.target.value);
         }}
-        className='h-14 rounded-xl border border-line bg-ground px-4 text-right font-display text-3xl font-bold placeholder:text-left placeholder:font-sans placeholder:text-sm placeholder:font-medium placeholder:text-muted'
+        className='h-14 px-4 text-right font-display text-3xl font-bold placeholder:text-left placeholder:font-sans placeholder:text-sm placeholder:font-medium'
       />
-      <p role='alert' className='text-sm font-semibold text-danger empty:hidden'>
+      <p role='alert' className='text-sm font-semibold text-destructive empty:hidden'>
         {impossible !== null && t('game.impossibleTotal', { total: impossible })}
       </p>
       <div className='grid grid-cols-6 gap-1.5'>
         {quickTotals.map((total) => (
           <Key
             key={total}
-            className='bg-raised text-base!'
+            variant='secondary'
+            className='text-base'
             onClick={() => {
               submit(total);
             }}
@@ -139,7 +141,7 @@ export const TotalKeypad = ({ remaining, out, onTotal, onUndo, canUndo }: TotalK
         {entry ? (
           <Key
             aria-label={t('game.deleteDigit')}
-            className='bg-raised'
+            variant='secondary'
             onClick={() => {
               type(entry.slice(0, -1));
             }}
@@ -156,11 +158,7 @@ export const TotalKeypad = ({ remaining, out, onTotal, onUndo, canUndo }: TotalK
         >
           0
         </Key>
-        <Key
-          type='submit'
-          disabled={!entry}
-          className='bg-accent font-sans! text-base! text-ground hover:bg-accent-hover'
-        >
+        <Key type='submit' disabled={!entry} variant='default' className='font-sans text-base'>
           {t('game.confirm')}
         </Key>
       </div>
