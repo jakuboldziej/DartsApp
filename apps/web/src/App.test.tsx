@@ -4,17 +4,29 @@ import { I18nextProvider } from 'react-i18next';
 import { StaticRouter } from 'react-router';
 import { expect, test } from 'vitest';
 import { App } from '@/App';
+import { AuthContext, type Auth } from '@/lib/auth';
 import en from '@/i18n/en.json';
 import pl from '@/i18n/pl.json';
 
-const render = async (path: string, lng = 'pl') => {
+const signedOut: Auth = {
+  user: null,
+  isLoading: false,
+  logIn: () => Promise.resolve({ error: 'unavailable' }),
+  register: () => Promise.resolve({ error: 'unavailable' }),
+  logOut: () => Promise.resolve(true),
+};
+const ania = { id: '1', email: 'ania@example.com', nick: 'Ania' };
+
+const render = async (path: string, lng = 'pl', auth = signedOut) => {
   const i18n = createInstance();
   await i18n.init({ lng, resources: { pl: { translation: pl }, en: { translation: en } } });
 
   return renderToStaticMarkup(
     <I18nextProvider i18n={i18n}>
       <StaticRouter location={path}>
-        <App />
+        <AuthContext value={auth}>
+          <App />
+        </AuthContext>
       </StaticRouter>
     </I18nextProvider>,
   );
@@ -35,4 +47,22 @@ test.each([
 
   expect(current).toHaveLength(1);
   expect(current?.[0]).toContain(`href="${href}"`);
+});
+
+test('the account page shows its owner and nothing to others', async () => {
+  expect(await render('/account', 'pl', { ...signedOut, user: ania })).toContain(ania.email);
+  expect(await render('/account')).not.toContain(pl.auth.logOut);
+  expect(await render('/account', 'pl', { ...signedOut, isLoading: true })).toContain(
+    pl.auth.loading,
+  );
+});
+
+test.each([
+  ['/login', false],
+  ['/register', true],
+])('%s asks for a nick: %s', async (path, asksForNick) => {
+  const page = await render(path);
+
+  expect(page).toContain(pl.auth.email);
+  expect(page.includes(`>${pl.auth.nick}<`)).toBe(asksForNick);
 });

@@ -3,7 +3,8 @@
   "nav": {
     "label": "Navigation",
     "home": "Home",
-    "play": "Play"
+    "play": "Play",
+    "account": "Account"
   },
   "home": {
     "title": "Play 501 with friends",
@@ -74,5 +75,35 @@
     "offline": "Connection lost. Reconnecting…",
     "rejected": "The entry was not saved. Check the score and enter it again.",
     "localhostHint": "This address works only on this computer. To join by phone, open the app at its network address."
+  },
+  "auth": {
+    "mode": "Log in or sign up",
+    "login": "Log in",
+    "register": "Sign up",
+    "loginTitle": "Log in",
+    "registerTitle": "Create an account",
+    "intro": "With an account the game remembers who you are.",
+    "email": "Email",
+    "nick": "Nickname",
+    "password": "Password",
+    "newPassword": "Password (at least {{min}} characters)",
+    "submitLogin": "Log in",
+    "submitRegister": "Create account",
+    "guestHint": "Playing just once?",
+    "guest": "Play without an account",
+    "loading": "Checking your account…",
+    "logOut": "Log out",
+    "invalid": {
+      "email": "Enter a valid email address",
+      "nick": "Enter a nickname of up to 30 characters",
+      "password": "The password needs at least {{min}} characters",
+      "passwordMissing": "Enter your password"
+    },
+    "errors": {
+      "email-taken": "An account with this email already exists",
+      "nick-taken": "This nickname is taken",
+      "invalid-credentials": "Wrong email or password",
+      "unavailable": "Could not connect. Try again."
+    }
   }
 }

@@ -3,7 +3,8 @@
   "nav": {
     "label": "Nawigacja",
     "home": "Start",
-    "play": "Graj"
+    "play": "Graj",
+    "account": "Konto"
   },
   "home": {
     "title": "Zagraj 501 ze znajomymi",
@@ -74,5 +75,35 @@
     "offline": "Brak połączenia. Łączę ponownie…",
     "rejected": "Wpis nie został zapisany. Sprawdź wynik i wpisz ponownie.",
     "localhostHint": "Ten adres działa tylko na tym komputerze. Żeby dołączyć telefonem, otwórz aplikację pod adresem sieciowym."
+  },
+  "auth": {
+    "mode": "Logowanie albo rejestracja",
+    "login": "Logowanie",
+    "register": "Rejestracja",
+    "loginTitle": "Zaloguj się",
+    "registerTitle": "Załóż konto",
+    "intro": "Z kontem gra zapamięta, kim jesteś.",
+    "email": "E-mail",
+    "nick": "Nick",
+    "password": "Hasło",
+    "newPassword": "Hasło (co najmniej {{min}} znaków)",
+    "submitLogin": "Zaloguj się",
+    "submitRegister": "Załóż konto",
+    "guestHint": "Grasz tylko raz?",
+    "guest": "Graj bez konta",
+    "loading": "Sprawdzam konto…",
+    "logOut": "Wyloguj się",
+    "invalid": {
+      "email": "Podaj poprawny adres e-mail",
+      "nick": "Podaj nick, najwyżej 30 znaków",
+      "password": "Hasło musi mieć co najmniej {{min}} znaków",
+      "passwordMissing": "Podaj hasło"
+    },
+    "errors": {
+      "email-taken": "Konto z tym adresem już istnieje",
+      "nick-taken": "Ten nick jest zajęty",
+      "invalid-credentials": "Zły e-mail lub hasło",
+      "unavailable": "Nie udało się połączyć. Spróbuj ponownie."
+    }
   }
 }

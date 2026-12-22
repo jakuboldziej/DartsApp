@@ -1,5 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { Layout } from '@/components/Layout';
+import { RequireAuth } from '@/components/RequireAuth';
+import { AccountPage } from '@/pages/AccountPage';
+import { AuthPage } from '@/pages/AuthPage';
 import { GamePage } from '@/pages/GamePage';
 import { HomePage } from '@/pages/HomePage';
 import { NewGamePage } from '@/pages/NewGamePage';
@@ -14,6 +17,11 @@ export const App = () => (
     <Route element={<Layout />}>
       <Route index element={<HomePage />} />
       <Route path='play' element={<NewGamePage />} />
+      <Route path='login' element={<AuthPage mode='login' />} />
+      <Route path='register' element={<AuthPage mode='register' />} />
+      <Route element={<RequireAuth />}>
+        <Route path='account' element={<AccountPage />} />
+      </Route>
       <Route path='*' element={<Navigate to='/' replace />} />
     </Route>
   </Routes>
