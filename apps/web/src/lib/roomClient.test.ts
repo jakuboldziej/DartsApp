@@ -1,13 +1,22 @@
-import { applyRoomAction, createRoom, type Room, type RoomAction } from '@dartsapp/shared';
+import {
+  applyRoomAction,
+  createMatch,
+  createRoom,
+  type Room,
+  type RoomAction,
+} from '@dartsapp/shared';
 import { expect, test } from 'vitest';
 import { connectToRoom, type RoomSocket, type RoomView } from './roomClient';
 
 const total = (points: number): RoomAction => ({ type: 'total', total: points, dartCount: 3 });
 const started = applyRoomAction(
-  createRoom('K7Q2XM', {
-    settings: { startScore: 501, doubleIn: false, out: 'double', legsToWin: 1, setsToWin: 1 },
-    names: ['Ania', 'Marek'],
-  }),
+  createRoom(
+    'K7Q2XM',
+    createMatch({ startScore: 501, doubleIn: false, out: 'double', legsToWin: 1, setsToWin: 1 }, [
+      'Ania',
+      'Marek',
+    ]),
+  ),
   { type: 'start' },
 );
 const totals = (room: Room | null) =>
@@ -75,6 +84,18 @@ test('a conflict drops waiting entries and shows the server state', async () => 
   expect(totals(view()?.room ?? null)).toEqual([100]);
   expect(view()?.wasRejected).toBe(true);
   expect(requests).toHaveLength(1);
+});
+
+test('a busy player is named until the next entry', async () => {
+  const { act, requests, view } = await setup();
+  const busy = { name: 'Ania', code: 'ABCDEF' };
+  act(total(60));
+  requests[0]?.reply({ ok: false, error: 'player-busy', busy, room: started });
+  await settle();
+  expect(view()).toMatchObject({ busy, wasRejected: false });
+
+  act(total(45));
+  expect(view()?.busy).toBeNull();
 });
 
 test('a state from another device replaces older ones only', async () => {

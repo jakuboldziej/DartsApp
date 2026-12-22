@@ -68,15 +68,15 @@ const openRoom = async (client: ReturnType<typeof request.agent>, names: string[
     code: string;
   };
   let version = 1;
-  return async (...actions: RoomAction[]) => {
+  const send = async (action: RoomAction) =>
+    (await socket.timeout(2000).emitWithAck('room:act', { code, version, action })) as RoomReply;
+  const act = async (...actions: RoomAction[]) => {
     for (const action of actions) {
-      const reply = (await socket
-        .timeout(2000)
-        .emitWithAck('room:act', { code, version, action })) as RoomReply;
-      expect(reply.ok).toBe(true);
+      expect(await send(action)).toMatchObject({ ok: true });
       version += 1;
     }
   };
+  return Object.assign(act, { code, send });
 };
 
 test('a finished game counts for every player whose nick was entered', async () => {
@@ -134,4 +134,63 @@ test('a deleted account disappears from the games of others', async () => {
   expect(games).toHaveLength(1);
   expect(JSON.stringify(games)).not.toContain(ania.nick);
   expect(games[0]?.sides[0]?.players).toEqual([{ id: '0', name: '—' }]);
+});
+
+test('accounts are told apart from guests, also when they join later', async () => {
+  const [ania, bartek] = [await signUp(), await signUp()];
+  const room = await openRoom(ania.client, [ania.nick.toUpperCase(), 'Gość']);
+  const reply = await room.send({ type: 'join', name: bartek.nick });
+
+  expect(reply.room?.match.sides.map(({ players }) => players[0])).toEqual([
+    { id: '0', name: ania.nick, userId: expect.any(String) as string },
+    { id: '1', name: 'Gość' },
+    { id: '2', name: bartek.nick, userId: expect.any(String) as string },
+  ]);
+});
+
+test('a player in one game cannot create, join or start another until it ends', async () => {
+  const [ania, bartek] = [await signUp(), await signUp()];
+  const waiting = await openRoom(bartek.client, [bartek.nick, ania.nick]);
+  const lobby = await openRoom(bartek.client, [bartek.nick]);
+  const playing = await openRoom(ania.client, [ania.nick, 'Gość']);
+  await playing({ type: 'start' });
+  const busy = { name: ania.nick, code: playing.code };
+
+  const created = await bartek.client.post('/api/rooms').send({ settings, names: [ania.nick] });
+  expect([created.status, created.body]).toEqual([409, { error: 'player-busy', busy }]);
+  expect(await lobby.send({ type: 'join', name: ania.nick })).toMatchObject({
+    error: 'player-busy',
+    busy,
+  });
+  expect(await waiting.send({ type: 'start' })).toMatchObject({ error: 'player-busy', busy });
+
+  await playing({ type: 'abandon' });
+  await waiting({ type: 'start' });
+  expect(await playing.send({ type: 'start' })).toMatchObject({
+    busy: { name: ania.nick, code: waiting.code },
+  });
+  await waiting(...firstWins);
+  await playing({ type: 'start' });
+  expect(await waiting.send({ type: 'rematch' })).toMatchObject({ error: 'player-busy', busy });
+});
+
+test('a guest is never blocked and a game abandoned halfway is not saved', async () => {
+  const ania = await signUp();
+  const first = await openRoom(ania.client, [ania.nick, 'Gość']);
+  await first({ type: 'start' }, total(180));
+  const second = await openRoom(request.agent(server.httpServer), ['Gość', ania.nick]);
+  await second({ type: 'start' });
+  await first({ type: 'abandon' });
+
+  expect(await ania.games()).toEqual([]);
+});
+
+test('an account deleted during a game is not saved with it', async () => {
+  const [ania, bartek] = [await signUp(), await signUp()];
+  const act = await openRoom(ania.client, [ania.nick, bartek.nick]);
+  await act({ type: 'start' });
+  await ania.client.post('/api/auth/delete-account').send({ currentPassword: password });
+  await act(...firstWins);
+
+  expect((await bartek.games())[0]?.sides[0]?.players).toEqual([{ id: '0', name: '—' }]);
 });

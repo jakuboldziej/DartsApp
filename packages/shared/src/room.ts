@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { MAX_PLAYERS, matchSchema, playerSchema, x01SettingsSchema, type Match } from './match';
-import { applyMatchAction, createMatch, matchActionSchema } from './moves';
+import { applyMatchAction, matchActionSchema } from './moves';
+import { playMatch } from './x01';
 
 export const MIN_PLAYERS = 2;
 export const ROOM_CODE_LENGTH = 6;
@@ -42,6 +43,7 @@ export const roomActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('join'), name: nameSchema }),
   z.object({ type: z.literal('remove'), playerId: z.string() }),
   z.object({ type: z.literal('start') }),
+  z.object({ type: z.literal('abandon') }),
 ]);
 
 export const roomRequestSchema = z.object({
@@ -55,9 +57,16 @@ export type CreateRoom = z.infer<typeof createRoomSchema>;
 export type RoomAction = z.infer<typeof roomActionSchema>;
 export type RoomRequest = z.infer<typeof roomRequestSchema>;
 
+export type BusyPlayer = { name: string; code: string };
+
 export type RoomReply =
   | { ok: true; room: Room }
-  | { ok: false; error: 'not-found' | 'conflict' | 'rejected' | 'unavailable'; room?: Room };
+  | {
+      ok: false;
+      error: 'not-found' | 'conflict' | 'rejected' | 'unavailable' | 'player-busy';
+      room?: Room;
+      busy?: BusyPlayer;
+    };
 
 export type ClientToServerEvents = {
   'room:watch': (code: string, reply: (reply: RoomReply) => void) => void;
@@ -70,7 +79,7 @@ export type ServerToClientEvents = {
 
 export const createRoom = (
   code: string,
-  { settings, names }: CreateRoom,
+  match: Match,
   { createdAt = 0, ownerId }: { createdAt?: number; ownerId?: string | undefined } = {},
 ): Room => ({
   code,
@@ -79,8 +88,13 @@ export const createRoom = (
   createdAt,
   matchNumber: 1,
   ownerId,
-  match: createMatch(settings, names),
+  match,
 });
+
+export const isRoomOver = ({ isStarted, match }: Room) =>
+  isStarted && playMatch(match).next === null;
+
+export const isRoomPlaying = (room: Room) => room.isStarted && !isRoomOver(room);
 
 export const playerNames = ({ sides }: Match) =>
   sides.flatMap(({ players }) => players.map(({ name }) => name));
@@ -115,6 +129,13 @@ const applyToRoom = (room: Room, action: RoomAction): Omit<Room, 'version'> => {
     case 'start':
       if (room.match.sides.length < MIN_PLAYERS) throw new Error('Too few players');
       return { ...room, isStarted: true };
+    case 'abandon':
+      return {
+        ...room,
+        isStarted: false,
+        matchNumber: room.matchNumber + 1,
+        match: { ...room.match, sets: [] },
+      };
     case 'rematch':
       return {
         ...room,

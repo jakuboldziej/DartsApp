@@ -7,12 +7,19 @@ import { Field } from '@/components/Field';
 
 type PlayerListProps = {
   names: string[];
+  hasAccount?: boolean[];
   canRemove?: boolean;
   onAdd: (name: string) => void;
   onRemove: (index: number) => void;
 };
 
-export const PlayerList = ({ names, canRemove = true, onAdd, onRemove }: PlayerListProps) => {
+export const PlayerList = ({
+  names,
+  hasAccount,
+  canRemove = true,
+  onAdd,
+  onRemove,
+}: PlayerListProps) => {
   const { t } = useTranslation();
   const [newName, setNewName] = useState('');
   const name = newName.trim();
@@ -39,6 +46,11 @@ export const PlayerList = ({ names, canRemove = true, onAdd, onRemove }: PlayerL
             >
               <span className='w-4 font-display font-bold text-muted'>{index + 1}</span>
               <span className='min-w-0 flex-1 truncate font-medium'>{player}</span>
+              {hasAccount && (
+                <span className='pr-4 text-xs text-muted'>
+                  {t(hasAccount[index] ? 'room.account' : 'room.guest')}
+                </span>
+              )}
               {canRemove && (
                 <button
                   type='button'

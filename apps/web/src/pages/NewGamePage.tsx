@@ -1,14 +1,16 @@
-import { createMatch, MIN_PLAYERS, playerNames, type X01Settings } from '@dartsapp/shared';
+import { createMatch, MIN_PLAYERS, type BusyPlayer, type X01Settings } from '@dartsapp/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Button, ButtonLink } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PlayerList } from '@/components/PlayerList';
+import { BusyPlayerNotice } from '@/components/room/BusyPlayerNotice';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { Stepper } from '@/components/Stepper';
 import { Switch } from '@/components/Switch';
 import { fetchUser, useAuth } from '@/lib/auth';
+import { loadSetup, saveSetup } from '@/lib/gameSetup';
 import { isInProgress, loadMatch, saveMatch } from '@/lib/localMatch';
 import { createOnlineRoom } from '@/lib/roomClient';
 import { shuffle } from '@/lib/shuffle';
@@ -29,10 +31,13 @@ export const NewGamePage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [previous] = useState(loadMatch);
+  const [unfinished] = useState(loadMatch);
+  const [previous] = useState(loadSetup);
   const [settings, setSettings] = useState(previous?.settings ?? defaultSettings);
-  const [names, setNames] = useState(() => (previous ? playerNames(previous) : []));
-  const [isRandomOrder, setIsRandomOrder] = useState(false);
+  const [chosenNames, setNames] = useState(previous?.names);
+  const names = chosenNames ?? (user ? [user.nick] : []);
+  const [isRandomOrder, setIsRandomOrder] = useState(previous?.isRandomOrder ?? false);
+  const [busy, setBusy] = useState<BusyPlayer | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
 
@@ -42,7 +47,12 @@ export const NewGamePage = () => {
 
   const orderedNames = () => (isRandomOrder ? shuffle(names) : names);
 
+  const remember = () => {
+    saveSetup({ settings, names, isRandomOrder });
+  };
+
   const startLocally = () => {
+    remember();
     saveMatch(createMatch(settings, orderedNames()));
     void navigate('/game');
   };
@@ -50,10 +60,17 @@ export const NewGamePage = () => {
   const createOnline = async () => {
     setIsCreating(true);
     setHasFailed(false);
+    setBusy(null);
     try {
       if (user) await fetchUser();
-      const code = await createOnlineRoom({ settings, names: orderedNames() });
-      await navigate(`/room/${code}`);
+      const created = await createOnlineRoom({ settings, names: orderedNames() });
+      if ('busy' in created) {
+        setBusy(created.busy);
+        setIsCreating(false);
+        return;
+      }
+      remember();
+      await navigate(`/room/${created.code}`);
     } catch {
       setHasFailed(true);
       setIsCreating(false);
@@ -64,7 +81,7 @@ export const NewGamePage = () => {
     <div className='flex max-w-xl flex-col gap-5'>
       <h1 className='font-display text-2xl font-semibold'>{t('newGame.title')}</h1>
 
-      {previous && isInProgress(previous) && (
+      {unfinished && isInProgress(unfinished) && (
         <Card className='flex flex-wrap items-center justify-between gap-3'>
           <p className='text-sm'>{t('newGame.unfinished')}</p>
           <ButtonLink to='/game' variant='secondary'>
@@ -153,6 +170,7 @@ export const NewGamePage = () => {
         <p className='text-center text-sm text-muted'>
           {t(user ? 'newGame.savedHint' : 'newGame.notSavedHint')}
         </p>
+        {busy && <BusyPlayerNotice {...busy} />}
         {hasFailed && (
           <p role='alert' className='text-center text-sm font-semibold text-danger'>
             {t('newGame.createFailed')}

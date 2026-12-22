@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { createMatch } from './moves';
 import {
   applyRoomAction,
   createRoom,
@@ -16,7 +17,7 @@ const settings = {
   legsToWin: 1,
   setsToWin: 1,
 } as const;
-const roomOf = (...names: string[]) => createRoom('K7Q2XM', { settings, names });
+const roomOf = (...names: string[]) => createRoom('K7Q2XM', createMatch(settings, names));
 const act = (room: Room, ...actions: RoomAction[]) => actions.reduce(applyRoomAction, room);
 const total = (points: number): RoomAction => ({ type: 'total', total: points, dartCount: 3 });
 const start: RoomAction = { type: 'start' };
@@ -65,7 +66,15 @@ test('a started room plays the match, undoes and starts a rematch', () => {
   });
 });
 
+test('an abandoned game goes back to the lobby without its throws', () => {
+  const room = act(roomOf('Ania', 'Marek'), start, total(180), { type: 'abandon' });
+
+  expect(room).toMatchObject({ isStarted: false, matchNumber: 2, match: { sets: [] } });
+  expect(act(room, { type: 'join', name: 'Ola' }, start).isStarted).toBe(true);
+});
+
 test.each<[string, Room, RoomAction]>([
+  ['abandoning before the start', roomOf('Ania', 'Ola'), { type: 'abandon' }],
   ['a taken name', roomOf('Ania'), { type: 'join', name: 'ANIA' }],
   ['a ninth player', roomOf('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'), { type: 'join', name: 'i' }],
   ['removing the last player', roomOf('Ania'), { type: 'remove', playerId: '0' }],

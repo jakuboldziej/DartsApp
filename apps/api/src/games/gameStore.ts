@@ -1,10 +1,11 @@
 import {
   gameSides,
+  isRoomOver,
   playerStats,
-  playMatch,
   type Game,
   type GameSide,
   type Match,
+  type Player,
   type PlayerStats,
   type Room,
 } from '@dartsapp/shared';
@@ -22,36 +23,29 @@ export type GameDocument = {
 const PAGE_SIZE = 20;
 const DELETED_PLAYER = '—';
 
-const isSameNick = (a: string, b: string) =>
-  a.localeCompare(b, 'pl', { sensitivity: 'accent' }) === 0;
-
-const isOver = ({ isStarted, match }: Room) => isStarted && playMatch(match).next === null;
-
 const idOf = ({ code, createdAt, matchNumber }: Room) => `${code}-${createdAt}-${matchNumber}`;
 
 export const createGameStore = async (db: Db, users: UserStore) => {
   const games = db.collection<GameDocument>('games');
   await games.createIndex({ 'sides.players.userId': 1, finishedAt: -1 }, {}, {});
 
-  const save = async (room: Room) => {
-    const sides = gameSides(room.match);
-    const accounts = await users.findByNicks(
-      sides.flatMap(({ players }) => players.map(({ name }) => name)),
-    );
-    if (accounts.length === 0) return;
+  const withCurrentAccount = async ({ id, name, userId }: Player): Promise<Player> => {
+    if (!userId) return { id, name };
+    const account = await users.get(userId);
+    return account ? { id, name: account.nick, userId } : { id, name: DELETED_PLAYER };
+  };
 
+  const save = async (room: Room) => {
     const { settings, sets } = room.match;
-    const game = {
-      settings,
-      sets,
-      sides: sides.map((side) => ({
+    const sides = await Promise.all(
+      gameSides(room.match).map(async (side) => ({
         ...side,
-        players: side.players.map(({ id, name }) => {
-          const account = accounts.find(({ nick }) => isSameNick(nick, name));
-          return account ? { id, name: account.nick, userId: account.id } : { id, name };
-        }),
+        players: await Promise.all(side.players.map(withCurrentAccount)),
       })),
-    };
+    );
+    if (sides.every(({ players }) => players.every(({ userId }) => !userId))) return;
+
+    const game = { settings, sets, sides };
     await games.updateOne(
       { _id: idOf(room) },
       { $set: game, $setOnInsert: { finishedAt: new Date() } },
@@ -61,8 +55,8 @@ export const createGameStore = async (db: Db, users: UserStore) => {
 
   return {
     record: async (before: Room, after: Room) => {
-      if (!after.ownerId || isOver(before) === isOver(after)) return;
-      if (isOver(after)) await save(after);
+      if (!after.ownerId || isRoomOver(before) === isRoomOver(after)) return;
+      if (isRoomOver(after)) await save(after);
       else if (before.matchNumber === after.matchNumber)
         await games.deleteOne({ _id: idOf(after) });
     },

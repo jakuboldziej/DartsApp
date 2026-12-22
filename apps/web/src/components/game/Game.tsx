@@ -23,6 +23,7 @@ import { dartLabel } from '@/lib/dartLabel';
 type GameProps = {
   match: Match;
   onAction: (action: MatchAction) => void;
+  onAbandon?: () => void;
   roomCode?: string;
   isDisabled?: boolean;
 };
@@ -36,7 +37,7 @@ const lastLegWinner = (match: Match, after: X01MatchState) => {
   );
 };
 
-export const Game = ({ match, onAction, roomCode, isDisabled = false }: GameProps) => {
+export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false }: GameProps) => {
   const { t } = useTranslation();
   const [chosenMode, setMode] = useState<'darts' | 'total'>('darts');
   const state = playMatch(match);
@@ -164,6 +165,17 @@ export const Game = ({ match, onAction, roomCode, isDisabled = false }: GameProp
               </Button>
               <UndoKey onClick={undo} />
             </section>
+          )}
+          {next && onAbandon && (
+            <details className='mt-3 text-sm'>
+              <summary className='flex min-h-11 cursor-pointer items-center justify-center text-muted'>
+                {t('game.abandon')}
+              </summary>
+              <p className='mb-3 text-center text-muted'>{t('game.abandonHint')}</p>
+              <Button variant='secondary' className='w-full' onClick={onAbandon}>
+                {t('game.abandonConfirm')}
+              </Button>
+            </details>
           )}
         </fieldset>
       </main>

@@ -1,5 +1,6 @@
 import {
   applyRoomAction,
+  type BusyPlayer,
   type ClientToServerEvents,
   type Room,
   type RoomAction,
@@ -18,6 +19,7 @@ export type RoomView = {
   isMissing: boolean;
   isConnected: boolean;
   wasRejected: boolean;
+  busy: BusyPlayer | null;
 };
 
 export const initialRoomView: RoomView = {
@@ -25,6 +27,7 @@ export const initialRoomView: RoomView = {
   isMissing: false,
   isConnected: true,
   wasRejected: false,
+  busy: null,
 };
 
 const openSocket = (): RoomSocket => io({ transports: ['websocket'], forceNew: true });
@@ -72,9 +75,9 @@ export const connectToRoom = (
     retry = setTimeout(() => void watch(), RETRY_DELAY_MS);
   };
 
-  const reject = () => {
+  const reject = (busy: BusyPlayer | null = null) => {
     pending = [];
-    update({ wasRejected: true });
+    update({ wasRejected: !busy, busy });
   };
 
   const send = async () => {
@@ -89,7 +92,7 @@ export const connectToRoom = (
         .emitWithAck('room:act', { code, version, action })) as RoomReply;
       if (reply.room) accept(reply.room);
       if (!reply.ok) {
-        reject();
+        reject(reply.busy);
       } else if (pending[0] === action) {
         pending = pending.slice(1);
         update();
@@ -131,7 +134,7 @@ export const connectToRoom = (
         return;
       }
       pending = [...pending, action];
-      update({ wasRejected: false });
+      update({ wasRejected: false, busy: null });
       void send();
     },
     close: () => {
@@ -142,12 +145,15 @@ export const connectToRoom = (
   };
 };
 
-export const createOnlineRoom = async (input: object): Promise<string> => {
+export const createOnlineRoom = async (
+  input: object,
+): Promise<{ code: string } | { busy: BusyPlayer }> => {
   const response = await fetch('/api/rooms', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
   });
+  if (response.status === 409) return (await response.json()) as { busy: BusyPlayer };
   if (!response.ok) throw new Error(`Room was not created: ${response.status}`);
-  return ((await response.json()) as { code: string }).code;
+  return (await response.json()) as { code: string };
 };

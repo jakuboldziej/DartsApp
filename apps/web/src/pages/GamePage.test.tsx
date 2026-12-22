@@ -6,7 +6,8 @@ import { StaticRouter } from 'react-router';
 import { afterEach, expect, test, vi } from 'vitest';
 import { App } from '@/App';
 import pl from '@/i18n/pl.json';
-import { AuthContext } from '@/lib/auth';
+import { AuthContext, type Auth } from '@/lib/auth';
+import { saveSetup } from '@/lib/gameSetup';
 import { isInProgress, loadMatch, saveMatch } from '@/lib/localMatch';
 
 const stored = new Map<string, string>();
@@ -30,9 +31,9 @@ const newMatch = () => createMatch(settings, ['Ania', 'Marek']);
 const play = (match: Match, ...totals: number[]) =>
   totals.reduce((state, total) => addTotal(state, total), match);
 
-const signedOut = { user: null, isLoading: false, send: () => Promise.resolve(null) };
+const signedOut: Auth = { user: null, isLoading: false, send: () => Promise.resolve(null) };
 
-const render = async (path: string) => {
+const render = async (path: string, auth: Auth = signedOut) => {
   const i18n = createInstance();
   await i18n.init({
     lng: 'pl',
@@ -43,7 +44,7 @@ const render = async (path: string) => {
   return renderToStaticMarkup(
     <I18nextProvider i18n={i18n}>
       <StaticRouter location={path}>
-        <AuthContext value={signedOut}>
+        <AuthContext value={auth}>
           <App />
         </AuthContext>
       </StaticRouter>
@@ -93,8 +94,17 @@ test('a finished game shows the winner and a rematch', async () => {
   expect(html).toContain(pl.game.rematch);
 });
 
-test('a new game remembers the last players', async () => {
-  saveMatch(newMatch());
+test('a new game remembers the last players and rules', async () => {
+  saveSetup({ settings, names: ['Ania', 'Marek'], isRandomOrder: true });
+  const html = await render('/play');
 
-  expect(await render('/play')).toContain('Marek');
+  expect(html).toContain('Marek');
+  expect(html).toContain('checked=""/>301<');
+});
+
+test('without a remembered game the logged in player is already on the list', async () => {
+  stored.set('dartsapp.setup', '{"names":[]}');
+  const user = { id: '1', email: 'ola@example.com', nick: 'Ola', isEmailVerified: true };
+
+  expect(await render('/play', { ...signedOut, user })).toContain('Ola');
 });

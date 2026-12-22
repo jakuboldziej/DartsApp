@@ -36,6 +36,9 @@ export const Lobby = ({ room, isDisabled, onAction }: LobbyProps) => {
       <Card className='flex flex-col gap-4'>
         <PlayerList
           names={names}
+          {...(room.ownerId && {
+            hasAccount: match.sides.map(({ players }) => players.some(({ userId }) => userId)),
+          })}
           canRemove={names.length > 1}
           onAdd={(name) => {
             onAction({ type: 'join', name });
