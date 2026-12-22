@@ -1,5 +1,16 @@
 {
-  "app": {
-    "tagline": "Real-time darts games and tournaments"
+  "language": "Language",
+  "nav": {
+    "label": "Navigation",
+    "home": "Home",
+    "play": "Play"
+  },
+  "home": {
+    "title": "Play 501 with friends",
+    "newGame": "New game"
+  },
+  "play": {
+    "title": "New game",
+    "comingSoon": "Creating games is coming soon."
   }
 }

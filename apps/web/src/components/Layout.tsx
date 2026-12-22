@@ -1,0 +1,54 @@
+import { House, Target } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { NavLink, Outlet } from 'react-router';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
+
+const links = [
+  { to: '/', label: 'nav.home', Icon: House },
+  { to: '/play', label: 'nav.play', Icon: Target },
+] as const;
+
+const Logo = () => (
+  <span className='flex items-center gap-2.5 font-display text-xl font-bold'>
+    <img src='/favicon.svg' alt='' className='size-7' />
+    DartsApp
+  </span>
+);
+
+export const Layout = () => {
+  const { t } = useTranslation();
+
+  return (
+    <div className='flex min-h-dvh flex-col lg:flex-row'>
+      <header className='flex items-center justify-between px-5 pt-4 lg:hidden'>
+        <Logo />
+        <LanguageSwitch />
+      </header>
+
+      <aside className='fixed inset-x-0 bottom-0 z-10 border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:gap-7 lg:border-t-0 lg:border-r lg:px-3.5 lg:py-6'>
+        <div className='hidden px-2.5 lg:block'>
+          <Logo />
+        </div>
+        <nav aria-label={t('nav.label')} className='flex h-18 lg:h-auto lg:flex-col lg:gap-1'>
+          {links.map(({ to, label, Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className='flex flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-muted hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-accent lg:min-h-11 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-sm lg:aria-[current=page]:bg-surface'
+            >
+              <Icon aria-hidden className='size-5.5 lg:size-4.5' />
+              {t(label)}
+            </NavLink>
+          ))}
+        </nav>
+        <div className='mt-auto hidden lg:block'>
+          <LanguageSwitch />
+        </div>
+      </aside>
+
+      <main className='mx-auto w-full max-w-7xl min-w-0 flex-1 px-5 pt-6 pb-28 lg:px-10 lg:py-8'>
+        <Outlet />
+      </main>
+    </div>
+  );
+};

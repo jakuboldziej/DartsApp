@@ -1,5 +1,16 @@
 {
-  "app": {
-    "tagline": "Gry i turnieje w darta w czasie rzeczywistym"
+  "language": "Język",
+  "nav": {
+    "label": "Nawigacja",
+    "home": "Start",
+    "play": "Graj"
+  },
+  "home": {
+    "title": "Zagraj 501 ze znajomymi",
+    "newGame": "Nowa gra"
+  },
+  "play": {
+    "title": "Nowa gra",
+    "comingSoon": "Tworzenie gry będzie dostępne wkrótce."
   }
 }
