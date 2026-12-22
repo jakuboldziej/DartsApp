@@ -7,7 +7,7 @@ import type {
   ServerToClientEvents,
 } from '@dartsapp/shared';
 import { io, type Socket } from 'socket.io-client';
-import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, inject, test } from 'vitest';
 import { startServer } from '@/startServer';
 
 type Client = Socket<ServerToClientEvents, ClientToServerEvents>;
@@ -21,7 +21,11 @@ let servers: Awaited<ReturnType<typeof startServer>>[] = [];
 const clients: Client[] = [];
 
 beforeAll(async () => {
-  servers = await Promise.all([1, 2].map(() => startServer({ port: 0, redisUrl })));
+  servers = await Promise.all(
+    [1, 2].map(() =>
+      startServer({ port: 0, redisUrl, mongoUrl: inject('mongoUrl'), jwtSecret: 'test' }),
+    ),
+  );
 });
 
 afterEach(() => {

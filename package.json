@@ -7,8 +7,8 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "dev": "pnpm --parallel -r dev",
-    "dev:lan": "pnpm --parallel -r dev:lan",
+    "dev": "pnpm --parallel -r run \"/^(dev|db)$/\"",
+    "dev:lan": "pnpm --parallel -r run \"/^(dev:lan|db)$/\"",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",

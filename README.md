@@ -44,6 +44,8 @@ Wymagany Node.js 22.18+ i pnpm (przez Corepack: `corepack enable`).
 
 Gra na wielu urządzeniach wymaga Redis 7 (na Windows np. Memurai). Domyślny adres to `redis://localhost:6379/1`, inny ustawia zmienna `REDIS_URL`. Testy API używają `redis://localhost:6379/2` (`TEST_REDIS_URL`).
 
+`pnpm dev` uruchamia też lokalne MongoDB na porcie 27017 z danymi w `apps/api/.data`; program bazy jest pobierany przy pierwszym uruchomieniu. Żeby użyć własnego serwera, skopiuj `apps/api/.env.example` do `apps/api/.env` i ustaw `MONGO_URL`; lokalna baza wtedy się nie uruchamia. Testy zawsze używają osobnej, tymczasowej bazy. Na produkcji wymagana jest zmienna `JWT_SECRET` (długi losowy ciąg).
+
 ```bash
 pnpm install
 pnpm dev
