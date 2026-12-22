@@ -1,9 +1,10 @@
-const numbers = Array.from({ length: 20 }, (_, index) => index + 1);
-const doubles = [...numbers.map((n) => n * 2), 50];
-const fields = [...new Set([0, 25, ...numbers, ...doubles, ...numbers.map((n) => n * 3)])];
+import { boardFields, canFinishOn, pointsOf } from './board';
+import type { X01Settings } from './match';
+
+const anyDart = [0, ...boardFields.map(pointsOf)];
 
 const addDart = (sums: number[]) => [
-  ...new Set(sums.flatMap((sum) => fields.map((points) => sum + points))),
+  ...new Set(sums.flatMap((sum) => anyDart.map((points) => sum + points))),
 ];
 
 const sumsByDartCount = (firstDart: number[]) => {
@@ -11,11 +12,18 @@ const sumsByDartCount = (firstDart: number[]) => {
   return [firstDart, two, addDart(two)].map((sums) => new Set(sums));
 };
 
-const anyTotals = sumsByDartCount(fields);
-const totalsWithDouble = sumsByDartCount(doubles);
+const finishingOn = (out: X01Settings['out']) =>
+  sumsByDartCount(boardFields.filter((dart) => canFinishOn(dart, out)).map(pointsOf));
 
-export const isPossibleTotal = (total: number, dartCount: number) =>
-  anyTotals[dartCount - 1]?.has(total) ?? false;
+const possibleTotals = {
+  any: sumsByDartCount(anyDart),
+  straight: finishingOn('straight'),
+  double: finishingOn('double'),
+  master: finishingOn('master'),
+};
 
-export const isPossibleTotalWithDouble = (total: number, dartCount: number) =>
-  totalsWithDouble[dartCount - 1]?.has(total) ?? false;
+export const isPossibleTotal = (
+  total: number,
+  dartCount: number,
+  lastDart: keyof typeof possibleTotals = 'any',
+) => possibleTotals[lastDart][dartCount - 1]?.has(total) ?? false;

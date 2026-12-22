@@ -10,6 +10,7 @@ const doubleOut: X01Settings = {
   setsToWin: 2,
 };
 const straightOut: X01Settings = { ...doubleOut, out: 'straight' };
+const masterOut: X01Settings = { ...doubleOut, out: 'master' };
 const doubleIn: X01Settings = { ...doubleOut, doubleIn: true };
 
 const single = (segment: number): Dart => ({ segment, multiplier: 1 });
@@ -48,6 +49,27 @@ test.each([
   ['leaves 1 on a total', 61, total(60), 1, 'scored'],
 ])('straight out %s', (_name, before, turn, remaining, result) => {
   expect(playTurn(before, turn, straightOut)).toEqual({ remaining, result });
+});
+
+test.each([
+  ['wins on a triple', 60, thrown(triple(20)), 0, 'won'],
+  ['wins on a double', 40, thrown(double(20)), 0, 'won'],
+  ['wins on the bull', 50, thrown(double(25)), 0, 'won'],
+  ['busts on a single', 20, thrown(single(20)), 20, 'bust'],
+  ['busts on the outer bull', 25, thrown(single(25)), 25, 'bust'],
+  ['busts on 1', 21, thrown(single(20)), 21, 'bust'],
+  ['wins on 180', 180, total(180), 0, 'won'],
+  ['busts on a total without a checkout', 163, total(163), 163, 'bust'],
+])('master out %s', (_name, before, turn, remaining, result) => {
+  expect(playTurn(before, turn, masterOut)).toEqual({ remaining, result });
+});
+
+test.each([
+  ['a win without a double-in', 301, thrown(triple(20), double(20), single(1)), 260, 'scored'],
+  ['a double-in and a miss', 301, thrown(double(1), miss, miss), 299, 'scored'],
+])('double in and double out: %s', (_name, before, turn, remaining, result) => {
+  const settings: X01Settings = { ...doubleIn, startScore: 301 };
+  expect(playTurn(before, turn, settings)).toEqual({ remaining, result });
 });
 
 test.each([
@@ -102,6 +124,18 @@ test('teammates share one score', () => {
   });
 });
 
+test('a side without players is rejected', () => {
+  expect(() => playLeg([{ players: [] }], [], doubleOut)).toThrow('Side without players');
+});
+
+test('a bust passes the turn and keeps the score', () => {
+  const turns = [total(180), by('b', total(0)), total(180), by('b', total(0)), total(180)];
+  expect(playLeg([side('a'), side('b')], turns, doubleOut)).toMatchObject({
+    remaining: [141, 501],
+    nextPlayerId: 'b',
+  });
+});
+
 test('a turn of an unknown player is rejected', () => {
   expect(() => playLeg([side('a')], [by('x', total(60))], doubleOut)).toThrow();
 });
@@ -109,6 +143,7 @@ test('a turn of an unknown player is rejected', () => {
 test.each([
   ['double out', doubleOut, true],
   ['straight out', straightOut, true],
+  ['master out', masterOut, true],
   ['an unknown out', { ...doubleOut, out: 'triple' }, false],
   ['an unsupported start score', { ...doubleOut, startScore: 101 }, false],
   ['no legs to win', { ...doubleOut, legsToWin: 0 }, false],

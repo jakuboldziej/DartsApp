@@ -45,7 +45,7 @@ export const setSchema = z.object({ legs: z.array(legSchema) });
 export const x01SettingsSchema = z.object({
   startScore: z.literal([301, 501, 701]),
   doubleIn: z.boolean(),
-  out: z.enum(['double', 'straight']),
+  out: z.enum(['straight', 'double', 'master']),
   legsToWin: z.int().min(1),
   setsToWin: z.int().min(1),
 });

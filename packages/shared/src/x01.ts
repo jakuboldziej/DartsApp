@@ -1,5 +1,6 @@
+import { canFinishOn, pointsOf } from './board';
 import { DARTS_PER_TURN, type Match, type Side, type Turn, type X01Settings } from './match';
-import { isPossibleTotalWithDouble } from './totals';
+import { isPossibleTotal } from './totals';
 
 export type X01TurnResult = { remaining: number; result: 'scored' | 'bust' | 'won' };
 
@@ -27,24 +28,26 @@ export const playTurn = (
 ): X01TurnResult => {
   const throws =
     'darts' in turn
-      ? turn.darts.map(({ segment, multiplier }) => ({
-          points: segment * multiplier,
-          isDouble: multiplier === 2,
+      ? turn.darts.map((dart) => ({
+          points: pointsOf(dart),
+          opens: dart.multiplier === 2,
+          finishes: canFinishOn(dart, out),
         }))
       : [
           {
             points: turn.total,
-            isDouble: isPossibleTotalWithDouble(turn.total, turn.dartCount),
+            opens: isPossibleTotal(turn.total, turn.dartCount, 'double'),
+            finishes: isPossibleTotal(turn.total, turn.dartCount, out),
           },
         ];
-  const lowestPlayable = out === 'double' ? 2 : 1;
+  const lowestPlayable = out === 'straight' ? 1 : 2;
   let left = remaining;
 
-  for (const { points, isDouble } of throws) {
-    if (doubleIn && left === startScore && !isDouble) continue;
+  for (const { points, opens, finishes } of throws) {
+    if (doubleIn && left === startScore && !opens) continue;
 
     left -= points;
-    if (left === 0 && (out === 'straight' || isDouble)) return { remaining: 0, result: 'won' };
+    if (left === 0 && finishes) return { remaining: 0, result: 'won' };
     if (left < lowestPlayable) return { remaining, result: 'bust' };
   }
 
