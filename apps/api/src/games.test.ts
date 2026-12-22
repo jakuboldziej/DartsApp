@@ -261,10 +261,16 @@ test('a logged in player finds accounts by the start of a nick', async () => {
   expect(await search(łukasz.slice(0, -1).toUpperCase())).toEqual({ nicks: [łukasz] });
   expect(await search(`${łukasz}x`)).toEqual({ nicks: [] });
   expect((await ania.client.get('/api/players').query({ search: 'x' })).status).toBe(400);
-  const checked = await ania.client
-    .post('/api/players/accounts')
-    .send({ names: ['Gość', ania.nick.toUpperCase()] });
-  expect(checked.body).toEqual({ hasAccount: [false, true] });
+  const statuses = async () =>
+    (
+      await ania.client
+        .post('/api/players/statuses')
+        .send({ names: ['Gość', ania.nick.toUpperCase(), łukasz] })
+    ).body as unknown;
+  expect(await statuses()).toEqual({ statuses: ['guest', 'account', 'account'] });
+  const act = await openRoom(ania.client, [ania.nick, 'Gość']);
+  await act({ type: 'start' });
+  expect(await statuses()).toEqual({ statuses: ['guest', 'playing', 'account'] });
   expect((await request(server.httpServer).get('/api/players?search=Gracz')).status).toBe(401);
 });
 

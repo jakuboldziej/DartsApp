@@ -46,8 +46,10 @@ export const Lobby = ({ room, isDisabled, onAction }: LobbyProps) => {
                 names={names}
                 canSearch={user !== null && Boolean(room.ownerId)}
                 {...(room.ownerId && {
-                  hasAccount: match.sides.map(({ players }) =>
-                    players.some(({ userId }) => userId),
+                  statuses: match.sides.map(({ players }) =>
+                    players.some(({ userId }) => userId)
+                      ? ('account' as const)
+                      : ('guest' as const),
                   ),
                 })}
                 canRemove={names.length > 1}

@@ -57,6 +57,9 @@ export type CreateRoom = z.infer<typeof createRoomSchema>;
 export type RoomAction = z.infer<typeof roomActionSchema>;
 export type RoomRequest = z.infer<typeof roomRequestSchema>;
 
+export const playerStatusSchema = z.enum(['guest', 'account', 'playing']);
+
+export type PlayerStatus = z.infer<typeof playerStatusSchema>;
 export type BusyPlayer = { name: string; code: string };
 
 export type RoomReply =

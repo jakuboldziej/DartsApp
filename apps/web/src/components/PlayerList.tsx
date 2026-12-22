@@ -1,4 +1,4 @@
-import { isNameTaken, MAX_PLAYERS } from '@dartsapp/shared';
+import { isNameTaken, MAX_PLAYERS, type PlayerStatus } from '@dartsapp/shared';
 import { Plus, X } from 'lucide-react';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,9 +7,15 @@ import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/TextField';
 import { usePlayerSearch } from '@/lib/players';
 
+const statusBadges = {
+  guest: { variant: 'outline', label: 'room.guest' },
+  account: { variant: 'default', label: 'room.account' },
+  playing: { variant: 'destructive', label: 'room.playing' },
+} as const;
+
 type PlayerListProps = {
   names: string[];
-  hasAccount?: (boolean | undefined)[] | undefined;
+  statuses?: (PlayerStatus | undefined)[] | undefined;
   canSearch?: boolean;
   canRemove?: boolean;
   onAdd: (name: string) => void;
@@ -18,7 +24,7 @@ type PlayerListProps = {
 
 export const PlayerList = ({
   names,
-  hasAccount,
+  statuses,
   canSearch = false,
   canRemove = true,
   onAdd,
@@ -43,6 +49,16 @@ export const PlayerList = ({
     add(name);
   };
 
+  const statusBadge = (status: PlayerStatus | undefined) => {
+    if (!status) return null;
+    const { variant, label } = statusBadges[status];
+    return (
+      <Badge variant={variant} className={canRemove ? '' : 'mr-4'}>
+        {t(label)}
+      </Badge>
+    );
+  };
+
   return (
     <>
       <h2 className='font-semibold'>
@@ -57,14 +73,7 @@ export const PlayerList = ({
             >
               <span className='w-4 font-display font-bold text-muted-foreground'>{index + 1}</span>
               <span className='min-w-0 flex-1 truncate font-medium'>{player}</span>
-              {hasAccount?.[index] !== undefined && (
-                <Badge
-                  variant={hasAccount[index] ? 'default' : 'outline'}
-                  className={canRemove ? '' : 'mr-4'}
-                >
-                  {t(hasAccount[index] ? 'room.account' : 'room.guest')}
-                </Badge>
-              )}
+              {statusBadge(statuses?.[index])}
               {canRemove && (
                 <Button
                   type='button'

@@ -77,6 +77,7 @@
     "offline": "No connection"
   },
   "room": {
+    "playing": "in a game",
     "inProgress": "Game in progress",
     "waiting": "Lobby, waiting to start",
     "lobby": "Lobby",

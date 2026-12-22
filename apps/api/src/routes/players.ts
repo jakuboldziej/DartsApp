@@ -1,4 +1,4 @@
-import { createRoomSchema } from '@dartsapp/shared';
+import { createRoomSchema, type PlayerStatus } from '@dartsapp/shared';
 import { Router } from 'express';
 import { z } from 'zod';
 import { createHttpSession, fail, readBody, type AuthServices } from '@/auth/http';
@@ -23,14 +23,20 @@ export const createPlayersRouter = (players: RoomPlayers, services: AuthServices
     res.json({ nicks: await services.users.searchNicks(search.data) });
   });
 
-  router.post('/accounts', async (req, res) => {
+  router.post('/statuses', async (req, res) => {
     const user = await session.requireUser(req, res);
     if (!user || (await session.isLimited(res, 'players', user.id))) return;
 
     const input = readBody(namesSchema, req, res);
     if (!input) return;
     const accounts = await players.findAccounts(input.names);
-    res.json({ hasAccount: accounts.map((account) => account !== undefined) });
+    const statuses = await Promise.all(
+      accounts.map(async (account): Promise<PlayerStatus> => {
+        if (!account) return 'guest';
+        return (await players.findPlaying(account.id)) ? 'playing' : 'account';
+      }),
+    );
+    res.json({ statuses });
   });
 
   return router;

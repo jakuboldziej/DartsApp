@@ -77,6 +77,7 @@
     "offline": "Brak połączenia"
   },
   "room": {
+    "playing": "w grze",
     "inProgress": "Gra w trakcie",
     "waiting": "Poczekalnia, czeka na start",
     "lobby": "Poczekalnia",
