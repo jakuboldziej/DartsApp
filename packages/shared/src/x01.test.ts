@@ -34,6 +34,7 @@ test.each([
   ['subtracts a total', 501, total(100), 401, 'scored'],
   ['busts on a total leaving 1', 61, total(60), 61, 'bust'],
   ['wins on a total', 100, total(100), 0, 'won'],
+  ['busts on a total without a checkout', 159, total(159), 159, 'bust'],
 ])('double out %s', (_name, before, turn, remaining, result) => {
   expect(playTurn(before, turn, doubleOut)).toEqual({ remaining, result });
 });
@@ -56,6 +57,7 @@ test.each([
   ['counts every dart once opened', 461, thrown(single(20)), 441],
   ['opens on a total', 501, total(60), 441],
   ['stays closed on a total of 0', 501, total(0), 501],
+  ['stays closed on a total without a double', 501, total(180), 501],
 ])('double in %s', (_name, before, turn, remaining) => {
   expect(playTurn(before, turn, doubleIn)).toEqual({ remaining, result: 'scored' });
 });
@@ -68,6 +70,7 @@ test('a leg without turns starts at the start score', () => {
     remaining: [501, 501],
     places: [],
     nextPlayerId: 'a',
+    isTurnOpen: false,
   });
 });
 
@@ -85,6 +88,7 @@ test('a nine-darter wins the leg and later turns do not count', () => {
     remaining: [0, 396],
     places: [0, 1],
     nextPlayerId: null,
+    isTurnOpen: false,
   });
 });
 
@@ -94,6 +98,7 @@ test('teammates share one score', () => {
     remaining: [361, 441],
     places: [],
     nextPlayerId: 'd',
+    isTurnOpen: false,
   });
 });
 
@@ -158,6 +163,7 @@ test('a new match waits for the first player', () => {
     setsWon: [0, 0],
     places: [],
     next: { set: 0, leg: 0, playerId: 'a' },
+    isTurnOpen: false,
   });
 });
 
@@ -170,6 +176,7 @@ test('the next leg is started by the next side', () => {
     setsWon: [0, 0],
     places: [],
     next: { set: 0, leg: 1, playerId: 'b' },
+    isTurnOpen: false,
   });
 });
 
@@ -182,6 +189,7 @@ test('a won set resets legs and the next set is started by the next side', () =>
     setsWon: [1, 0],
     places: [],
     next: { set: 1, leg: 0, playerId: 'b' },
+    isTurnOpen: false,
   });
 });
 
@@ -196,6 +204,7 @@ test('the match ends when a side wins enough sets', () => {
     setsWon: [2, 0],
     places: [0, 1],
     next: null,
+    isTurnOpen: false,
   });
 });
 
@@ -241,6 +250,7 @@ test('the queue skips finished players until one is left', () => {
     remaining: [121, 0, 201],
     places: [1],
     nextPlayerId: 'c',
+    isTurnOpen: false,
   });
 
   const aNext = [...bWins, by('c', total(0))];
@@ -254,6 +264,7 @@ test('the queue skips finished players until one is left', () => {
     remaining: [0, 0, 201],
     places: [1, 0, 2],
     nextPlayerId: null,
+    isTurnOpen: false,
   });
 });
 

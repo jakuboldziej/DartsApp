@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isPossibleTotal } from './totals';
 
 export const MAX_PLAYERS = 8;
 export const DARTS_PER_TURN = 3;
@@ -28,11 +29,13 @@ export const dartSchema = z
 
 export const turnSchema = z.union([
   z.strictObject({ playerId: idSchema, darts: z.array(dartSchema).min(1).max(DARTS_PER_TURN) }),
-  z.strictObject({
-    playerId: idSchema,
-    total: z.int().min(0).max(180),
-    dartCount: z.int().min(1).max(DARTS_PER_TURN),
-  }),
+  z
+    .strictObject({
+      playerId: idSchema,
+      total: z.int().min(0).max(180),
+      dartCount: z.int().min(1).max(DARTS_PER_TURN),
+    })
+    .refine(({ total, dartCount }) => isPossibleTotal(total, dartCount), 'Impossible total'),
 ]);
 
 export const legSchema = z.object({ turns: z.array(turnSchema) });

@@ -32,6 +32,8 @@ test.each([
   ['no darts', { darts: [] }, false],
   ['four darts', { darts: [dart, dart, dart, dart] }, false],
   ['a total', { total: 180, dartCount: 3 }, true],
+  ['an impossible total', { total: 179, dartCount: 3 }, false],
+  ['a total too high for two darts', { total: 121, dartCount: 2 }, false],
   ['a total above 180', { total: 181, dartCount: 3 }, false],
   ['a total without dart count', { total: 60 }, false],
   ['darts and a total', { darts: [dart], total: 5, dartCount: 1 }, false],
