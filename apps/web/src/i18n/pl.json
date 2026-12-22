@@ -9,8 +9,51 @@
     "title": "Zagraj 501 ze znajomymi",
     "newGame": "Nowa gra"
   },
-  "play": {
+  "stepper": {
+    "less": "Mniej",
+    "more": "Więcej"
+  },
+  "newGame": {
     "title": "Nowa gra",
-    "comingSoon": "Tworzenie gry będzie dostępne wkrótce."
+    "unfinished": "Masz niedokończoną grę. Nowa ją zastąpi.",
+    "players": "Gracze",
+    "playerName": "Imię gracza",
+    "addPlayer": "Dodaj",
+    "removePlayer": "Usuń gracza {{name}}",
+    "nameTaken": "Taki gracz już jest na liście",
+    "randomOrder": "Losowa kolejność",
+    "randomOrderHint": "Wyłączona: gracze rzucają w kolejności z listy",
+    "rules": "Zasady",
+    "startScore": "Punkty startowe",
+    "out": "Kończenie (out)",
+    "doubleInHint": "Punkty liczą się od pierwszego podwójnego",
+    "legsToWin": "Legi do wygrania",
+    "setsToWin": "Sety do wygrania",
+    "start": "Rozpocznij grę",
+    "tooFewPlayers": "Dodaj co najmniej dwóch graczy"
+  },
+  "game": {
+    "resume": "Wróć do gry",
+    "exit": "Wyjdź z gry",
+    "set": "Set",
+    "sets": "sety",
+    "leg": "Leg",
+    "legs": "legi",
+    "place": "{{place}}.",
+    "average": "śr.",
+    "last": "ost.",
+    "throws": "Rzuca:",
+    "legFor": "Leg dla: {{name}}",
+    "wonBy": "Wygrywa {{name}}",
+    "rematch": "Rewanż",
+    "undo": "Cofnij",
+    "inputMode": "Sposób wpisywania",
+    "everyDart": "Każda lotka",
+    "turnTotal": "Suma tury",
+    "miss": "Pudło",
+    "confirm": "Zatwierdź",
+    "deleteDigit": "Usuń cyfrę",
+    "impossibleTotal": "Nie da się rzucić {{total}}",
+    "finishedWithDart": "Którą lotką zamknięto?"
   }
 }

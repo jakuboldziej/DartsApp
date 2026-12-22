@@ -1,0 +1,94 @@
+import type { Dart } from '@dartsapp/shared';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Key } from '@/components/game/Key';
+import { UndoKey } from '@/components/game/UndoKey';
+
+const segments = Array.from({ length: 20 }, (_, index) => index + 1);
+
+const multipliers = [
+  {
+    value: 2,
+    label: 'DOUBLE',
+    className:
+      'border-double/50 bg-double/15 text-double aria-pressed:bg-double aria-pressed:text-ground',
+  },
+  {
+    value: 3,
+    label: 'TRIPLE',
+    className:
+      'border-triple/50 bg-triple/15 text-triple aria-pressed:bg-triple aria-pressed:text-ground',
+  },
+] as const;
+
+type DartKeypadProps = {
+  onDart: (dart: Dart) => void;
+  onUndo: () => void;
+  canUndo: boolean;
+};
+
+export const DartKeypad = ({ onDart, onUndo, canUndo }: DartKeypadProps) => {
+  const { t } = useTranslation();
+  const [multiplier, setMultiplier] = useState<Dart['multiplier']>(1);
+
+  const throwDart = (segment: number) => {
+    onDart({ segment, multiplier: segment === 0 ? 1 : multiplier });
+    setMultiplier(1);
+  };
+
+  return (
+    <div className='flex flex-col gap-2'>
+      <div className='grid grid-cols-2 gap-2'>
+        {multipliers.map(({ value, label, className }) => (
+          <Key
+            key={value}
+            aria-pressed={multiplier === value}
+            className={className}
+            onClick={() => {
+              setMultiplier(multiplier === value ? 1 : value);
+            }}
+          >
+            {label}
+          </Key>
+        ))}
+      </div>
+      <div className='grid grid-cols-5 gap-2'>
+        {segments.map((segment) => (
+          <Key
+            key={segment}
+            onClick={() => {
+              throwDart(segment);
+            }}
+          >
+            {segment}
+          </Key>
+        ))}
+      </div>
+      <div className='grid grid-cols-3 gap-2'>
+        <Key
+          disabled={multiplier === 3}
+          onClick={() => {
+            throwDart(25);
+          }}
+        >
+          {multiplier === 2 ? 'BULL' : '25'}
+        </Key>
+        <Key
+          aria-label={t('game.miss')}
+          onClick={() => {
+            throwDart(0);
+          }}
+        >
+          0
+        </Key>
+        <UndoKey
+          disabled={!canUndo}
+          onClick={() => {
+            setMultiplier(1);
+            onUndo();
+          }}
+        />
+      </div>
+    </div>
+  );
+};

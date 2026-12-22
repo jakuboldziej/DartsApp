@@ -9,8 +9,51 @@
     "title": "Play 501 with friends",
     "newGame": "New game"
   },
-  "play": {
+  "stepper": {
+    "less": "Less",
+    "more": "More"
+  },
+  "newGame": {
     "title": "New game",
-    "comingSoon": "Creating games is coming soon."
+    "unfinished": "You have an unfinished game. A new one will replace it.",
+    "players": "Players",
+    "playerName": "Player name",
+    "addPlayer": "Add",
+    "removePlayer": "Remove {{name}}",
+    "nameTaken": "This player is already on the list",
+    "randomOrder": "Random order",
+    "randomOrderHint": "When off, players throw in list order",
+    "rules": "Rules",
+    "startScore": "Start score",
+    "out": "Finish (out)",
+    "doubleInHint": "Scoring starts with the first double",
+    "legsToWin": "Legs to win",
+    "setsToWin": "Sets to win",
+    "start": "Start game",
+    "tooFewPlayers": "Add at least two players"
+  },
+  "game": {
+    "resume": "Resume game",
+    "exit": "Leave game",
+    "set": "Set",
+    "sets": "sets",
+    "leg": "Leg",
+    "legs": "legs",
+    "place": "#{{place}}",
+    "average": "avg",
+    "last": "last",
+    "throws": "Throwing:",
+    "legFor": "Leg won by {{name}}",
+    "wonBy": "{{name}} wins",
+    "rematch": "Rematch",
+    "undo": "Undo",
+    "inputMode": "Input mode",
+    "everyDart": "Every dart",
+    "turnTotal": "Turn total",
+    "miss": "Miss",
+    "confirm": "Confirm",
+    "deleteDigit": "Delete digit",
+    "impossibleTotal": "{{total}} cannot be scored",
+    "finishedWithDart": "Which dart finished the leg?"
   }
 }
