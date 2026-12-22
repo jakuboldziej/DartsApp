@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ButtonLink } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { JoinForm } from '@/components/room/JoinForm';
 import { isInProgress, loadMatch } from '@/lib/localMatch';
 
 export const HomePage = () => {
@@ -22,6 +23,7 @@ export const HomePage = () => {
           {t('game.resume')}
         </ButtonLink>
       )}
+      <JoinForm />
     </Card>
   );
 };

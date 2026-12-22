@@ -1,4 +1,4 @@
-import { addTotal, type Match } from '@dartsapp/shared';
+import { addTotal, createMatch, type Match } from '@dartsapp/shared';
 import { createInstance } from 'i18next';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { I18nextProvider } from 'react-i18next';
@@ -6,7 +6,7 @@ import { StaticRouter } from 'react-router';
 import { afterEach, expect, test, vi } from 'vitest';
 import { App } from '@/App';
 import pl from '@/i18n/pl.json';
-import { createMatch, isInProgress, loadMatch, saveMatch } from '@/lib/localMatch';
+import { isInProgress, loadMatch, saveMatch } from '@/lib/localMatch';
 
 const stored = new Map<string, string>();
 vi.stubGlobal('localStorage', {

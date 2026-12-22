@@ -42,6 +42,8 @@ Monorepo oparte na pnpm workspaces:
 
 Wymagany Node.js 22.18+ i pnpm (przez Corepack: `corepack enable`).
 
+Gra na wielu urządzeniach wymaga Redis 7 (na Windows np. Memurai). Domyślny adres to `redis://localhost:6379/1`, inny ustawia zmienna `REDIS_URL`. Testy API używają `redis://localhost:6379/2` (`TEST_REDIS_URL`).
+
 ```bash
 pnpm install
 pnpm dev
@@ -49,11 +51,12 @@ pnpm dev
 
 Przy commicie hook pre-commit (husky + lint-staged) uruchamia ESLint i Prettier na zmienionych plikach.
 
-| Skrypt                              | Działanie                                         |
-| ----------------------------------- | ------------------------------------------------- |
-| `pnpm dev`                          | front-end i API równolegle w trybie deweloperskim |
-| `pnpm build`                        | build wszystkich pakietów                         |
-| `pnpm typecheck`                    | sprawdzenie typów we wszystkich pakietach         |
-| `pnpm test` / `pnpm test:watch`     | testy Vitest we wszystkich pakietach              |
-| `pnpm lint` / `pnpm lint:fix`       | ESLint (reguły z typami TypeScript, hooki Reacta) |
-| `pnpm format` / `pnpm format:check` | formatowanie Prettierem                           |
+| Skrypt                              | Działanie                                                   |
+| ----------------------------------- | ----------------------------------------------------------- |
+| `pnpm dev`                          | front-end i API równolegle w trybie deweloperskim           |
+| `pnpm dev:lan`                      | jak `dev`, dostępne też dla telefonu i TV w tej samej sieci |
+| `pnpm build`                        | build wszystkich pakietów                                   |
+| `pnpm typecheck`                    | sprawdzenie typów we wszystkich pakietach                   |
+| `pnpm test` / `pnpm test:watch`     | testy Vitest we wszystkich pakietach                        |
+| `pnpm lint` / `pnpm lint:fix`       | ESLint (reguły z typami TypeScript, hooki Reacta)           |
+| `pnpm format` / `pnpm format:check` | formatowanie Prettierem                                     |

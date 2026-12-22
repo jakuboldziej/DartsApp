@@ -1,18 +1,17 @@
-import { MAX_PLAYERS, type X01Settings } from '@dartsapp/shared';
-import { X } from 'lucide-react';
-import { useState, type SubmitEvent } from 'react';
+import { createMatch, MIN_PLAYERS, playerNames, type X01Settings } from '@dartsapp/shared';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Button, ButtonLink } from '@/components/Button';
 import { Card } from '@/components/Card';
-import { Field } from '@/components/Field';
+import { PlayerList } from '@/components/PlayerList';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { Stepper } from '@/components/Stepper';
 import { Switch } from '@/components/Switch';
-import { createMatch, isInProgress, loadMatch, saveMatch } from '@/lib/localMatch';
+import { isInProgress, loadMatch, saveMatch } from '@/lib/localMatch';
+import { createOnlineRoom } from '@/lib/roomClient';
 import { shuffle } from '@/lib/shuffle';
 
-const MIN_PLAYERS = 2;
 const MAX_TO_WIN = 20;
 
 const defaultSettings: X01Settings = {
@@ -30,28 +29,32 @@ export const NewGamePage = () => {
   const navigate = useNavigate();
   const [previous] = useState(loadMatch);
   const [settings, setSettings] = useState(previous?.settings ?? defaultSettings);
-  const [names, setNames] = useState(
-    () => previous?.sides.flatMap(({ players }) => players.map(({ name }) => name)) ?? [],
-  );
-  const [newName, setNewName] = useState('');
+  const [names, setNames] = useState(() => (previous ? playerNames(previous) : []));
   const [isRandomOrder, setIsRandomOrder] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
 
-  const name = newName.trim();
-  const isTaken = names.some((other) => other.toLowerCase() === name.toLowerCase());
   const change = (changes: Partial<X01Settings>) => {
     setSettings({ ...settings, ...changes });
   };
 
-  const addPlayer = (event: SubmitEvent) => {
-    event.preventDefault();
-    if (!name || isTaken) return;
-    setNames([...names, name]);
-    setNewName('');
+  const orderedNames = () => (isRandomOrder ? shuffle(names) : names);
+
+  const startLocally = () => {
+    saveMatch(createMatch(settings, orderedNames()));
+    void navigate('/game');
   };
 
-  const start = () => {
-    saveMatch(createMatch(settings, isRandomOrder ? shuffle(names) : names));
-    void navigate('/game');
+  const createOnline = async () => {
+    setIsCreating(true);
+    setHasFailed(false);
+    try {
+      const code = await createOnlineRoom({ settings, names: orderedNames() });
+      await navigate(`/room/${code}`);
+    } catch {
+      setHasFailed(true);
+      setIsCreating(false);
+    }
   };
 
   return (
@@ -68,49 +71,15 @@ export const NewGamePage = () => {
       )}
 
       <Card className='flex flex-col gap-4'>
-        <h2 className='font-semibold'>
-          {t('newGame.players')} · {names.length}/{MAX_PLAYERS}
-        </h2>
-        {names.length > 0 && (
-          <ol className='flex flex-col gap-2'>
-            {names.map((player, index) => (
-              <li
-                key={player}
-                className='flex min-h-12 items-center gap-3 rounded-xl border border-line bg-ground pl-4'
-              >
-                <span className='w-4 font-display font-bold text-muted'>{index + 1}</span>
-                <span className='min-w-0 flex-1 truncate font-medium'>{player}</span>
-                <button
-                  type='button'
-                  aria-label={t('newGame.removePlayer', { name: player })}
-                  className='grid size-12 place-items-center text-muted hover:text-ink'
-                  onClick={() => {
-                    setNames(names.filter((other) => other !== player));
-                  }}
-                >
-                  <X aria-hidden className='size-5' />
-                </button>
-              </li>
-            ))}
-          </ol>
-        )}
-        {names.length < MAX_PLAYERS && (
-          <form onSubmit={addPlayer} className='flex items-start gap-2'>
-            <Field
-              label={t('newGame.playerName')}
-              value={newName}
-              maxLength={30}
-              autoComplete='off'
-              error={name && isTaken ? t('newGame.nameTaken') : undefined}
-              onChange={(event) => {
-                setNewName(event.target.value);
-              }}
-            />
-            <Button type='submit' variant='secondary' className='mt-6.5' disabled={!name}>
-              {t('newGame.addPlayer')}
-            </Button>
-          </form>
-        )}
+        <PlayerList
+          names={names}
+          onAdd={(name) => {
+            setNames([...names, name]);
+          }}
+          onRemove={(index) => {
+            setNames(names.toSpliced(index, 1));
+          }}
+        />
         <Switch
           label={t('newGame.randomOrder')}
           hint={t('newGame.randomOrderHint')}
@@ -173,12 +142,25 @@ export const NewGamePage = () => {
         />
       </Card>
 
-      <Button onClick={start} disabled={names.length < MIN_PLAYERS}>
-        {t('newGame.start')}
-      </Button>
-      {names.length < MIN_PLAYERS && (
-        <p className='text-center text-sm text-muted'>{t('newGame.tooFewPlayers')}</p>
-      )}
+      <div className='flex flex-col gap-2'>
+        <Button onClick={() => void createOnline()} disabled={names.length === 0 || isCreating}>
+          {t('newGame.createOnline')}
+        </Button>
+        <p className='text-center text-sm text-muted'>{t('newGame.onlineHint')}</p>
+        {hasFailed && (
+          <p role='alert' className='text-center text-sm font-semibold text-danger'>
+            {t('newGame.createFailed')}
+          </p>
+        )}
+      </div>
+      <div className='flex flex-col gap-2'>
+        <Button variant='secondary' onClick={startLocally} disabled={names.length < MIN_PLAYERS}>
+          {t('newGame.startLocally')}
+        </Button>
+        {names.length < MIN_PLAYERS && (
+          <p className='text-center text-sm text-muted'>{t('newGame.tooFewPlayers')}</p>
+        )}
+      </div>
     </div>
   );
 };

@@ -1,4 +1,13 @@
-import { DARTS_PER_TURN, turnSchema, type Dart, type Match, type Turn } from './match';
+import { z } from 'zod';
+import {
+  DARTS_PER_TURN,
+  dartSchema,
+  turnSchema,
+  type Dart,
+  type Match,
+  type Turn,
+  type X01Settings,
+} from './match';
 import { playMatch } from './x01';
 
 const replaceTurns = (match: Match, set: number, leg: number, turns: Turn[]): Match => {
@@ -51,4 +60,33 @@ export const undoMove = (match: Match): Match => {
     earlier.push({ ...last, darts: last.darts.slice(0, -1) });
   }
   return replaceTurns(match, set, leg, earlier);
+};
+
+export const createMatch = (settings: X01Settings, names: string[]): Match => ({
+  settings,
+  sides: names.map((name, index) => ({ players: [{ id: String(index), name }] })),
+  sets: [],
+});
+
+export const matchActionSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('dart'), dart: dartSchema }),
+  z.object({ type: z.literal('total'), total: z.int(), dartCount: z.int() }),
+  z.object({ type: z.literal('undo') }),
+  z.object({ type: z.literal('rematch') }),
+]);
+
+export type MatchAction = z.infer<typeof matchActionSchema>;
+
+export const applyMatchAction = (match: Match, action: MatchAction): Match => {
+  switch (action.type) {
+    case 'dart':
+      return addDart(match, action.dart);
+    case 'total':
+      return addTotal(match, action.total, action.dartCount);
+    case 'undo':
+      return undoMove(match);
+    case 'rematch':
+      if (playMatch(match).next) throw new Error('Match is not over');
+      return { ...match, sets: [] };
+  }
 };

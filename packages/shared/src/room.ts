@@ -1,0 +1,116 @@
+import { z } from 'zod';
+import { MAX_PLAYERS, matchSchema, playerSchema, x01SettingsSchema, type Match } from './match';
+import { applyMatchAction, createMatch, matchActionSchema } from './moves';
+
+export const MIN_PLAYERS = 2;
+export const ROOM_CODE_LENGTH = 6;
+export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+export const roomCodeSchema = z
+  .string()
+  .regex(new RegExp(`^[${ROOM_CODE_ALPHABET}]{${ROOM_CODE_LENGTH}}$`));
+
+export const roomSchema = z.object({
+  code: roomCodeSchema,
+  version: z.int().min(1),
+  isStarted: z.boolean(),
+  match: matchSchema,
+});
+
+const nameSchema = playerSchema.shape.name;
+
+export const isNameTaken = (names: string[], name: string) =>
+  names.some((other) => other.toLowerCase() === name.trim().toLowerCase());
+
+export const createRoomSchema = z.object({
+  settings: x01SettingsSchema,
+  names: z
+    .array(nameSchema)
+    .min(1)
+    .max(MAX_PLAYERS)
+    .refine(
+      (names) => names.every((name, index) => !isNameTaken(names.slice(0, index), name)),
+      'Player names must be unique',
+    ),
+});
+
+export const roomActionSchema = z.discriminatedUnion('type', [
+  ...matchActionSchema.options,
+  z.object({ type: z.literal('join'), name: nameSchema }),
+  z.object({ type: z.literal('remove'), playerId: z.string() }),
+  z.object({ type: z.literal('start') }),
+]);
+
+export const roomRequestSchema = z.object({
+  code: roomCodeSchema,
+  version: z.int(),
+  action: roomActionSchema,
+});
+
+export type Room = z.infer<typeof roomSchema>;
+export type CreateRoom = z.infer<typeof createRoomSchema>;
+export type RoomAction = z.infer<typeof roomActionSchema>;
+export type RoomRequest = z.infer<typeof roomRequestSchema>;
+
+export type RoomReply =
+  | { ok: true; room: Room }
+  | { ok: false; error: 'not-found' | 'conflict' | 'rejected' | 'unavailable'; room?: Room };
+
+export type ClientToServerEvents = {
+  'room:watch': (code: string, reply: (reply: RoomReply) => void) => void;
+  'room:act': (request: RoomRequest, reply: (reply: RoomReply) => void) => void;
+};
+
+export type ServerToClientEvents = {
+  'room:state': (room: Room) => void;
+};
+
+export const createRoom = (code: string, { settings, names }: CreateRoom): Room => ({
+  code,
+  version: 1,
+  isStarted: false,
+  match: createMatch(settings, names),
+});
+
+export const playerNames = ({ sides }: Match) =>
+  sides.flatMap(({ players }) => players.map(({ name }) => name));
+
+const addPlayer = (match: Match, name: string): Match => {
+  const names = playerNames(match);
+  if (names.length >= MAX_PLAYERS) throw new Error('Room is full');
+  if (isNameTaken(names, name)) throw new Error('Name is taken');
+
+  const ids = match.sides.flatMap(({ players }) => players.map(({ id }) => Number(id)));
+  const id = String(Math.max(...ids) + 1);
+  return { ...match, sides: [...match.sides, { players: [{ id, name }] }] };
+};
+
+const removePlayer = (match: Match, playerId: string): Match => {
+  const sides = match.sides.filter(({ players }) => players.every(({ id }) => id !== playerId));
+  if (sides.length === match.sides.length) throw new Error('Unknown player');
+  if (sides.length === 0) throw new Error('Room needs a player');
+  return { ...match, sides };
+};
+
+const applyToRoom = (room: Room, action: RoomAction): Omit<Room, 'version'> => {
+  const isLobbyAction =
+    action.type === 'join' || action.type === 'remove' || action.type === 'start';
+  if (isLobbyAction === room.isStarted) throw new Error('Not allowed at this stage');
+
+  switch (action.type) {
+    case 'join':
+      return { ...room, match: addPlayer(room.match, action.name) };
+    case 'remove':
+      return { ...room, match: removePlayer(room.match, action.playerId) };
+    case 'start':
+      if (room.match.sides.length < MIN_PLAYERS) throw new Error('Too few players');
+      return { ...room, isStarted: true };
+    default:
+      return { ...room, match: applyMatchAction(room.match, action) };
+  }
+};
+
+export const applyRoomAction = (room: Room, action: RoomAction): Room => ({
+  ...applyToRoom(room, action),
+  version: room.version + 1,
+});

@@ -3,10 +3,14 @@ import { Layout } from '@/components/Layout';
 import { GamePage } from '@/pages/GamePage';
 import { HomePage } from '@/pages/HomePage';
 import { NewGamePage } from '@/pages/NewGamePage';
+import { RoomPage } from '@/pages/RoomPage';
+import { TvPage } from '@/pages/TvPage';
 
 export const App = () => (
   <Routes>
     <Route path='game' element={<GamePage />} />
+    <Route path='room/:code' element={<RoomPage />} />
+    <Route path='tv/:code' element={<TvPage />} />
     <Route element={<Layout />}>
       <Route index element={<HomePage />} />
       <Route path='play' element={<NewGamePage />} />

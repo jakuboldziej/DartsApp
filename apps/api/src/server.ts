@@ -1,7 +1,7 @@
-import { createApp } from '@/app';
+import { startServer } from '@/startServer';
 
 const port = Number(process.env.PORT ?? 3000);
+const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379/1';
 
-createApp().listen(port, () => {
-  console.info(`API listening on port ${port}`);
-});
+await startServer({ port, redisUrl });
+console.info(`API listening on port ${port}`);

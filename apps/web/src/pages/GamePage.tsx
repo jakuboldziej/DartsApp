@@ -1,4 +1,4 @@
-import type { Match } from '@dartsapp/shared';
+import { applyMatchAction, type MatchAction } from '@dartsapp/shared';
 import { useState } from 'react';
 import { Navigate } from 'react-router';
 import { Game } from '@/components/game/Game';
@@ -9,10 +9,11 @@ export const GamePage = () => {
 
   if (!match) return <Navigate to='/play' replace />;
 
-  const change = (changed: Match) => {
+  const act = (action: MatchAction) => {
+    const changed = applyMatchAction(match, action);
     setMatch(changed);
     saveMatch(changed);
   };
 
-  return <Game match={match} onChange={change} />;
+  return <Game match={match} onAction={act} />;
 };

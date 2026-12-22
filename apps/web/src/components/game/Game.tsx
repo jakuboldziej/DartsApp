@@ -1,32 +1,34 @@
 import {
-  addDart,
-  addTotal,
-  DARTS_PER_TURN,
   playMatch,
-  suggestCheckout,
   undoMove,
   type Match,
+  type MatchAction,
+  type X01MatchState,
 } from '@dartsapp/shared';
-import { X } from 'lucide-react';
+import { Tv, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Button } from '@/components/Button';
 import { DartKeypad } from '@/components/game/DartKeypad';
+import { MatchTitle } from '@/components/game/MatchTitle';
 import { Scoreboard } from '@/components/game/Scoreboard';
 import { TotalKeypad } from '@/components/game/TotalKeypad';
+import { TurnDarts } from '@/components/game/TurnDarts';
 import { UndoKey } from '@/components/game/UndoKey';
 import { SegmentedControl } from '@/components/SegmentedControl';
+import { currentTurn, sideName } from '@/lib/currentTurn';
 import { dartLabel } from '@/lib/dartLabel';
 
-type GameProps = { match: Match; onChange: (match: Match) => void };
+type GameProps = {
+  match: Match;
+  onAction: (action: MatchAction) => void;
+  roomCode?: string;
+  isDisabled?: boolean;
+};
 
-const sideName = ({ sides }: Match, side: number) =>
-  sides[side]?.players.map(({ name }) => name).join(' / ') ?? '';
-
-const lastLegWinner = (match: Match) => {
+const lastLegWinner = (match: Match, after: X01MatchState) => {
   const before = playMatch(undoMove(match));
-  const after = playMatch(match);
   return match.sides.findIndex(
     (_, side) =>
       (after.setsWon[side] ?? 0) > (before.setsWon[side] ?? 0) ||
@@ -34,37 +36,45 @@ const lastLegWinner = (match: Match) => {
   );
 };
 
-export const Game = ({ match, onChange }: GameProps) => {
+export const Game = ({ match, onAction, roomCode, isDisabled = false }: GameProps) => {
   const { t } = useTranslation();
   const [chosenMode, setMode] = useState<'darts' | 'total'>('darts');
-  const { settings, sides, sets } = match;
   const state = playMatch(match);
   const { next, isTurnOpen, places } = state;
-
-  const lastTurn = sets.at(-1)?.legs.at(-1)?.turns.at(-1);
-  const darts = isTurnOpen && lastTurn && 'darts' in lastTurn ? lastTurn.darts : [];
+  const { darts, playerName, remaining, checkout } = currentTurn(match, state);
   const mode = isTurnOpen ? 'darts' : chosenMode;
-  const side = sides.findIndex(({ players }) => players.some(({ id }) => id === next?.playerId));
-  const player = sides[side]?.players.find(({ id }) => id === next?.playerId);
-  const remaining = state.remaining[side] ?? 0;
-  const checkout = suggestCheckout(remaining, settings.out, DARTS_PER_TURN - darts.length);
-  const winner = lastLegWinner(match);
+  const canUndo = match.sets.length > 0;
+  const winner = lastLegWinner(match, state);
 
   const undo = () => {
-    onChange(undoMove(match));
+    onAction({ type: 'undo' });
   };
 
   return (
     <div className='mx-auto flex min-h-dvh max-w-7xl flex-col'>
-      <header className='flex h-14 shrink-0 items-center border-b border-line px-1.5'>
+      <header className='grid h-14 shrink-0 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-line px-1.5'>
         <Link to='/' aria-label={t('game.exit')} className='grid size-11 place-items-center'>
           <X aria-hidden className='size-5' />
         </Link>
-        <h1 className='flex-1 pr-11 text-center font-display font-semibold'>
-          {settings.startScore}
-          {next && settings.setsToWin > 1 && ` · ${t('game.set')} ${next.set + 1}`}
-          {next && ` · ${t('game.leg')} ${next.leg + 1}`}
-        </h1>
+        <div className='text-center'>
+          <h1 className='font-display font-semibold'>
+            <MatchTitle match={match} state={state} />
+          </h1>
+          {roomCode && (
+            <p className='text-xs text-muted'>
+              {t('room.code')} {roomCode}
+            </p>
+          )}
+        </div>
+        {roomCode && (
+          <Link
+            to={`/tv/${roomCode}`}
+            aria-label={t('room.tv')}
+            className='grid size-11 place-items-center'
+          >
+            <Tv aria-hidden className='size-5' />
+          </Link>
+        )}
       </header>
 
       <main className='flex flex-1 flex-col gap-3 px-3.5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:flex-row lg:items-start lg:gap-6 lg:p-6'>
@@ -74,26 +84,16 @@ export const Game = ({ match, onChange }: GameProps) => {
           {next && (
             <section className='flex flex-col gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 lg:p-5'>
               {mode === 'darts' && (
-                <div className='flex items-center gap-2 font-display font-bold'>
-                  {Array.from({ length: DARTS_PER_TURN }, (_, index) => {
-                    const dart = darts[index];
-                    return (
-                      <span
-                        key={index}
-                        className={`grid h-10 flex-1 place-items-center rounded-lg text-lg lg:h-14 lg:text-2xl ${dart ? 'bg-raised' : 'border border-dashed border-line text-muted'}`}
-                      >
-                        {dart ? dartLabel(dart) : '–'}
-                      </span>
-                    );
-                  })}
-                  <span className='w-16 text-right text-2xl lg:text-3xl'>
+                <div className='flex items-center gap-2'>
+                  <TurnDarts darts={darts} />
+                  <span className='w-16 text-right font-display text-2xl font-bold lg:text-3xl'>
                     {darts.reduce((sum, dart) => sum + dart.segment * dart.multiplier, 0)}
                   </span>
                 </div>
               )}
               <div className='flex justify-between gap-3 text-sm lg:text-base'>
                 <span className='truncate text-muted'>
-                  {t('game.throws')} <b className='text-ink'>{player?.name}</b>
+                  {t('game.throws')} <b className='text-ink'>{playerName}</b>
                 </span>
                 {checkout && (
                   <span className='shrink-0 font-semibold text-accent'>
@@ -109,60 +109,63 @@ export const Game = ({ match, onChange }: GameProps) => {
           </p>
         </div>
 
-        {next ? (
-          <section className='mt-auto flex flex-col gap-2 lg:mt-0 lg:w-110 lg:rounded-2xl lg:border lg:border-line lg:p-4'>
-            <SegmentedControl
-              label={t('game.inputMode')}
-              options={[
-                { value: 'darts', label: t('game.everyDart') },
-                { value: 'total', label: t('game.turnTotal') },
-              ]}
-              value={mode}
-              disabled={isTurnOpen}
-              onChange={setMode}
-            />
-            {mode === 'darts' ? (
-              <DartKeypad
-                canUndo={sets.length > 0}
-                onUndo={undo}
-                onDart={(dart) => {
-                  onChange(addDart(match, dart));
-                }}
+        <fieldset disabled={isDisabled} className='mt-auto min-w-0 lg:mt-0 lg:w-110'>
+          {next ? (
+            <section className='flex flex-col gap-2 lg:rounded-2xl lg:border lg:border-line lg:p-4'>
+              <SegmentedControl
+                label={t('game.inputMode')}
+                options={[
+                  { value: 'darts', label: t('game.everyDart') },
+                  { value: 'total', label: t('game.turnTotal') },
+                ]}
+                value={mode}
+                disabled={isTurnOpen}
+                onChange={setMode}
               />
-            ) : (
-              <TotalKeypad
-                remaining={remaining}
-                out={settings.out}
-                canUndo={sets.length > 0}
-                onUndo={undo}
-                onTotal={(total, dartCount) => {
-                  onChange(addTotal(match, total, dartCount));
+              {mode === 'darts' ? (
+                <DartKeypad
+                  canUndo={canUndo}
+                  onUndo={undo}
+                  onDart={(dart) => {
+                    onAction({ type: 'dart', dart });
+                  }}
+                />
+              ) : (
+                <TotalKeypad
+                  key={`${next.playerId}-${remaining}`}
+                  remaining={remaining}
+                  out={match.settings.out}
+                  canUndo={canUndo}
+                  onUndo={undo}
+                  onTotal={(total, dartCount) => {
+                    onAction({ type: 'total', total, dartCount });
+                  }}
+                />
+              )}
+            </section>
+          ) : (
+            <section className='flex flex-col gap-4 rounded-2xl border border-accent bg-accent/10 p-5'>
+              <h2 className='font-display text-2xl font-bold'>
+                {t('game.wonBy', { name: sideName(match, places[0] ?? 0) })}
+              </h2>
+              <ol className='flex flex-col gap-1'>
+                {places.map((side, index) => (
+                  <li key={side}>
+                    {index + 1}. {sideName(match, side)}
+                  </li>
+                ))}
+              </ol>
+              <Button
+                onClick={() => {
+                  onAction({ type: 'rematch' });
                 }}
-              />
-            )}
-          </section>
-        ) : (
-          <section className='flex flex-col gap-4 rounded-2xl border border-accent bg-accent/10 p-5 lg:w-110'>
-            <h2 className='font-display text-2xl font-bold'>
-              {t('game.wonBy', { name: sideName(match, places[0] ?? 0) })}
-            </h2>
-            <ol className='flex flex-col gap-1'>
-              {places.map((placed, index) => (
-                <li key={placed}>
-                  {index + 1}. {sideName(match, placed)}
-                </li>
-              ))}
-            </ol>
-            <Button
-              onClick={() => {
-                onChange({ ...match, sets: [] });
-              }}
-            >
-              {t('game.rematch')}
-            </Button>
-            <UndoKey onClick={undo} />
-          </section>
-        )}
+              >
+                {t('game.rematch')}
+              </Button>
+              <UndoKey onClick={undo} />
+            </section>
+          )}
+        </fieldset>
       </main>
     </div>
   );

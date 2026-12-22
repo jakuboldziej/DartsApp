@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm --parallel -r dev",
+    "dev:lan": "pnpm --parallel -r dev:lan",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",

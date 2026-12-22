@@ -1,12 +1,6 @@
-import { matchSchema, playMatch, type Match, type X01Settings } from '@dartsapp/shared';
+import { matchSchema, playMatch, type Match } from '@dartsapp/shared';
 
 const KEY = 'dartsapp.match';
-
-export const createMatch = (settings: X01Settings, names: string[]): Match => ({
-  settings,
-  sides: names.map((name, index) => ({ players: [{ id: String(index), name }] })),
-  sets: [],
-});
 
 export const saveMatch = (match: Match) => {
   localStorage.setItem(KEY, JSON.stringify(match));

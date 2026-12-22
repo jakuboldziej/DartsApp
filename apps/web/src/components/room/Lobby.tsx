@@ -1,0 +1,64 @@
+import { MIN_PLAYERS, playerNames, type Room, type RoomAction } from '@dartsapp/shared';
+import { Tv } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Button, ButtonLink } from '@/components/Button';
+import { Card } from '@/components/Card';
+import { PlayerList } from '@/components/PlayerList';
+import { JoinQr } from '@/components/room/JoinQr';
+
+type LobbyProps = { room: Room; isDisabled: boolean; onAction: (action: RoomAction) => void };
+
+export const Lobby = ({ room, isDisabled, onAction }: LobbyProps) => {
+  const { t } = useTranslation();
+  const { code, match } = room;
+  const names = playerNames(match);
+  const isLocalhost = window.location.hostname === 'localhost';
+
+  return (
+    <fieldset disabled={isDisabled} className='flex max-w-xl flex-col gap-5'>
+      <div>
+        <h1 className='font-display text-2xl font-semibold'>{t('room.lobby')}</h1>
+        <p className='text-sm text-muted'>
+          {match.settings.startScore} · {match.settings.out} out
+          {match.settings.doubleIn && ' · double in'}
+        </p>
+      </div>
+
+      <Card className='flex flex-col items-center gap-3'>
+        <JoinQr code={code} />
+        <p className='text-sm text-muted'>{t('room.scan')}</p>
+        <p className='font-display text-4xl font-bold tracking-widest select-all'>{code}</p>
+        {isLocalhost && (
+          <p className='text-center text-sm text-double'>{t('room.localhostHint')}</p>
+        )}
+      </Card>
+
+      <Card className='flex flex-col gap-4'>
+        <PlayerList
+          names={names}
+          canRemove={names.length > 1}
+          onAdd={(name) => {
+            onAction({ type: 'join', name });
+          }}
+          onRemove={(index) => {
+            const playerId = match.sides[index]?.players[0]?.id;
+            if (playerId) onAction({ type: 'remove', playerId });
+          }}
+        />
+      </Card>
+
+      <Button
+        disabled={names.length < MIN_PLAYERS}
+        onClick={() => {
+          onAction({ type: 'start' });
+        }}
+      >
+        {t('newGame.start')}
+      </Button>
+      <ButtonLink to={`/tv/${code}`} variant='secondary'>
+        <Tv aria-hidden className='size-5' />
+        {t('room.tv')}
+      </ButtonLink>
+    </fieldset>
+  );
+};

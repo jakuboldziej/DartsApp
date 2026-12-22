@@ -1,0 +1,20 @@
+import { DARTS_PER_TURN, type Dart } from '@dartsapp/shared';
+import { dartLabel } from '@/lib/dartLabel';
+
+type TurnDartsProps = { darts: Dart[]; className?: string };
+
+export const TurnDarts = ({
+  darts,
+  className = 'h-10 text-lg lg:h-14 lg:text-2xl',
+}: TurnDartsProps) =>
+  Array.from({ length: DARTS_PER_TURN }, (_, index) => {
+    const dart = darts[index];
+    return (
+      <span
+        key={index}
+        className={`grid flex-1 place-items-center rounded-lg font-display font-bold ${className} ${dart ? 'bg-raised' : 'border border-dashed border-line text-muted'}`}
+      >
+        {dart ? dartLabel(dart) : '–'}
+      </span>
+    );
+  });
