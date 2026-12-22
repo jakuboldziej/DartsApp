@@ -7,15 +7,20 @@ type UserDocument = {
   nick: string;
   passwordHash: string;
   createdAt: Date;
+  emailVerifiedAt?: Date;
 };
 
 const DUPLICATE_KEY = 11000;
 
-const toUser = ({ _id, email, nick }: WithId<UserDocument>): User => ({
+const toUser = ({ _id, email, nick, emailVerifiedAt }: WithId<UserDocument>): User => ({
   id: _id.toHexString(),
   email,
   nick,
+  isEmailVerified: emailVerifiedAt !== undefined,
 });
+
+const isDuplicate = (error: unknown): error is MongoServerError =>
+  error instanceof MongoServerError && error.code === DUPLICATE_KEY;
 
 export const createUserStore = async (db: Db) => {
   const users = db.collection<UserDocument>('users');
@@ -43,7 +48,7 @@ export const createUserStore = async (db: Db) => {
       try {
         await users.insertOne(user);
       } catch (error) {
-        if (!(error instanceof MongoServerError) || error.code !== DUPLICATE_KEY) throw error;
+        if (!isDuplicate(error)) throw error;
         const { email: isEmail } = error.keyPattern as { email?: number };
         return isEmail ? 'email-taken' : 'nick-taken';
       }
@@ -59,6 +64,42 @@ export const createUserStore = async (db: Db) => {
     get: async (id: string): Promise<User | null> => {
       const user = await users.findOne({ _id: new ObjectId(id) });
       return user && toUser(user);
+    },
+
+    findByEmail: async (email: string): Promise<User | null> => {
+      const user = await users.findOne({ email });
+      return user && toUser(user);
+    },
+
+    hasPassword: async (id: string, password: string): Promise<boolean> => {
+      const user = await users.findOne({ _id: new ObjectId(id) });
+      return user !== null && verify(user.passwordHash, password);
+    },
+
+    setPassword: async (id: string, password: string) => {
+      const passwordHash = await hash(password);
+      await users.updateOne({ _id: new ObjectId(id) }, { $set: { passwordHash } });
+    },
+
+    confirmEmail: async (
+      id: string,
+      from: string,
+      to: string,
+    ): Promise<'confirmed' | 'invalid-token' | 'email-taken'> => {
+      try {
+        const { matchedCount } = await users.updateOne(
+          { _id: new ObjectId(id), email: from },
+          { $set: { email: to, emailVerifiedAt: new Date() } },
+        );
+        return matchedCount === 1 ? 'confirmed' : 'invalid-token';
+      } catch (error) {
+        if (!isDuplicate(error)) throw error;
+        return 'email-taken';
+      }
+    },
+
+    remove: async (id: string) => {
+      await users.deleteOne({ _id: new ObjectId(id) });
     },
   };
 };

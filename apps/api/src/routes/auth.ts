@@ -1,115 +1,79 @@
-import { loginSchema, registerSchema, type AuthError, type User } from '@dartsapp/shared';
-import cookieParser from 'cookie-parser';
-import { Router, type CookieOptions, type Request, type Response } from 'express';
-import { ACCESS_TTL_SECONDS, type AccessTokens } from '@/auth/accessToken';
-import { REFRESH_TTL_SECONDS, type SessionStore } from '@/auth/sessionStore';
-import type { UserStore } from '@/auth/userStore';
+import { loginSchema, registerSchema } from '@dartsapp/shared';
+import { Router } from 'express';
+import {
+  createHttpSession,
+  fail,
+  inBackground,
+  localeOf,
+  readBody,
+  readRefresh,
+  type AuthServices,
+} from '@/auth/http';
 
-export type AuthServices = { users: UserStore; sessions: SessionStore; tokens: AccessTokens };
-
-const ACCESS_COOKIE = 'access';
-const REFRESH_COOKIE = 'refresh';
-
-const baseCookie: CookieOptions = {
-  httpOnly: true,
-  sameSite: 'lax',
-  secure: process.env.NODE_ENV === 'production',
-};
-const accessCookie: CookieOptions = { ...baseCookie, path: '/' };
-const refreshCookie: CookieOptions = { ...baseCookie, path: '/api/auth' };
-
-const readCookie = (req: Request, name: string) => {
-  const value = (req.cookies as Record<string, unknown>)[name];
-  return typeof value === 'string' ? value : null;
-};
-
-const fail = (res: Response, status: number, error: AuthError) => {
-  res.status(status).json({ error });
-};
-
-const clearCookies = (res: Response) => {
-  res.clearCookie(ACCESS_COOKIE, accessCookie);
-  res.clearCookie(REFRESH_COOKIE, refreshCookie);
-};
-
-export const createAuthRouter = ({ users, sessions, tokens }: AuthServices) => {
+export const createAuthRouter = (services: AuthServices) => {
+  const { users, sessions, links, limits, mails } = services;
+  const session = createHttpSession(services);
   const router = Router();
-  router.use(cookieParser());
-
-  const setAccess = async (res: Response, userId: string) => {
-    res.cookie(ACCESS_COOKIE, await tokens.sign(userId), {
-      ...accessCookie,
-      maxAge: ACCESS_TTL_SECONDS * 1000,
-    });
-  };
-
-  const setRefresh = (res: Response, token: string) => {
-    res.cookie(REFRESH_COOKIE, token, { ...refreshCookie, maxAge: REFRESH_TTL_SECONDS * 1000 });
-  };
-
-  const startSession = async (req: Request, res: Response, user: User) => {
-    const previous = readCookie(req, REFRESH_COOKIE);
-    if (previous) await sessions.remove(previous);
-    setRefresh(res, await sessions.create(user.id));
-    await setAccess(res, user.id);
-  };
 
   router.post('/register', async (req, res) => {
-    const input = registerSchema.safeParse(req.body);
-    if (!input.success) {
-      fail(res, 400, 'invalid-input');
-      return;
-    }
-    const user = await users.register(input.data);
+    const input = readBody(registerSchema, req, res);
+    if (!input || (await session.isLimited(res, 'register', req.ip ?? ''))) return;
+
+    const user = await users.register(input);
     if (typeof user === 'string') {
       fail(res, 409, user);
       return;
     }
-    await startSession(req, res, user);
+    const locale = localeOf(req);
+    inBackground(async () => {
+      const data = { from: user.email, to: user.email };
+      await mails.sendConfirmation(user.email, await links.create('email', user.id, data), locale);
+    });
+    await session.start(req, res, user);
     res.status(201).json({ user });
   });
 
   router.post('/login', async (req, res) => {
-    const input = loginSchema.safeParse(req.body);
-    if (!input.success) {
-      fail(res, 400, 'invalid-input');
-      return;
-    }
-    const user = await users.logIn(input.data);
+    const input = readBody(loginSchema, req, res);
+    if (!input) return;
+    const attempt = `${req.ip ?? ''} ${input.email}`;
+    if (await session.isLimited(res, 'login', attempt)) return;
+    if (await session.isLimited(res, 'ip', req.ip ?? '')) return;
+
+    const user = await users.logIn(input);
     if (!user) {
       fail(res, 401, 'invalid-credentials');
       return;
     }
-    await startSession(req, res, user);
+    await limits.reset('login', attempt);
+    await session.start(req, res, user);
     res.json({ user });
   });
 
   router.post('/refresh', async (req, res) => {
-    const token = readCookie(req, REFRESH_COOKIE);
-    const session = token && (await sessions.rotate(token));
-    const user = session && (await users.get(session.userId));
+    const token = readRefresh(req);
+    const rotated = token && (await sessions.rotate(token));
+    const user = rotated && (await users.get(rotated.userId));
     if (!user) {
-      clearCookies(res);
+      session.clearCookies(res);
       fail(res, 401, 'no-session');
       return;
     }
-    if (session.newToken) setRefresh(res, session.newToken);
-    await setAccess(res, user.id);
+    if (rotated.newToken) session.setRefresh(res, rotated.newToken);
+    await session.setAccess(res, user.id);
     res.json({ user });
   });
 
   router.post('/logout', async (req, res) => {
-    const token = readCookie(req, REFRESH_COOKIE);
+    const token = readRefresh(req);
     if (token) await sessions.remove(token);
-    clearCookies(res);
+    session.clearCookies(res);
     res.status(204).end();
   });
 
   router.get('/me', async (req, res) => {
-    const token = readCookie(req, ACCESS_COOKIE);
-    const userId = token && (await tokens.verify(token));
-    const user = userId ? await users.get(userId) : null;
-    if (!user && readCookie(req, REFRESH_COOKIE)) {
+    const user = await session.currentUser(req);
+    if (!user && readRefresh(req)) {
       fail(res, 401, 'no-session');
       return;
     }

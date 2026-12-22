@@ -6,21 +6,39 @@ export const MAX_PASSWORD_LENGTH = 128;
 
 const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
 
+const newPasswordSchema = z.string().min(MIN_PASSWORD_LENGTH).max(MAX_PASSWORD_LENGTH);
+const currentPasswordSchema = z.string().min(1).max(MAX_PASSWORD_LENGTH);
+const tokenSchema = z.string().min(1).max(200);
+
 export const registerSchema = z.object({
   email: emailSchema,
   nick: playerSchema.shape.name,
-  password: z.string().min(MIN_PASSWORD_LENGTH).max(MAX_PASSWORD_LENGTH),
+  password: newPasswordSchema,
 });
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1).max(MAX_PASSWORD_LENGTH),
+  password: currentPasswordSchema,
 });
+
+export const verifyEmailSchema = z.object({ token: tokenSchema });
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+export const resetPasswordSchema = z.object({ token: tokenSchema, password: newPasswordSchema });
+export const changePasswordSchema = z.object({
+  currentPassword: currentPasswordSchema,
+  password: newPasswordSchema,
+});
+export const changeEmailSchema = z.object({
+  email: emailSchema,
+  currentPassword: currentPasswordSchema,
+});
+export const deleteAccountSchema = z.object({ currentPassword: currentPasswordSchema });
 
 export const userSchema = z.object({
   id: z.string(),
   email: z.string(),
   nick: z.string(),
+  isEmailVerified: z.boolean(),
 });
 
 export const authErrorSchema = z.enum([
@@ -29,6 +47,8 @@ export const authErrorSchema = z.enum([
   'nick-taken',
   'invalid-credentials',
   'no-session',
+  'invalid-token',
+  'too-many-attempts',
 ]);
 
 export type Registration = z.infer<typeof registerSchema>;

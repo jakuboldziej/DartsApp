@@ -23,7 +23,14 @@ const clients: Client[] = [];
 beforeAll(async () => {
   servers = await Promise.all(
     [1, 2].map(() =>
-      startServer({ port: 0, redisUrl, mongoUrl: inject('mongoUrl'), jwtSecret: 'test' }),
+      startServer({
+        port: 0,
+        redisUrl,
+        mongoUrl: inject('mongoUrl'),
+        jwtSecret: 'test',
+        appUrl: 'http://app.test',
+        sendMail: () => Promise.resolve(),
+      }),
     ),
   );
 });
