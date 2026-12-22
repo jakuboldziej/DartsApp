@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { createSmtpMailer, logMail } from '@/auth/mailer';
+import { logger } from '@/logger';
 import { startServer } from '@/startServer';
 
 const { env } = process;
@@ -12,7 +13,7 @@ const setting = (name: string, developmentValue: string) => {
 };
 
 const port = Number(env.PORT ?? 3000);
-const smtpUrl = setting('SMTP_URL', '');
+const smtpUrl = env.SMTP_URL;
 
 await startServer({
   port,
@@ -24,5 +25,7 @@ await startServer({
     ? createSmtpMailer(smtpUrl, setting('MAIL_FROM', 'DartsApp <dartsapp@localhost>'))
     : logMail,
   trustedProxies: Number(env.TRUSTED_PROXIES ?? 0),
+  webDir: env.WEB_DIR,
 });
-console.info(`API listening on port ${port}`);
+if (!smtpUrl) logger.warn('SMTP_URL is not set, mails are written to this log');
+logger.info({ port }, 'API is listening');

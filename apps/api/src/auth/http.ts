@@ -7,6 +7,7 @@ import {
   type User,
 } from '@dartsapp/shared';
 import type { CookieOptions, Request, Response } from 'express';
+import type { Logger } from 'pino';
 import type { ZodType } from 'zod';
 import { ACCESS_TTL_SECONDS, type AccessTokens } from '@/auth/accessToken';
 import type { AccountMails } from '@/auth/accountMails';
@@ -60,9 +61,9 @@ export const localeOf = (req: Request): Locale => {
   return locale && isLocale(locale) ? locale : DEFAULT_LOCALE;
 };
 
-export const inBackground = (work: () => Promise<void>) => {
-  work().catch((error: unknown) => {
-    console.error('Sending mail failed', error);
+export const inBackground = (log: Logger, work: () => Promise<void>) => {
+  work().catch((err: unknown) => {
+    log.error({ err }, 'Sending mail failed');
   });
 };
 

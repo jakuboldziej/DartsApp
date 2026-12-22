@@ -12,6 +12,7 @@ import { createRateLimits } from '@/auth/rateLimits';
 import { createSessionStore } from '@/auth/sessionStore';
 import { createUserStore } from '@/auth/userStore';
 import { createGameStore } from '@/games/gameStore';
+import { logger } from '@/logger';
 import { handleRooms, type RoomServer } from '@/rooms/roomSocket';
 import { createRoomPlayers } from '@/rooms/roomPlayers';
 import { createRoomStore } from '@/rooms/roomStore';
@@ -24,6 +25,7 @@ type ServerOptions = {
   appUrl: string;
   sendMail: SendMail;
   trustedProxies?: number;
+  webDir?: string | undefined;
 };
 
 const MAX_MESSAGE_BYTES = 10_000;
@@ -36,12 +38,13 @@ export const startServer = async ({
   appUrl,
   sendMail,
   trustedProxies = 0,
+  webDir,
 }: ServerOptions) => {
   const redis = createClient({ url: redisUrl, disableOfflineQueue: true });
   const subscriber = redis.duplicate({ disableOfflineQueue: false });
   for (const client of [redis, subscriber]) {
-    client.on('error', (error: Error) => {
-      console.error('Redis error', error.message);
+    client.on('error', (err: Error) => {
+      logger.error({ err }, 'Redis error');
     });
   }
   const mongo = new MongoClient(mongoUrl);
@@ -65,6 +68,7 @@ export const startServer = async ({
         mails: createAccountMails(sendMail, appUrl),
       },
       trustedProxies,
+      webDir,
     ),
   );
   const io: RoomServer = new Server(httpServer, {

@@ -25,7 +25,7 @@ export const createAuthRouter = (services: AuthServices) => {
       return;
     }
     const locale = localeOf(req);
-    inBackground(async () => {
+    inBackground(req.log, async () => {
       const data = { from: user.email, to: user.email };
       await mails.sendConfirmation(user.email, await links.create('email', user.id, data), locale);
     });

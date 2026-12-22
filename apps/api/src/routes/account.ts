@@ -52,7 +52,7 @@ export const createAccountRouter = (services: AuthServices) => {
     if (await session.isLimited(res, 'mail', input.email)) return;
 
     const locale = localeOf(req);
-    inBackground(async () => {
+    inBackground(req.log, async () => {
       const user = await users.findByEmail(input.email);
       if (!user) return;
       const token = await links.create('password', user.id, { email: user.email });

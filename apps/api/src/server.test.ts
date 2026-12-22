@@ -1,4 +1,7 @@
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type {
   ClientToServerEvents,
   Room,
@@ -17,10 +20,15 @@ const settings = { startScore: 301, doubleIn: false, out: 'double', legsToWin: 1
 const start: RoomAction = { type: 'start' };
 const total = (points: number): RoomAction => ({ type: 'total', total: points, dartCount: 3 });
 
+let webDir: string;
 let servers: Awaited<ReturnType<typeof startServer>>[] = [];
 const clients: Client[] = [];
 
 beforeAll(async () => {
+  webDir = await mkdtemp(join(tmpdir(), 'dartsapp-'));
+  await mkdir(join(webDir, 'assets'));
+  await writeFile(join(webDir, 'index.html'), 'the app');
+  await writeFile(join(webDir, 'assets', 'app.js'), 'the code');
   servers = await Promise.all(
     [1, 2].map(() =>
       startServer({
@@ -30,6 +38,7 @@ beforeAll(async () => {
         jwtSecret: 'test',
         appUrl: 'http://app.test',
         sendMail: () => Promise.resolve(),
+        webDir,
       }),
     ),
   );
@@ -39,7 +48,10 @@ afterEach(() => {
   for (const client of clients.splice(0)) client.disconnect();
 });
 
-afterAll(() => Promise.all(servers.map((server) => server.close())));
+afterAll(async () => {
+  await Promise.all(servers.map((server) => server.close()));
+  await rm(webDir, { recursive: true });
+});
 
 const urlOf = (server: number) => {
   const { port } = servers[server]?.httpServer.address() as AddressInfo;
@@ -149,4 +161,35 @@ test('invalid requests are rejected and change nothing', async () => {
   expect(await act(client, 'ZZZZZZ', 1, start)).toMatchObject({ error: 'not-found' });
   expect(await watch(client, 'nope')).toMatchObject({ error: 'not-found' });
   expect(await watch(client, code)).toMatchObject({ room: { version: 2 } });
+});
+
+test.each([
+  ['/', 200, 'the app'],
+  ['/room/K7Q2XM', 200, 'the app'],
+  ['/assets/app.js', 200, 'the code'],
+  ['/assets/old.js', 404, null],
+  ['/api/unknown', 404, null],
+])('the built web app is served at %s', async (path, status, text) => {
+  const response = await fetch(`${urlOf(0)}${path}`);
+  const body = await response.text();
+
+  expect(response.status).toBe(status);
+  if (text) expect(body).toBe(text);
+  else expect(body).not.toContain('the app');
+});
+
+test('every API response has its own request id and errors do not reveal details', async () => {
+  const send = () =>
+    fetch(`${urlOf(0)}/api/rooms`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Request-Id': 'from-client' },
+      body: '{',
+    });
+  const [first, second] = [await send(), await send()];
+  const ids = [first, second].map(({ headers }) => headers.get('x-request-id'));
+
+  expect(first.status).toBe(400);
+  expect(await first.json()).toEqual({ error: 'invalid-request' });
+  expect(ids[0]).toMatch(/^[0-9a-f-]{36}$/);
+  expect(ids[1]).not.toBe(ids[0]);
 });

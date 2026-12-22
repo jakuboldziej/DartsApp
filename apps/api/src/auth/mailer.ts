@@ -1,4 +1,5 @@
 import { createTransport } from 'nodemailer';
+import { logger } from '@/logger';
 
 export type Mail = { to: string; subject: string; text: string };
 export type SendMail = (mail: Mail) => Promise<void>;
@@ -12,6 +13,6 @@ export const createSmtpMailer = (url: string, from: string): SendMail => {
 };
 
 export const logMail: SendMail = ({ to, subject, text }) => {
-  console.info(`Mail to ${to}: ${subject}\n${text}`);
+  logger.info({ to, subject }, text);
   return Promise.resolve();
 };
