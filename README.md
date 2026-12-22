@@ -43,9 +43,18 @@ Monorepo oparte na pnpm workspaces:
 
 Wymagany Node.js 22.18+ i pnpm (przez Corepack: `corepack enable`).
 
+Ustawienia są w głównym folderze, a plik wybiera polecenie:
+
+| Plik               | Używany przez                                  |
+| ------------------ | ---------------------------------------------- |
+| `.env.development` | `pnpm dev`, `pnpm dev:lan`                     |
+| `.env.production`  | `docker compose up`, `pnpm start` w `apps/api` |
+
+Oba pliki są poza repozytorium, a wzory mają końcówkę `.example`.
+
 Gra na wielu urządzeniach wymaga Redis 7 (na Windows np. Memurai). Domyślny adres to `redis://localhost:6379/1`, inny ustawia zmienna `REDIS_URL`. Testy API używają `redis://localhost:6379/2` (`TEST_REDIS_URL`).
 
-`pnpm dev` uruchamia też lokalne MongoDB na porcie 27017 z danymi w `apps/api/.data`; program bazy jest pobierany przy pierwszym uruchomieniu. Żeby użyć własnego serwera, skopiuj `apps/api/.env.example` do `apps/api/.env` i ustaw `MONGO_URL`; lokalna baza wtedy się nie uruchamia. Do pracy nad kodem służy baza `dartsapp_dev` z osobnym użytkownikiem, który nie ma dostępu do produkcyjnej `dartsapp`. Testy zawsze używają osobnej, tymczasowej bazy. Bez `SMTP_URL` wiadomości z linkami (potwierdzenie adresu, reset hasła) są wypisywane w konsoli API.
+`pnpm dev` uruchamia też lokalne MongoDB na porcie 27017 z danymi w `apps/api/.data`; program bazy jest pobierany przy pierwszym uruchomieniu. Żeby użyć własnego serwera, skopiuj `.env.development.example` do `.env.development` i ustaw `MONGO_URL`; lokalna baza wtedy się nie uruchamia. Do pracy nad kodem służy baza `dartsapp_dev` z osobnym użytkownikiem, który nie ma dostępu do produkcyjnej `dartsapp`. Testy zawsze używają osobnej, tymczasowej bazy. Bez `SMTP_URL` wiadomości z linkami (potwierdzenie adresu, reset hasła) są wypisywane w konsoli API.
 
 Na produkcji (`NODE_ENV=production`) wymagane są: `MONGO_URL`, `REDIS_URL`, `JWT_SECRET` (długi losowy ciąg), `APP_URL` (adres strony w linkach). Do wysyłania wiadomości potrzebne są `SMTP_URL` i `MAIL_FROM`; bez nich linki, także do resetu hasła, trafiają do logów serwera. Za proxy trzeba ustawić `TRUSTED_PROXIES` na liczbę serwerów pośrednich, inaczej limity prób widzą wszystkich pod jednym adresem IP.
 
@@ -59,11 +68,11 @@ pnpm dev
 Jeden kontener podaje stronę, API i WebSocket, drugi to Redis dostępny tylko dla aplikacji. MongoDB działa osobno.
 
 ```bash
-cp .env.example .env
+cp .env.production.example .env.production
 docker compose up -d --build
 ```
 
-W `.env` trzeba uzupełnić `MONGO_URL` (hasło w apostrofach) i `JWT_SECRET` (np. `openssl rand -hex 32`). Aplikacja działa na porcie `HOST_PORT` (domyślnie 3080), a `/health` pokazuje, czy serwer odpowiada. Tunel lub proxy powinny kierować na ten port cały ruch, razem z WebSocketem. `TRUSTED_PROXIES=1` oznacza jednego pośrednika, np. Cloudflare Tunnel.
+W `.env.production` trzeba uzupełnić `MONGO_URL` (hasło w apostrofach) i `JWT_SECRET` (np. `openssl rand -hex 32`). Aplikacja działa na porcie 3080 (inny: `HOST_PORT=8080 docker compose up -d`), a `/health` pokazuje, czy serwer odpowiada. Tunel lub proxy powinny kierować na ten port cały ruch, razem z WebSocketem. `TRUSTED_PROXIES=1` oznacza jednego pośrednika, np. Cloudflare Tunnel.
 
 Logowanie działa tylko przez HTTPS albo pod adresem `localhost`, bo ciasteczka sesji mają flagę `Secure`. Aktualizacja: `git pull` i ponownie `docker compose up -d --build`.
 
