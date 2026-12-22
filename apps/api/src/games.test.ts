@@ -248,6 +248,26 @@ test('a player finds the running game on every device until it ends', async () =
   expect((await request(server.httpServer).get('/api/rooms/playing')).status).toBe(401);
 });
 
+test('a logged in player finds accounts by the start of a nick', async () => {
+  const ania = await signUp();
+  const łukasz = `Łukasz${run}`;
+  const other = request.agent(server.httpServer).set('X-Forwarded-For', '10.1.2.3');
+  await other
+    .post('/api/auth/register')
+    .send({ email: `lukasz-${run}@example.com`, nick: łukasz, password });
+  const search = async (text: string) =>
+    (await ania.client.get('/api/players').query({ search: text })).body as unknown;
+
+  expect(await search(łukasz.slice(0, -1).toUpperCase())).toEqual({ nicks: [łukasz] });
+  expect(await search(`${łukasz}x`)).toEqual({ nicks: [] });
+  expect((await ania.client.get('/api/players').query({ search: 'x' })).status).toBe(400);
+  const checked = await ania.client
+    .post('/api/players/accounts')
+    .send({ names: ['Gość', ania.nick.toUpperCase()] });
+  expect(checked.body).toEqual({ hasAccount: [false, true] });
+  expect((await request(server.httpServer).get('/api/players?search=Gracz')).status).toBe(401);
+});
+
 test('a guest is never blocked and a game abandoned halfway is not saved', async () => {
   const ania = await signUp();
   const first = await openRoom(ania.client, [ania.nick, 'Gość']);

@@ -1,4 +1,4 @@
-import { loginSchema, registerSchema } from '@dartsapp/shared';
+import { loginSchema, MIN_PASSWORD_LENGTH, registerSchema } from '@dartsapp/shared';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, NavLink, useLocation } from 'react-router';
 import { z } from 'zod';
@@ -55,6 +55,7 @@ export const AuthPage = ({ mode }: { mode: 'login' | 'register' }) => {
         fields={isRegistration ? ['email', 'nick', 'password'] : ['email', 'currentPassword']}
         schema={isRegistration ? registerSchema : loginFormSchema}
         submitLabel={t(isRegistration ? 'auth.submitRegister' : 'auth.submitLogin')}
+        passwordLabel={t('auth.registerPassword', { min: MIN_PASSWORD_LENGTH })}
         onSend={(values) => send(mode, values)}
       />
 

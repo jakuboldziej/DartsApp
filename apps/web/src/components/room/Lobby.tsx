@@ -6,11 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { PlayerList } from '@/components/PlayerList';
 import { JoinQr } from '@/components/room/JoinQr';
+import { useAuth } from '@/lib/auth';
 
 type LobbyProps = { room: Room; isDisabled: boolean; onAction: (action: RoomAction) => void };
 
 export const Lobby = ({ room, isDisabled, onAction }: LobbyProps) => {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const { code, match } = room;
   const names = playerNames(match);
   const isLocalhost = window.location.hostname === 'localhost';
@@ -42,6 +44,7 @@ export const Lobby = ({ room, isDisabled, onAction }: LobbyProps) => {
             <CardContent className='flex flex-col gap-4'>
               <PlayerList
                 names={names}
+                canSearch={user !== null && Boolean(room.ownerId)}
                 {...(room.ownerId && {
                   hasAccount: match.sides.map(({ players }) =>
                     players.some(({ userId }) => userId),

@@ -11,6 +11,7 @@ import { createAccountRouter } from '@/routes/account';
 import { createAuthRouter } from '@/routes/auth';
 import { createGamesRouter } from '@/routes/games';
 import { healthRouter } from '@/routes/health';
+import { createPlayersRouter } from '@/routes/players';
 import { createRoomsRouter } from '@/routes/rooms';
 import { createTvRouter } from '@/routes/tv';
 
@@ -42,6 +43,7 @@ export const createApp = ({
   app.use('/health', healthRouter);
   app.use('/api', logRequests, express.json(), cookieParser());
   app.use('/api/rooms', createRoomsRouter(rooms, players, auth, announce));
+  app.use('/api/players', createPlayersRouter(players, auth));
   app.use('/api/tv', createTvRouter(rooms, tvs, openOnTv));
   app.use('/api/games', createGamesRouter(auth));
   app.use('/api/auth', createAuthRouter(auth), createAccountRouter(auth));

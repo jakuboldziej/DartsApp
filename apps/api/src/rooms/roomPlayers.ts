@@ -31,16 +31,23 @@ export const createRoomPlayers = (redis: RedisCommands, rooms: RoomStore, users:
     return accountsIn(room.match).some((player) => player.userId === userId) ? code : null;
   };
 
+  const findAccounts = async (names: string[]) => {
+    const accounts = await users.findByNicks(names);
+    return names.map((name) => accounts.find(({ nick }) => isSameNick(nick, name)));
+  };
+
   return {
     findPlaying,
+    findAccounts,
 
     linkAccounts: async (match: Match): Promise<Match> => {
-      const accounts = await users.findByNicks(playerNames(match));
+      const names = playerNames(match);
+      const accounts = await findAccounts(names);
       return {
         ...match,
         sides: match.sides.map((side) => ({
           players: side.players.map((player) => {
-            const account = accounts.find(({ nick }) => isSameNick(nick, player.name));
+            const account = accounts[names.indexOf(player.name)];
             return account ? { ...player, name: account.nick, userId: account.id } : player;
           }),
         })),

@@ -16,6 +16,9 @@
     "more": "More"
   },
   "newGame": {
+    "nickOrName": "Nick or player name",
+    "foundPlayers": "Players found",
+    "noAccount": "There is no account “{{name}}”. This player will play as a guest.",
     "title": "New game",
     "unfinished": "You have an unfinished game. A new one will replace it.",
     "players": "Players",
@@ -118,6 +121,7 @@
     }
   },
   "auth": {
+    "registerPassword": "Password (at least {{min}} characters)",
     "mode": "Log in or sign up",
     "login": "Log in",
     "register": "Sign up",

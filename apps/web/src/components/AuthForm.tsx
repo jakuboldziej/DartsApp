@@ -24,6 +24,7 @@ type AuthFormProps = {
   fields: FieldName[];
   schema: ZodType<object>;
   submitLabel: string;
+  passwordLabel?: string;
   doneText?: string;
   isOneTime?: boolean;
   variant?: 'default' | 'secondary' | 'destructive';
@@ -39,6 +40,7 @@ export const AuthForm = ({
   fields,
   schema,
   submitLabel,
+  passwordLabel,
   doneText,
   isOneTime = false,
   variant = 'default',
@@ -64,6 +66,10 @@ export const AuthForm = ({
     setStatus(result ? 'idle' : 'done');
     if (!result) setValues({});
   };
+
+  const labelOf = (name: FieldName) =>
+    (name === 'password' && passwordLabel) ||
+    t(`auth.fields.${name}`, { min: MIN_PASSWORD_LENGTH });
 
   const errorOf = (name: FieldName) => {
     if (failure && fieldOf(failure) === name) return t(`auth.errors.${failure}`);
@@ -91,7 +97,7 @@ export const AuthForm = ({
         <TextField
           key={name}
           {...inputs[name]}
-          label={t(`auth.fields.${name}`, { min: MIN_PASSWORD_LENGTH })}
+          label={labelOf(name)}
           value={values[name] ?? ''}
           error={errorOf(name)}
           onChange={(event) => {

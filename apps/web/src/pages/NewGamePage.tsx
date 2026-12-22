@@ -13,6 +13,7 @@ import { SwitchField } from '@/components/SwitchField';
 import { fetchUser, useAuth } from '@/lib/auth';
 import { loadSetup, saveSetup } from '@/lib/gameSetup';
 import { isInProgress, loadMatch, saveMatch } from '@/lib/localMatch';
+import { useAccounts } from '@/lib/players';
 import { createOnlineRoom } from '@/lib/roomClient';
 import { shuffle } from '@/lib/shuffle';
 
@@ -37,6 +38,7 @@ export const NewGamePage = () => {
   const [settings, setSettings] = useState(previous?.settings ?? defaultSettings);
   const [chosenNames, setNames] = useState(previous?.names);
   const names = chosenNames ?? (user ? [user.nick] : []);
+  const hasAccount = useAccounts(names, user !== null);
   const [isRandomOrder, setIsRandomOrder] = useState(previous?.isRandomOrder ?? false);
   const [busy, setBusy] = useState<BusyPlayer | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -98,6 +100,8 @@ export const NewGamePage = () => {
           <CardContent className='flex flex-col gap-4'>
             <PlayerList
               names={names}
+              hasAccount={hasAccount}
+              canSearch={user !== null}
               onAdd={(name) => {
                 setNames([...names, name]);
               }}

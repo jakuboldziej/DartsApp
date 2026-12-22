@@ -14,6 +14,7 @@ FROM source AS dependencies
 RUN pnpm install --offline --frozen-lockfile --prod --ignore-scripts --filter @dartsapp/api
 
 FROM node:22-alpine
+LABEL app=dartsapp
 WORKDIR /app/apps/api
 ENV NODE_ENV=production WEB_DIR=/app/web
 COPY --from=dependencies /app/node_modules /app/node_modules

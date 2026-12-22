@@ -11,6 +11,7 @@ type UserDocument = Timestamps & {
 };
 
 const DUPLICATE_KEY = 11000;
+const MAX_FOUND_NICKS = 5;
 
 const toUser = ({ _id, email, nick, emailVerifiedAt }: WithId<UserDocument>): User => ({
   id: _id.toHexString(),
@@ -76,6 +77,15 @@ export const createUserStore = async (db: Db) => {
         .find({ nick: { $in: nicks } }, { collation: NICK_COLLATION })
         .toArray();
       return found.map(toUser);
+    },
+
+    searchNicks: async (prefix: string): Promise<string[]> => {
+      const found = await users
+        .find({ nick: { $gte: prefix, $lt: `${prefix}\uffff` } }, { collation: NICK_COLLATION })
+        .sort({ nick: 1 })
+        .limit(MAX_FOUND_NICKS)
+        .toArray();
+      return found.map(({ nick }) => nick);
     },
 
     hasPassword: async (id: string, password: string): Promise<boolean> => {

@@ -16,6 +16,9 @@
     "more": "Więcej"
   },
   "newGame": {
+    "nickOrName": "Nick lub imię gracza",
+    "foundPlayers": "Znalezieni gracze",
+    "noAccount": "Nie ma konta „{{name}}”. Ten gracz zagra jako gość.",
     "title": "Nowa gra",
     "unfinished": "Masz niedokończoną grę. Nowa ją zastąpi.",
     "players": "Gracze",
@@ -118,6 +121,7 @@
     }
   },
   "auth": {
+    "registerPassword": "Hasło (co najmniej {{min}} znaków)",
     "mode": "Logowanie albo rejestracja",
     "login": "Logowanie",
     "register": "Rejestracja",

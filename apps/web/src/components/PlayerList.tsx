@@ -1,14 +1,16 @@
 import { isNameTaken, MAX_PLAYERS } from '@dartsapp/shared';
-import { X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/TextField';
+import { usePlayerSearch } from '@/lib/players';
 
 type PlayerListProps = {
   names: string[];
-  hasAccount?: boolean[];
+  hasAccount?: (boolean | undefined)[] | undefined;
+  canSearch?: boolean;
   canRemove?: boolean;
   onAdd: (name: string) => void;
   onRemove: (index: number) => void;
@@ -17,6 +19,7 @@ type PlayerListProps = {
 export const PlayerList = ({
   names,
   hasAccount,
+  canSearch = false,
   canRemove = true,
   onAdd,
   onRemove,
@@ -25,12 +28,19 @@ export const PlayerList = ({
   const [newName, setNewName] = useState('');
   const name = newName.trim();
   const isTaken = isNameTaken(names, name);
+  const found = usePlayerSearch(name, canSearch);
+  const suggestions = found?.filter((nick) => !isNameTaken(names, nick)) ?? [];
+  const isGuest = found?.length === 0 && !isTaken;
+
+  const add = (added: string) => {
+    onAdd(added);
+    setNewName('');
+  };
 
   const addPlayer = (event: SubmitEvent) => {
     event.preventDefault();
     if (!name || isTaken) return;
-    onAdd(name);
-    setNewName('');
+    add(name);
   };
 
   return (
@@ -47,7 +57,7 @@ export const PlayerList = ({
             >
               <span className='w-4 font-display font-bold text-muted-foreground'>{index + 1}</span>
               <span className='min-w-0 flex-1 truncate font-medium'>{player}</span>
-              {hasAccount && (
+              {hasAccount?.[index] !== undefined && (
                 <Badge
                   variant={hasAccount[index] ? 'default' : 'outline'}
                   className={canRemove ? '' : 'mr-4'}
@@ -76,7 +86,7 @@ export const PlayerList = ({
       {names.length < MAX_PLAYERS && (
         <form onSubmit={addPlayer} className='flex items-start gap-2'>
           <TextField
-            label={t('newGame.playerName')}
+            label={t(canSearch ? 'newGame.nickOrName' : 'newGame.playerName')}
             value={newName}
             maxLength={30}
             autoComplete='off'
@@ -90,6 +100,29 @@ export const PlayerList = ({
           </Button>
         </form>
       )}
+      {suggestions.length > 0 && (
+        <ul aria-label={t('newGame.foundPlayers')} className='flex flex-col gap-2'>
+          {suggestions.map((nick) => (
+            <li key={nick}>
+              <Button
+                type='button'
+                variant='secondary'
+                className='w-full justify-start px-4'
+                onClick={() => {
+                  add(nick);
+                }}
+              >
+                <Plus aria-hidden className='size-5' />
+                <span className='truncate'>{nick}</span>
+                <Badge className='ml-auto'>{t('room.account')}</Badge>
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p role='status' className='text-sm text-muted-foreground empty:hidden'>
+        {isGuest && t('newGame.noAccount', { name })}
+      </p>
     </>
   );
 };

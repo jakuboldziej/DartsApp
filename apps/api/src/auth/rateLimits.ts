@@ -7,6 +7,7 @@ const LIMITS = {
   register: { max: 20, seconds: 60 * MINUTE },
   login: { max: 5, seconds: 15 * MINUTE },
   password: { max: 5, seconds: 15 * MINUTE },
+  players: { max: 300, seconds: 15 * MINUTE },
   mail: { max: 3, seconds: 60 * MINUTE },
 };
 

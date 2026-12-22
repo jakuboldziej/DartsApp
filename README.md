@@ -74,7 +74,17 @@ docker compose up -d --build
 
 W `.env.production` trzeba uzupełnić `MONGO_URL` (hasło w apostrofach) i `JWT_SECRET` (np. `openssl rand -hex 32`). Aplikacja działa na porcie 3080 (inny: `HOST_PORT=8080 docker compose up -d`), a `/health` pokazuje, czy serwer odpowiada. Tunel lub proxy powinny kierować na ten port cały ruch, razem z WebSocketem. `TRUSTED_PROXIES=1` oznacza jednego pośrednika, np. Cloudflare Tunnel.
 
-Logowanie działa tylko przez HTTPS albo pod adresem `localhost`, bo ciasteczka sesji mają flagę `Secure`. Aktualizacja: `git pull` i ponownie `docker compose up -d --build`.
+Logowanie działa tylko przez HTTPS albo pod adresem `localhost`, bo ciasteczka sesji mają flagę `Secure`.
+
+### Automatyczne wdrażanie
+
+Po wypchnięciu zmian na `main` GitHub Actions uruchamia testy, buduje obraz i publikuje go w GitHub Container Registry. Serwer sam sprawdza, czy jest nowa wersja, więc nie trzeba otwierać portów ani podawać GitHubowi haseł. Na serwerze wystarczy wpis w `crontab -e`:
+
+```cron
+*/2 * * * * sh $HOME/programming/DartsApp/deploy.sh 2>&1 | logger -t dartsapp
+```
+
+Błędy wdrożenia pokazuje `journalctl -t dartsapp`. Ręczna aktualizacja z własnym buildem: `git pull` i `docker compose up -d --build`.
 
 ## Logi
 

@@ -2,6 +2,7 @@ name: dartsapp
 
 services:
   app:
+    image: ghcr.io/jakuboldziej/dartsapp:latest
     build: .
     init: true
     restart: unless-stopped
