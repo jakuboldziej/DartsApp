@@ -18,6 +18,7 @@ type PlayerListProps = {
   statuses?: (PlayerStatus | undefined)[] | undefined;
   canSearch?: boolean;
   canRemove?: boolean;
+  joinAs?: string | undefined;
   onAdd: (name: string) => void;
   onRemove: (index: number) => void;
 };
@@ -27,11 +28,14 @@ export const PlayerList = ({
   statuses,
   canSearch = false,
   canRemove = true,
+  joinAs,
   onAdd,
   onRemove,
 }: PlayerListProps) => {
   const { t } = useTranslation();
-  const [newName, setNewName] = useState('');
+  const [newName, setNewName] = useState(joinAs ?? '');
+  const isJoining = joinAs !== undefined;
+  const nameLabel = canSearch ? 'newGame.nickOrName' : 'newGame.playerName';
   const name = newName.trim();
   const isTaken = isNameTaken(names, name);
   const found = usePlayerSearch(name, canSearch);
@@ -95,7 +99,7 @@ export const PlayerList = ({
       {names.length < MAX_PLAYERS && (
         <form onSubmit={addPlayer} className='flex items-start gap-2'>
           <TextField
-            label={t(canSearch ? 'newGame.nickOrName' : 'newGame.playerName')}
+            label={t(isJoining ? 'control.name' : nameLabel)}
             value={newName}
             maxLength={30}
             autoComplete='off'
@@ -105,7 +109,7 @@ export const PlayerList = ({
             }}
           />
           <Button type='submit' variant='secondary' className='mt-6.5' disabled={!name}>
-            {t('newGame.addPlayer')}
+            {t(isJoining ? 'room.join' : 'newGame.addPlayer')}
           </Button>
         </form>
       )}

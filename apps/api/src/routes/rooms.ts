@@ -1,22 +1,33 @@
 import { createMatch, createRoomSchema, type Room } from '@dartsapp/shared';
 import { Router } from 'express';
 import { createHttpSession, type AuthServices } from '@/auth/http';
+import { deviceIdOf, type AccessStore } from '@/rooms/accessStore';
 import { claimRoom } from '@/rooms/claimRoom';
 import type { RoomPlayers } from '@/rooms/roomPlayers';
 import type { RoomStore } from '@/rooms/roomStore';
 
-export const createRoomsRouter = (
-  rooms: RoomStore,
-  players: RoomPlayers,
-  auth: AuthServices,
-  announce: (room: Room) => void,
-) => {
+type RoomsRouterOptions = {
+  rooms: RoomStore;
+  players: RoomPlayers;
+  access: AccessStore;
+  auth: AuthServices;
+  announce: (room: Room) => void;
+};
+
+export const createRoomsRouter = ({
+  rooms,
+  players,
+  access,
+  auth,
+  announce,
+}: RoomsRouterOptions) => {
   const session = createHttpSession(auth);
   const router = Router();
 
   router.post('/', async (req, res) => {
     const input = createRoomSchema.safeParse(req.body);
-    if (!input.success) {
+    const device = deviceIdOf(req.get('X-Device'));
+    if (!input.success || !device) {
       res.status(400).json({ error: 'invalid-room' });
       return;
     }
@@ -29,6 +40,7 @@ export const createRoomsRouter = (
       return;
     }
     const { code } = await rooms.create(match, owner?.id);
+    await access.addPlayer(code, device);
     res.status(201).json({ code });
   });
 
@@ -42,7 +54,10 @@ export const createRoomsRouter = (
     if (!user) return;
 
     const services = { rooms, players, games: auth.games };
-    const claimed = await claimRoom(services, req.params.code, user.id, req.log);
+    const { code } = req.params;
+    const device = deviceIdOf(req.get('X-Device'));
+    const isPlayer = device && (await access.get(code, device)).role === 'player';
+    const claimed = isPlayer ? await claimRoom(services, code, user.id, req.log) : 'not-found';
     if (claimed === 'not-found') {
       res.status(404).json({ error: 'not-found' });
       return;
@@ -52,6 +67,24 @@ export const createRoomsRouter = (
       return;
     }
     announce(claimed.room);
+    res.status(204).end();
+  });
+
+  router.post('/:code/access', async (req, res) => {
+    const user = await session.requireUser(req, res);
+    if (!user) return;
+
+    const { code } = req.params;
+    const device = deviceIdOf(req.get('X-Device'));
+    const room = await rooms.get(code);
+    const ownPlayer = room?.match.sides
+      .flatMap((side) => side.players)
+      .find(({ userId }) => userId === user.id);
+    if (!device || !room || (!ownPlayer && room.ownerId !== user.id)) {
+      res.status(403).json({ error: 'not-in-room' });
+      return;
+    }
+    await access.addPlayer(code, device, ownPlayer?.id);
     res.status(204).end();
   });
 

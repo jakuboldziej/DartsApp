@@ -76,6 +76,25 @@
     "online": "Connected",
     "offline": "No connection"
   },
+  "watch": {
+    "only": "Just watch",
+    "open": "Watch",
+    "notStarted": "The game has not started yet",
+    "opensItself": "The score will appear here when it starts."
+  },
+  "control": {
+    "wants": "{{name}} wants to enter darts",
+    "accept": "Allow",
+    "reject": "Reject",
+    "watching": "You are watching this game",
+    "hint": "Only people in the game enter darts. You can ask them for permission.",
+    "waiting": "Request sent. Waiting for someone in the game to accept.",
+    "denied": "The request was rejected. You can ask again.",
+    "name": "Your nick or name",
+    "ask": "Ask to enter darts",
+    "enter": "Enter darts",
+    "joinHint": "Join the game to be able to enter darts."
+  },
   "room": {
     "playing": "in a game",
     "inProgress": "Game in progress",

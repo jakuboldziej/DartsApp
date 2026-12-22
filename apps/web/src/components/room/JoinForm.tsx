@@ -11,34 +11,44 @@ export const JoinForm = ({ onJoin }: { onJoin?: (code: string) => void }) => {
   const navigate = useNavigate();
   const [code, setCode] = useState(loadRoomCode);
 
+  const isValid = roomCodeSchema.safeParse(code).success;
+
   return (
     <form
-      className='flex items-start gap-2'
+      className='flex flex-wrap items-start gap-2'
       onSubmit={(event) => {
         event.preventDefault();
         if (onJoin) onJoin(code);
         else void navigate(`/room/${code}`);
       }}
     >
-      <TextField
-        label={t('room.enterCode')}
-        value={code}
-        maxLength={ROOM_CODE_LENGTH}
-        autoComplete='off'
-        autoCapitalize='characters'
-        spellCheck={false}
-        onChange={(event) => {
-          setCode(event.target.value.toUpperCase());
-        }}
-      />
-      <Button
-        type='submit'
-        variant='secondary'
-        className='mt-6.5'
-        disabled={!roomCodeSchema.safeParse(code).success}
-      >
+      <div className='min-w-0 flex-1'>
+        <TextField
+          label={t('room.enterCode')}
+          value={code}
+          maxLength={ROOM_CODE_LENGTH}
+          autoComplete='off'
+          autoCapitalize='characters'
+          spellCheck={false}
+          onChange={(event) => {
+            setCode(event.target.value.toUpperCase());
+          }}
+        />
+      </div>
+      <Button type='submit' variant='secondary' className='mt-6.5' disabled={!isValid}>
         {t('room.join')}
       </Button>
+      {!onJoin && (
+        <Button
+          type='button'
+          variant='ghost'
+          className='w-full text-sm text-muted-foreground'
+          disabled={!isValid}
+          onClick={() => void navigate(`/watch/${code}`)}
+        >
+          {t('watch.only')}
+        </Button>
+      )}
     </form>
   );
 };

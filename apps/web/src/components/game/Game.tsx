@@ -6,7 +6,7 @@ import {
   type X01MatchState,
 } from '@dartsapp/shared';
 import { Tv, X } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -25,8 +25,9 @@ import { dartLabel } from '@/lib/dartLabel';
 
 type GameProps = {
   match: Match;
-  onAction: (action: MatchAction) => void;
+  onAction?: (action: MatchAction) => void;
   onAbandon?: () => void;
+  viewerPanel?: ReactNode;
   roomCode?: string;
   isDisabled?: boolean;
 };
@@ -40,7 +41,14 @@ const lastLegWinner = (match: Match, after: X01MatchState) => {
   );
 };
 
-export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false }: GameProps) => {
+export const Game = ({
+  match,
+  onAction,
+  onAbandon,
+  viewerPanel,
+  roomCode,
+  isDisabled = false,
+}: GameProps) => {
   const { t } = useTranslation();
   const [chosenMode, setMode] = useState<'darts' | 'total'>('darts');
   const state = playMatch(match);
@@ -51,7 +59,7 @@ export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false 
   const winner = lastLegWinner(match, state);
 
   const undo = () => {
-    onAction({ type: 'undo' });
+    onAction?.({ type: 'undo' });
   };
 
   return (
@@ -117,7 +125,8 @@ export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false 
           disabled={isDisabled}
           className='mt-auto min-w-0 short:mt-0 short:w-[56%] lg:mt-0 lg:w-110'
         >
-          {next ? (
+          {next && !onAction && viewerPanel}
+          {next && onAction && (
             <section className='flex flex-col gap-2 lg:rounded-2xl lg:border lg:border-border lg:p-4'>
               <SegmentedControl
                 label={t('game.inputMode')}
@@ -150,7 +159,8 @@ export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false 
                 />
               )}
             </section>
-          ) : (
+          )}
+          {!next && (
             <section className='flex flex-col gap-4 rounded-2xl border border-primary bg-primary/10 p-5'>
               <h2 className='font-display text-2xl font-bold'>
                 {t('game.wonBy', { name: sideName(match, places[0] ?? 0) })}
@@ -162,14 +172,18 @@ export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false 
                   </li>
                 ))}
               </ol>
-              <Button
-                onClick={() => {
-                  onAction({ type: 'rematch' });
-                }}
-              >
-                {t('game.rematch')}
-              </Button>
-              <UndoKey onClick={undo} />
+              {onAction && (
+                <>
+                  <Button
+                    onClick={() => {
+                      onAction({ type: 'rematch' });
+                    }}
+                  >
+                    {t('game.rematch')}
+                  </Button>
+                  <UndoKey onClick={undo} />
+                </>
+              )}
             </section>
           )}
           {next && onAbandon && (

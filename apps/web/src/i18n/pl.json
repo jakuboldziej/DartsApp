@@ -76,6 +76,25 @@
     "online": "Połączono",
     "offline": "Brak połączenia"
   },
+  "watch": {
+    "only": "Tylko oglądaj",
+    "open": "Oglądaj",
+    "notStarted": "Gra jeszcze się nie zaczęła",
+    "opensItself": "Wynik pojawi się tu sam po starcie."
+  },
+  "control": {
+    "wants": "{{name}} chce wpisywać rzuty",
+    "accept": "Pozwól",
+    "reject": "Odrzuć",
+    "watching": "Oglądasz tę grę",
+    "hint": "Rzuty wpisują tylko osoby w grze. Możesz poprosić je o zgodę.",
+    "waiting": "Prośba wysłana. Czekamy na zgodę kogoś z gry.",
+    "denied": "Prośba została odrzucona. Możesz poprosić jeszcze raz.",
+    "name": "Twój nick lub imię",
+    "ask": "Poproś o wpisywanie",
+    "enter": "Wpisuj rzuty",
+    "joinHint": "Dołącz do gry, żeby móc wpisywać rzuty."
+  },
   "room": {
     "playing": "w grze",
     "inProgress": "Gra w trakcie",

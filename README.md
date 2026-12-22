@@ -11,6 +11,7 @@ Adres produkcyjny: [darts.oldziej.pl](https://darts.oldziej.pl)
 - gry X01, Cricket i Around the Clock z synchronizacją stanu w czasie rzeczywistym
 - dołączanie do gry kodem lub kodem QR
 - widok na telewizor (`/tv`), łączony z grą przez zeskanowanie kodu QR telefonem
+- tryb widza: podgląd wyniku na żywo; rzuty wpisują tylko osoby w grze albo ten, komu na to pozwolą
 - statystyki graczy i historia gier
 - kluby, ligi, turnieje i rankingi
 - subskrypcje (freemium + abonament klubu)

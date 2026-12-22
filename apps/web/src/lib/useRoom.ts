@@ -1,6 +1,6 @@
 import type { RoomAction } from '@dartsapp/shared';
-import { useEffect, useRef, useState } from 'react';
-import { connectToRoom, initialRoomView } from '@/lib/roomClient';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { connectToRoom, initialRoomView, requestPlayerAccess } from '@/lib/roomClient';
 
 export const useRoom = (code: string) => {
   const [view, setView] = useState(initialRoomView);
@@ -18,5 +18,19 @@ export const useRoom = (code: string) => {
     connection.current?.act(action);
   };
 
-  return { ...view, act };
+  const ask = (name: string) => {
+    connection.current?.ask(name);
+  };
+
+  const answer = (id: string, isAccepted: boolean) => {
+    connection.current?.answer(id, isAccepted);
+  };
+
+  const enterAsPlayer = useCallback(() => {
+    void requestPlayerAccess(code).then((isPlayer) => {
+      if (isPlayer) connection.current?.refresh();
+    });
+  }, [code]);
+
+  return { ...view, act, ask, answer, enterAsPlayer };
 };

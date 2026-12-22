@@ -23,6 +23,8 @@ const total = (points: number, dartCount = 3): RoomAction => ({
 });
 const firstWins = [total(180), total(60), total(81), total(60), total(40, 2)];
 
+const device = 'c'.repeat(64);
+
 let server: Awaited<ReturnType<typeof startServer>>;
 let socket: Socket<ServerToClientEvents, ClientToServerEvents>;
 let count = 0;
@@ -38,7 +40,11 @@ beforeAll(async () => {
     trustedProxies: 1,
   });
   const { port } = server.httpServer.address() as AddressInfo;
-  socket = io(`http://localhost:${port}`, { transports: ['websocket'], forceNew: true });
+  socket = io(`http://localhost:${port}`, {
+    transports: ['websocket'],
+    forceNew: true,
+    auth: { device },
+  });
 });
 
 afterAll(async () => {
@@ -50,7 +56,9 @@ const signUp = async () => {
   count += 1;
   const nick = `Gracz ${count} ${run}`;
   const ip = `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 256)).join('.')}`;
-  const client = request.agent(server.httpServer).set('X-Forwarded-For', ip);
+  const client = request
+    .agent(server.httpServer)
+    .set({ 'X-Forwarded-For': ip, 'X-Device': device });
   const email = `games${count}-${run}@example.com`;
   await client.post('/api/auth/register').send({ email, nick, password });
   return {
@@ -64,7 +72,9 @@ const signUp = async () => {
 };
 
 const openRoom = async (client: ReturnType<typeof request.agent>, names: string[]) => {
-  const { code } = (await client.post('/api/rooms').send({ settings, names })).body as {
+  const { code } = (
+    await client.post('/api/rooms').set('X-Device', device).send({ settings, names })
+  ).body as {
     code: string;
   };
   let version = 1;
@@ -272,6 +282,33 @@ test('a logged in player finds accounts by the start of a nick', async () => {
   await act({ type: 'start' });
   expect(await statuses()).toEqual({ statuses: ['guest', 'playing', 'account'] });
   expect((await request(server.httpServer).get('/api/players?search=Gracz')).status).toBe(401);
+});
+
+test('a player with an account gets control on another device, others do not', async () => {
+  const [ania, bartek, celina] = [await signUp(), await signUp(), await signUp()];
+  const act = await openRoom(ania.client, [ania.nick, bartek.nick]);
+  await act({ type: 'start' });
+  const phone = 'd'.repeat(64);
+  const access = `/api/rooms/${act.code}/access`;
+  expect((await celina.client.post(access).set('X-Device', phone)).status).toBe(403);
+  expect(
+    (await celina.client.post(`/api/rooms/${act.code}/claim`).set('X-Device', phone)).status,
+  ).toBe(404);
+  expect((await bartek.client.post(access).set('X-Device', phone)).status).toBe(204);
+
+  const { port } = server.httpServer.address() as AddressInfo;
+  const other: typeof socket = io(`http://localhost:${port}`, {
+    transports: ['websocket'],
+    forceNew: true,
+    auth: { device: phone },
+  });
+  const reply = (await other.timeout(2000).emitWithAck('room:act', {
+    code: act.code,
+    version: 2,
+    action: total(60),
+  })) as RoomReply;
+  other.disconnect();
+  expect(reply.ok).toBe(true);
 });
 
 test('a guest is never blocked and a game abandoned halfway is not saved', async () => {

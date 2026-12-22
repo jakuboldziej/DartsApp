@@ -8,9 +8,14 @@ import { PlayerList } from '@/components/PlayerList';
 import { JoinQr } from '@/components/room/JoinQr';
 import { useAuth } from '@/lib/auth';
 
-type LobbyProps = { room: Room; isDisabled: boolean; onAction: (action: RoomAction) => void };
+type LobbyProps = {
+  room: Room;
+  isPlayer: boolean;
+  isDisabled: boolean;
+  onAction: (action: RoomAction) => void;
+};
 
-export const Lobby = ({ room, isDisabled, onAction }: LobbyProps) => {
+export const Lobby = ({ room, isPlayer, isDisabled, onAction }: LobbyProps) => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { code, match } = room;
@@ -43,8 +48,10 @@ export const Lobby = ({ room, isDisabled, onAction }: LobbyProps) => {
           <Card>
             <CardContent className='flex flex-col gap-4'>
               <PlayerList
+                key={isPlayer ? 'player' : `joining-${user?.id ?? ''}`}
+                joinAs={isPlayer ? undefined : (user?.nick ?? '')}
                 names={names}
-                canSearch={user !== null && Boolean(room.ownerId)}
+                canSearch={isPlayer && user !== null && Boolean(room.ownerId)}
                 {...(room.ownerId && {
                   statuses: match.sides.map(({ players }) =>
                     players.some(({ userId }) => userId)
@@ -52,7 +59,7 @@ export const Lobby = ({ room, isDisabled, onAction }: LobbyProps) => {
                       : ('guest' as const),
                   ),
                 })}
-                canRemove={names.length > 1}
+                canRemove={isPlayer && names.length > 1}
                 onAdd={(name) => {
                   onAction({ type: 'join', name });
                 }}
@@ -64,14 +71,18 @@ export const Lobby = ({ room, isDisabled, onAction }: LobbyProps) => {
             </CardContent>
           </Card>
 
-          <Button
-            disabled={names.length < MIN_PLAYERS}
-            onClick={() => {
-              onAction({ type: 'start' });
-            }}
-          >
-            {t('newGame.start')}
-          </Button>
+          {isPlayer ? (
+            <Button
+              disabled={names.length < MIN_PLAYERS}
+              onClick={() => {
+                onAction({ type: 'start' });
+              }}
+            >
+              {t('newGame.start')}
+            </Button>
+          ) : (
+            <p className='text-center text-sm text-muted-foreground'>{t('control.joinHint')}</p>
+          )}
           <Button asChild variant='secondary'>
             <Link to={`/tv/${code}`}>
               <Tv aria-hidden className='size-5' />

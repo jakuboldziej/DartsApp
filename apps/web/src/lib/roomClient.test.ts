@@ -21,6 +21,7 @@ const started = applyRoomAction(
 );
 const totals = (room: Room | null) =>
   room?.match.sets[0]?.legs[0]?.turns.map((turn) => ('total' in turn ? turn.total : null)) ?? [];
+const player = { role: 'player', isWaiting: false, requests: [] };
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const setup = async () => {
@@ -34,7 +35,7 @@ const setup = async () => {
     timeout: () => fake,
     emitWithAck: (event: string, payload: { version: number }) =>
       event === 'room:watch'
-        ? Promise.resolve({ ok: true, room: started })
+        ? Promise.resolve({ ok: true, room: started, access: player })
         : new Promise((resolve, reject) => {
             requests.push({
               version: payload.version,
@@ -124,4 +125,18 @@ test('an invalid entry is not sent', async () => {
   act(total(179));
 
   expect(requests).toHaveLength(0);
+});
+
+test('a denied request is reported until the next one', async () => {
+  const { emit, view } = await setup();
+  const access = { role: null, isWaiting: false, requests: [] };
+  emit('room:access', access);
+  expect(view()?.wasDenied).toBe(false);
+
+  emit('room:access', { ...access, isWaiting: true });
+  emit('room:access', access);
+  expect(view()?.wasDenied).toBe(true);
+
+  emit('room:access', { ...access, isWaiting: true });
+  expect(view()?.wasDenied).toBe(false);
 });

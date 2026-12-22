@@ -11,9 +11,14 @@ export const BusyPlayerNotice = ({ name, code }: BusyPlayer) => {
     <Alert>
       <AlertTitle className='text-base'>{t('room.playerBusy', { name, code })}</AlertTitle>
       <AlertDescription>{t('room.playerBusyHint')}</AlertDescription>
-      <Button asChild variant='secondary' className='mt-3'>
-        <Link to={`/room/${code}`}>{t('room.openGame', { code })}</Link>
-      </Button>
+      <div className='mt-3 flex flex-wrap gap-2'>
+        <Button asChild variant='secondary'>
+          <Link to={`/room/${code}`}>{t('room.openGame', { code })}</Link>
+        </Button>
+        <Button asChild variant='ghost'>
+          <Link to={`/watch/${code}`}>{t('watch.open')}</Link>
+        </Button>
+      </div>
     </Alert>
   );
 };

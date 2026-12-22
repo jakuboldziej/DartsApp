@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type {
   ClientToServerEvents,
   Room,
+  RoomAccess,
   RoomAction,
   RoomReply,
   ServerToClientEvents,
@@ -58,8 +59,15 @@ const urlOf = (server: number) => {
   return `http://localhost:${port}`;
 };
 
-const connect = (server = 0): Client => {
-  const client: Client = io(urlOf(server), { transports: ['websocket'], forceNew: true });
+const HOST = 'a'.repeat(64);
+const VIEWER = 'b'.repeat(64);
+
+const connect = (server = 0, device = HOST): Client => {
+  const client: Client = io(urlOf(server), {
+    transports: ['websocket'],
+    forceNew: true,
+    auth: { device },
+  });
   clients.push(client);
   return client;
 };
@@ -67,7 +75,7 @@ const connect = (server = 0): Client => {
 const postRoom = (body: object) =>
   fetch(`${urlOf(0)}/api/rooms`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Device': HOST },
     body: JSON.stringify(body),
   });
 
@@ -161,6 +169,58 @@ test('invalid requests are rejected and change nothing', async () => {
   expect(await act(client, 'ZZZZZZ', 1, start)).toMatchObject({ error: 'not-found' });
   expect(await watch(client, 'nope')).toMatchObject({ error: 'not-found' });
   expect(await watch(client, code)).toMatchObject({ room: { version: 2 } });
+});
+
+const nextAccess = (client: Client) =>
+  new Promise<RoomAccess>((resolve) => {
+    client.once('room:access', resolve);
+  });
+
+test('a viewer enters darts only after a player accepts', async () => {
+  const code = await newRoom('Ania', 'Marek');
+  const [host, viewer] = [connect(0), connect(1, VIEWER)];
+  expect(await watch(host, code)).toMatchObject({ access: { role: 'player' } });
+  expect(await watch(viewer, code)).toMatchObject({ access: { role: null } });
+  expect(await act(viewer, code, 1, start)).toMatchObject({ error: 'forbidden' });
+  await act(host, code, 1, start);
+  expect(await act(viewer, code, 2, total(60))).toMatchObject({ error: 'forbidden' });
+
+  const ask = async () => {
+    const asked = nextAccess(host);
+    expect(await viewer.timeout(2000).emitWithAck('control:ask', { code, name: 'Ola' })).toBe(true);
+    const { requests } = await asked;
+    expect(requests).toMatchObject([{ name: 'Ola' }]);
+    return requests[0]?.id ?? '';
+  };
+  const answer = (client: Client, id: string, isAccepted: boolean) =>
+    client.timeout(2000).emitWithAck('control:answer', { code, id, isAccepted });
+
+  const first = await ask();
+  expect(await watch(viewer, code)).toMatchObject({ access: { isWaiting: true, requests: [] } });
+  expect(await answer(viewer, first, true)).toBe(false);
+  expect(await answer(host, first, false)).toBe(true);
+  expect(await act(viewer, code, 2, total(60))).toMatchObject({ error: 'forbidden' });
+
+  const second = await ask();
+  const granted = nextAccess(viewer);
+  expect(await answer(host, second, true)).toBe(true);
+  expect(await granted).toMatchObject({ role: 'granted', isWaiting: false });
+  expect(await act(viewer, code, 2, total(60))).toMatchObject({ ok: true });
+  expect(await act(viewer, code, 3, { type: 'abandon' })).toMatchObject({ error: 'forbidden' });
+});
+
+test('joining in the lobby gives control until the player is removed', async () => {
+  const code = await newRoom('Ania', 'Marek');
+  const [host, friend] = [connect(0), connect(1, VIEWER)];
+  await watch(friend, code);
+  const joined = nextAccess(friend);
+  await act(friend, code, 1, { type: 'join', name: 'Ola' });
+  expect(await joined).toMatchObject({ role: 'player' });
+
+  const removed = nextAccess(friend);
+  await act(host, code, 2, { type: 'remove', playerId: '2' });
+  expect(await removed).toMatchObject({ role: null });
+  expect(await act(friend, code, 3, start)).toMatchObject({ error: 'forbidden' });
 });
 
 test.each([

@@ -13,6 +13,7 @@ import { createSessionStore } from '@/auth/sessionStore';
 import { createUserStore } from '@/auth/userStore';
 import { createGameStore } from '@/games/gameStore';
 import { logger } from '@/logger';
+import { createAccessStore } from '@/rooms/accessStore';
 import { handleRooms, type RoomServer } from '@/rooms/roomSocket';
 import { createRoomPlayers } from '@/rooms/roomPlayers';
 import { createRoomStore } from '@/rooms/roomStore';
@@ -55,6 +56,7 @@ export const startServer = async ({
 
   const rooms = createRoomStore(redis);
   const tvs = createTvStore(redis);
+  const access = createAccessStore(redis);
   const users = await createUserStore(mongo.db());
   const players = createRoomPlayers(redis, rooms, users);
   const games = await createGameStore(mongo.db(), users);
@@ -63,6 +65,7 @@ export const startServer = async ({
       rooms,
       players,
       tvs,
+      access,
       auth: {
         users,
         games,
@@ -90,7 +93,7 @@ export const startServer = async ({
     pingTimeout: HEARTBEAT_MS,
     maxHttpBufferSize: MAX_MESSAGE_BYTES,
   });
-  handleRooms(io, { rooms, players, games, tvs });
+  handleRooms(io, { rooms, players, games, tvs, access });
 
   await new Promise<void>((resolve) => httpServer.listen(port, resolve));
 

@@ -17,6 +17,7 @@ export const App = () => (
   <Routes>
     <Route path='game' element={<GamePage />} />
     <Route path='room/:code' element={<RoomPage />} />
+    <Route path='watch/:code' element={<RoomPage isWatching />} />
     <Route path='tv' element={<TvWaitPage />} />
     <Route path='tv/:code' element={<TvPage />} />
     <Route element={<Layout />}>

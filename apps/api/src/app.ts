@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import type { AuthServices } from '@/auth/http';
 import { handleError, logRequests } from '@/requestLog';
+import type { AccessStore } from '@/rooms/accessStore';
 import type { RoomPlayers } from '@/rooms/roomPlayers';
 import type { RoomStore } from '@/rooms/roomStore';
 import type { TvStore } from '@/rooms/tvStore';
@@ -19,6 +20,7 @@ type AppOptions = {
   rooms: RoomStore;
   players: RoomPlayers;
   tvs: TvStore;
+  access: AccessStore;
   auth: AuthServices;
   announce: (room: Room) => void;
   openOnTv: (token: string, code: string) => void;
@@ -30,6 +32,7 @@ export const createApp = ({
   rooms,
   players,
   tvs,
+  access,
   auth,
   announce,
   openOnTv,
@@ -42,7 +45,7 @@ export const createApp = ({
   app.set('trust proxy', trustedProxies);
   app.use('/health', healthRouter);
   app.use('/api', logRequests, express.json(), cookieParser());
-  app.use('/api/rooms', createRoomsRouter(rooms, players, auth, announce));
+  app.use('/api/rooms', createRoomsRouter({ rooms, players, access, auth, announce }));
   app.use('/api/players', createPlayersRouter(players, auth));
   app.use('/api/tv', createTvRouter(rooms, tvs, openOnTv));
   app.use('/api/games', createGamesRouter(auth));

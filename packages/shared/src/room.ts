@@ -52,6 +52,22 @@ export const roomRequestSchema = z.object({
   action: roomActionSchema,
 });
 
+export const controlAskSchema = z.object({ code: roomCodeSchema, name: nameSchema });
+export const controlAnswerSchema = z.object({
+  code: roomCodeSchema,
+  id: z.string(),
+  isAccepted: z.boolean(),
+});
+
+export type ControlAsk = z.infer<typeof controlAskSchema>;
+export type ControlAnswer = z.infer<typeof controlAnswerSchema>;
+export type ControlRequest = { id: string; name: string };
+export type RoomAccess = {
+  role: 'player' | 'granted' | null;
+  isWaiting: boolean;
+  requests: ControlRequest[];
+};
+
 export type Room = z.infer<typeof roomSchema>;
 export type CreateRoom = z.infer<typeof createRoomSchema>;
 export type RoomAction = z.infer<typeof roomActionSchema>;
@@ -63,10 +79,10 @@ export type PlayerStatus = z.infer<typeof playerStatusSchema>;
 export type BusyPlayer = { name: string; code: string };
 
 export type RoomReply =
-  | { ok: true; room: Room }
+  | { ok: true; room: Room; access?: RoomAccess }
   | {
       ok: false;
-      error: 'not-found' | 'conflict' | 'rejected' | 'unavailable' | 'player-busy';
+      error: 'not-found' | 'conflict' | 'rejected' | 'forbidden' | 'unavailable' | 'player-busy';
       room?: Room;
       busy?: BusyPlayer;
     };
@@ -74,11 +90,14 @@ export type RoomReply =
 export type ClientToServerEvents = {
   'room:watch': (code: string, reply: (reply: RoomReply) => void) => void;
   'room:act': (request: RoomRequest, reply: (reply: RoomReply) => void) => void;
+  'control:ask': (request: ControlAsk, reply: (isDone: boolean) => void) => void;
+  'control:answer': (request: ControlAnswer, reply: (isDone: boolean) => void) => void;
   'tv:wait': (reply: (token: string) => void) => void;
 };
 
 export type ServerToClientEvents = {
   'room:state': (room: Room) => void;
+  'room:access': (access: RoomAccess) => void;
   'tv:open': (code: string) => void;
 };
 

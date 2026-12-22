@@ -3,12 +3,14 @@ import {
   type BusyPlayer,
   type ClientToServerEvents,
   type Room,
+  type RoomAccess,
   type RoomAction,
   type RoomReply,
   type ServerToClientEvents,
 } from '@dartsapp/shared';
 import { io, type Socket } from 'socket.io-client';
 import { fetchWithSession } from '@/lib/auth';
+import { deviceSecret } from '@/lib/device';
 
 const REPLY_TIMEOUT_MS = 5000;
 const RETRY_DELAY_MS = 2000;
@@ -21,7 +23,11 @@ export type RoomView = {
   isConnected: boolean;
   wasRejected: boolean;
   busy: BusyPlayer | null;
+  access: RoomAccess;
+  wasDenied: boolean;
 };
+
+const noAccess: RoomAccess = { role: null, isWaiting: false, requests: [] };
 
 export const initialRoomView: RoomView = {
   room: null,
@@ -29,9 +35,12 @@ export const initialRoomView: RoomView = {
   isConnected: true,
   wasRejected: false,
   busy: null,
+  access: noAccess,
+  wasDenied: false,
 };
 
-export const openSocket = (): RoomSocket => io({ transports: ['websocket'], forceNew: true });
+export const openSocket = (): RoomSocket =>
+  io({ transports: ['websocket'], forceNew: true, auth: { device: deviceSecret() } });
 
 export const connectToRoom = (
   code: string,
@@ -55,6 +64,11 @@ export const connectToRoom = (
     if (!confirmed || room.version > confirmed.version) confirmed = room;
   };
 
+  const setAccess = (access: RoomAccess) => {
+    const isStillOut = !access.role && !access.isWaiting;
+    update({ access, wasDenied: isStillOut && (view.access.isWaiting || view.wasDenied) });
+  };
+
   const watch = async () => {
     clearTimeout(retry);
     try {
@@ -64,6 +78,7 @@ export const connectToRoom = (
       if (reply.ok) {
         accept(reply.room);
         update({ isConnected: true, isMissing: false });
+        setAccess(reply.access ?? noAccess);
         return;
       }
       if (reply.error === 'not-found') {
@@ -94,6 +109,7 @@ export const connectToRoom = (
       if (reply.room) accept(reply.room);
       if (!reply.ok) {
         reject(reply.busy);
+        if (reply.error === 'forbidden') void watch();
       } else if (pending[0] === action) {
         pending = pending.slice(1);
         update();
@@ -117,6 +133,7 @@ export const connectToRoom = (
   socket.on('connect_error', () => {
     update({ isConnected: false });
   });
+  socket.on('room:access', setAccess);
   socket.on('room:state', (room) => {
     if (confirmed && room.version <= confirmed.version) return;
     const hadPending = pending.length > 0;
@@ -138,6 +155,13 @@ export const connectToRoom = (
       update({ wasRejected: false, busy: null });
       void send();
     },
+    ask: (name: string) => {
+      socket.emit('control:ask', { code, name }, () => void watch());
+    },
+    answer: (id: string, isAccepted: boolean) => {
+      socket.emit('control:answer', { code, id, isAccepted }, () => void watch());
+    },
+    refresh: () => void watch(),
     close: () => {
       clearTimeout(retry);
       socket.removeAllListeners();
@@ -145,6 +169,9 @@ export const connectToRoom = (
     },
   };
 };
+
+const sendFromDevice = (path: string) =>
+  fetchWithSession(path, { method: 'POST', headers: { 'X-Device': deviceSecret() } });
 
 export const fetchPlayingCode = async (): Promise<string | null> => {
   try {
@@ -155,8 +182,16 @@ export const fetchPlayingCode = async (): Promise<string | null> => {
   }
 };
 
+export const requestPlayerAccess = async (code: string): Promise<boolean> => {
+  try {
+    return (await sendFromDevice(`/api/rooms/${code}/access`)).ok;
+  } catch {
+    return false;
+  }
+};
+
 export const claimRoom = async (code: string): Promise<BusyPlayer | null> => {
-  const response = await fetchWithSession(`/api/rooms/${code}/claim`, { method: 'POST' });
+  const response = await sendFromDevice(`/api/rooms/${code}/claim`);
   if (response.status === 409) return ((await response.json()) as { busy: BusyPlayer }).busy;
   if (!response.ok) throw new Error(`Room was not claimed: ${response.status}`);
   return null;
@@ -167,7 +202,7 @@ export const createOnlineRoom = async (
 ): Promise<{ code: string } | { busy: BusyPlayer }> => {
   const response = await fetch('/api/rooms', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Device': deviceSecret() },
     body: JSON.stringify(input),
   });
   if (response.status === 409) return (await response.json()) as { busy: BusyPlayer };
