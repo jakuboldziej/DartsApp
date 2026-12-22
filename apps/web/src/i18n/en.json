@@ -83,10 +83,6 @@
     "loginTitle": "Log in",
     "registerTitle": "Create an account",
     "intro": "With an account the game remembers who you are.",
-    "email": "Email",
-    "nick": "Nickname",
-    "password": "Password",
-    "newPassword": "Password (at least {{min}} characters)",
     "submitLogin": "Log in",
     "submitRegister": "Create account",
     "guestHint": "Playing just once?",
@@ -97,13 +93,47 @@
       "email": "Enter a valid email address",
       "nick": "Enter a nickname of up to 30 characters",
       "password": "The password needs at least {{min}} characters",
-      "passwordMissing": "Enter your password"
+      "currentPassword": "Enter your password"
     },
     "errors": {
       "email-taken": "An account with this email already exists",
       "nick-taken": "This nickname is taken",
-      "invalid-credentials": "Wrong email or password",
-      "unavailable": "Could not connect. Try again."
-    }
+      "invalid-credentials": "Wrong login details",
+      "unavailable": "Could not connect. Try again.",
+      "invalid-input": "Invalid data. Open the link from the email again.",
+      "no-session": "Log in again",
+      "invalid-token": "This link is invalid or has expired. Ask for a new one.",
+      "too-many-attempts": "Too many attempts. Wait a moment and try again."
+    },
+    "fields": {
+      "email": "Email",
+      "nick": "Nickname",
+      "password": "New password (at least {{min}} characters)",
+      "currentPassword": "Password"
+    },
+    "forgot": "Forgot password",
+    "forgotIntro": "We will send a link to set a new password.",
+    "sendLink": "Send link",
+    "resetSent": "If the account exists, the link is on its way. Check your spam folder too.",
+    "resetTitle": "New password",
+    "resetIntro": "The change logs you out on all devices.",
+    "savePassword": "Save password",
+    "passwordReset": "Password changed. You can log in now.",
+    "verifyTitle": "Confirm your email",
+    "verifyIntro": "Click to confirm that this address is yours.",
+    "confirmEmail": "Confirm address",
+    "emailConfirmed": "Address confirmed.",
+    "backToLogin": "Go to login",
+    "backToAccount": "Go to account",
+    "notVerified": "Your email address is not confirmed yet. Click the link in the message.",
+    "resend": "Send the link again",
+    "linkSent": "Link sent. Check your spam folder too.",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed. Other devices were logged out.",
+    "changeEmail": "Change email address",
+    "changeEmailSent": "Link sent to the new address. The change works after you click it.",
+    "deleteAccount": "Delete account",
+    "deleteHint": "We will remove your email, nickname and password. This cannot be undone.",
+    "deleteForever": "Delete account forever"
   }
 }

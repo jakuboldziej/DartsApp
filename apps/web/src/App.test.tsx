@@ -11,11 +11,9 @@ import pl from '@/i18n/pl.json';
 const signedOut: Auth = {
   user: null,
   isLoading: false,
-  logIn: () => Promise.resolve({ error: 'unavailable' }),
-  register: () => Promise.resolve({ error: 'unavailable' }),
-  logOut: () => Promise.resolve(true),
+  send: () => Promise.resolve(null),
 };
-const ania = { id: '1', email: 'ania@example.com', nick: 'Ania' };
+const ania = { id: '1', email: 'ania@example.com', nick: 'Ania', isEmailVerified: true };
 
 const render = async (path: string, lng = 'pl', auth = signedOut) => {
   const i18n = createInstance();
@@ -63,6 +61,21 @@ test.each([
 ])('%s asks for a nick: %s', async (path, asksForNick) => {
   const page = await render(path);
 
-  expect(page).toContain(pl.auth.email);
-  expect(page.includes(`>${pl.auth.nick}<`)).toBe(asksForNick);
+  expect(page).toContain(pl.auth.fields.email);
+  expect(page.includes(`>${pl.auth.fields.nick}<`)).toBe(asksForNick);
 });
+
+test.each([
+  [true, false],
+  [false, true],
+])(
+  'with a verified email: %s, the account asks to confirm it: %s',
+  async (isEmailVerified, asks) => {
+    const page = await render('/account', 'pl', {
+      ...signedOut,
+      user: { ...ania, isEmailVerified },
+    });
+
+    expect(page.includes(pl.auth.notVerified)).toBe(asks);
+  },
+);

@@ -1,6 +1,6 @@
 import type { User } from '@dartsapp/shared';
 import { useEffect, useState, type ReactNode } from 'react';
-import { AuthContext, endSession, fetchUser, submitAuth, type Auth } from '@/lib/auth';
+import { AuthContext, fetchUser, sendAuth, type Auth } from '@/lib/auth';
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -20,23 +20,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
   }, []);
 
-  const submit = async (path: 'login' | 'register', body: object) => {
-    const result = await submitAuth(path, body);
-    if ('user' in result) setUser(result.user);
-    return result;
+  const send: Auth['send'] = async (action, body) => {
+    const failure = await sendAuth(action, body);
+    if (failure && failure !== 'no-session') return failure;
+    try {
+      setUser(await fetchUser());
+      return failure;
+    } catch {
+      return 'unavailable';
+    }
   };
 
-  const auth: Auth = {
-    user,
-    isLoading,
-    logIn: (credentials) => submit('login', credentials),
-    register: (registration) => submit('register', registration),
-    logOut: async () => {
-      const hasEnded = await endSession();
-      if (hasEnded) setUser(null);
-      return hasEnded;
-    },
-  };
-
-  return <AuthContext value={auth}>{children}</AuthContext>;
+  return <AuthContext value={{ user, isLoading, send }}>{children}</AuthContext>;
 };

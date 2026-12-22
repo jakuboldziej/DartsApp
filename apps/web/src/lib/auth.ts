@@ -1,22 +1,25 @@
-import {
-  authErrorSchema,
-  userSchema,
-  type AuthError,
-  type Credentials,
-  type Registration,
-  type User,
-} from '@dartsapp/shared';
+import { authErrorSchema, userSchema, type AuthError, type User } from '@dartsapp/shared';
+import i18n from 'i18next';
 import { createContext, useContext } from 'react';
 
 export type AuthFailure = AuthError | 'unavailable';
-type AuthResult = { user: User } | { error: AuthFailure };
+
+type AuthAction =
+  | 'login'
+  | 'register'
+  | 'logout'
+  | 'verify-email'
+  | 'resend-verification'
+  | 'forgot-password'
+  | 'reset-password'
+  | 'change-password'
+  | 'change-email'
+  | 'delete-account';
 
 export type Auth = {
   user: User | null;
   isLoading: boolean;
-  logIn: (credentials: Credentials) => Promise<AuthResult>;
-  register: (registration: Registration) => Promise<AuthResult>;
-  logOut: () => Promise<boolean>;
+  send: (action: AuthAction, body?: object) => Promise<AuthFailure | null>;
 };
 
 export const AuthContext = createContext<Auth | null>(null);
@@ -27,40 +30,34 @@ export const useAuth = () => {
   return auth;
 };
 
-const post = (path: string, body?: object) =>
+const post = (path: string, body: object = {}) =>
   fetch(`/api/auth/${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: body ? JSON.stringify(body) : null,
+    headers: { 'Content-Type': 'application/json', 'Accept-Language': i18n.language },
+    body: JSON.stringify(body),
   });
 
-const readUser = async (response: Response) => {
-  if (!response.ok) return null;
-  const { user } = (await response.json()) as { user: unknown };
-  return userSchema.nullable().parse(user);
+const readFailure = async (response: Response): Promise<AuthFailure | null> => {
+  if (response.ok) return null;
+  const { error } = (await response.json()) as { error: unknown };
+  return authErrorSchema.parse(error);
 };
 
 export const fetchUser = async (): Promise<User | null> => {
   const response = await fetch('/api/auth/me');
-  return readUser(response.status === 401 ? await post('refresh') : response);
+  const current = response.status === 401 ? await post('refresh') : response;
+  if (current.status === 401) return null;
+  if (!current.ok) throw new Error(`Account was not loaded: ${current.status}`);
+  const { user } = (await current.json()) as { user: unknown };
+  return userSchema.nullable().parse(user);
 };
 
-export const submitAuth = async (path: 'login' | 'register', body: object): Promise<AuthResult> => {
+export const sendAuth = async (action: AuthAction, body?: object): Promise<AuthFailure | null> => {
   try {
-    const response = await post(path, body);
-    const user = await readUser(response);
-    if (user) return { user };
-    const { error } = (await response.json()) as { error: unknown };
-    return { error: authErrorSchema.parse(error) };
+    const failure = await readFailure(await post(action, body));
+    if (failure !== 'no-session' || !(await post('refresh')).ok) return failure;
+    return await readFailure(await post(action, body));
   } catch {
-    return { error: 'unavailable' };
-  }
-};
-
-export const endSession = async () => {
-  try {
-    return (await post('logout')).ok;
-  } catch {
-    return false;
+    return 'unavailable';
   }
 };

@@ -83,10 +83,6 @@
     "loginTitle": "Zaloguj się",
     "registerTitle": "Załóż konto",
     "intro": "Z kontem gra zapamięta, kim jesteś.",
-    "email": "E-mail",
-    "nick": "Nick",
-    "password": "Hasło",
-    "newPassword": "Hasło (co najmniej {{min}} znaków)",
     "submitLogin": "Zaloguj się",
     "submitRegister": "Załóż konto",
     "guestHint": "Grasz tylko raz?",
@@ -97,13 +93,47 @@
       "email": "Podaj poprawny adres e-mail",
       "nick": "Podaj nick, najwyżej 30 znaków",
       "password": "Hasło musi mieć co najmniej {{min}} znaków",
-      "passwordMissing": "Podaj hasło"
+      "currentPassword": "Podaj hasło"
     },
     "errors": {
       "email-taken": "Konto z tym adresem już istnieje",
       "nick-taken": "Ten nick jest zajęty",
-      "invalid-credentials": "Zły e-mail lub hasło",
-      "unavailable": "Nie udało się połączyć. Spróbuj ponownie."
-    }
+      "invalid-credentials": "Nieprawidłowe dane logowania",
+      "unavailable": "Nie udało się połączyć. Spróbuj ponownie.",
+      "invalid-input": "Nieprawidłowe dane. Otwórz link z e-maila jeszcze raz.",
+      "no-session": "Zaloguj się ponownie",
+      "invalid-token": "Ten link jest nieważny albo wygasł. Poproś o nowy.",
+      "too-many-attempts": "Za dużo prób. Odczekaj chwilę i spróbuj ponownie."
+    },
+    "fields": {
+      "email": "E-mail",
+      "nick": "Nick",
+      "password": "Nowe hasło (co najmniej {{min}} znaków)",
+      "currentPassword": "Hasło"
+    },
+    "forgot": "Nie pamiętam hasła",
+    "forgotIntro": "Wyślemy link do ustawienia nowego hasła.",
+    "sendLink": "Wyślij link",
+    "resetSent": "Jeśli takie konto istnieje, link jest już w drodze. Sprawdź też spam.",
+    "resetTitle": "Nowe hasło",
+    "resetIntro": "Zmiana wyloguje Cię na wszystkich urządzeniach.",
+    "savePassword": "Zapisz hasło",
+    "passwordReset": "Hasło zmienione. Możesz się zalogować.",
+    "verifyTitle": "Potwierdź e-mail",
+    "verifyIntro": "Kliknij, żeby potwierdzić, że to Twój adres.",
+    "confirmEmail": "Potwierdź adres",
+    "emailConfirmed": "Adres potwierdzony.",
+    "backToLogin": "Przejdź do logowania",
+    "backToAccount": "Przejdź do konta",
+    "notVerified": "Adres e-mail nie jest jeszcze potwierdzony. Kliknij link z wiadomości.",
+    "resend": "Wyślij link ponownie",
+    "linkSent": "Link wysłany. Sprawdź też spam.",
+    "changePassword": "Zmiana hasła",
+    "passwordChanged": "Hasło zmienione. Inne urządzenia zostały wylogowane.",
+    "changeEmail": "Zmiana adresu e-mail",
+    "changeEmailSent": "Link wysłany na nowy adres. Zmiana zadziała po jego kliknięciu.",
+    "deleteAccount": "Usuń konto",
+    "deleteHint": "Usuniemy Twój e-mail, nick i hasło. Tego nie da się cofnąć.",
+    "deleteForever": "Usuń konto na zawsze"
   }
 }

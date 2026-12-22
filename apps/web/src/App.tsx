@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { Layout } from '@/components/Layout';
 import { RequireAuth } from '@/components/RequireAuth';
+import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from '@/pages/AccountLinkPages';
 import { AccountPage } from '@/pages/AccountPage';
 import { AuthPage } from '@/pages/AuthPage';
 import { GamePage } from '@/pages/GamePage';
@@ -19,9 +20,13 @@ export const App = () => (
       <Route path='play' element={<NewGamePage />} />
       <Route path='login' element={<AuthPage mode='login' />} />
       <Route path='register' element={<AuthPage mode='register' />} />
-      <Route element={<RequireAuth />}>
-        <Route path='account' element={<AccountPage />} />
-      </Route>
+      <Route path='forgot-password' element={<ForgotPasswordPage />} />
+      <Route path='reset-password' element={<ResetPasswordPage />} />
+      <Route path='verify-email' element={<VerifyEmailPage />} />
+      <Route
+        path='account'
+        element={<RequireAuth>{(user) => <AccountPage user={user} />}</RequireAuth>}
+      />
       <Route path='*' element={<Navigate to='/' replace />} />
     </Route>
   </Routes>
