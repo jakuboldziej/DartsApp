@@ -96,6 +96,8 @@
     "joinHint": "Join the game to be able to enter darts."
   },
   "room": {
+    "close": "Close the lobby",
+    "closeHint": "The game will disappear for everyone and its code will stop working.",
     "playing": "in a game",
     "inProgress": "Game in progress",
     "waiting": "Lobby, waiting to start",

@@ -90,6 +90,7 @@ export type RoomReply =
 export type ClientToServerEvents = {
   'room:watch': (code: string, reply: (reply: RoomReply) => void) => void;
   'room:act': (request: RoomRequest, reply: (reply: RoomReply) => void) => void;
+  'room:close': (code: string, reply: (isDone: boolean) => void) => void;
   'control:ask': (request: ControlAsk, reply: (isDone: boolean) => void) => void;
   'control:answer': (request: ControlAnswer, reply: (isDone: boolean) => void) => void;
   'tv:wait': (reply: (token: string) => void) => void;
@@ -97,6 +98,7 @@ export type ClientToServerEvents = {
 
 export type ServerToClientEvents = {
   'room:state': (room: Room) => void;
+  'room:closed': () => void;
   'room:access': (access: RoomAccess) => void;
   'tv:open': (code: string) => void;
 };

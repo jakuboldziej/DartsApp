@@ -2,6 +2,8 @@ import { MIN_PLAYERS, playerNames, type Room, type RoomAction } from '@dartsapp/
 import { Tv } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { AlertDialogAction } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { PlayerList } from '@/components/PlayerList';
@@ -13,9 +15,10 @@ type LobbyProps = {
   isPlayer: boolean;
   isDisabled: boolean;
   onAction: (action: RoomAction) => void;
+  onClose: () => void;
 };
 
-export const Lobby = ({ room, isPlayer, isDisabled, onAction }: LobbyProps) => {
+export const Lobby = ({ room, isPlayer, isDisabled, onAction, onClose }: LobbyProps) => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { code, match } = room;
@@ -89,6 +92,21 @@ export const Lobby = ({ room, isPlayer, isDisabled, onAction }: LobbyProps) => {
               {t('room.tv')}
             </Link>
           </Button>
+          {isPlayer && (
+            <ConfirmDialog
+              trigger={
+                <Button variant='ghost' className='text-sm text-muted-foreground'>
+                  {t('room.close')}
+                </Button>
+              }
+              title={t('room.close')}
+              description={t('room.closeHint')}
+            >
+              <AlertDialogAction variant='destructive' disabled={isDisabled} onClick={onClose}>
+                {t('room.close')}
+              </AlertDialogAction>
+            </ConfirmDialog>
+          )}
         </div>
       </div>
     </fieldset>

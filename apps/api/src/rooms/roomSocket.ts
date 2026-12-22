@@ -136,8 +136,8 @@ export const handleRooms = (io: RoomServer, services: RoomServices) => {
   io.on('connection', (socket) => {
     const device = deviceIdOf(socket.handshake.auth.device);
 
-    const answerControl = (
-      event: 'control:ask' | 'control:answer',
+    const answerDone = (
+      event: 'room:close' | 'control:ask' | 'control:answer',
       reply: ((isDone: boolean) => void) | undefined,
       work: (ownDevice: string) => Promise<boolean>,
     ) => {
@@ -183,8 +183,21 @@ export const handleRooms = (io: RoomServer, services: RoomServices) => {
       });
     });
 
+    socket.on('room:close', (payload: unknown, reply) => {
+      answerDone('room:close', reply, async (ownDevice) => {
+        const code = roomCodeSchema.safeParse(payload);
+        const room = code.success && (await rooms.get(code.data));
+        if (!room || room.isStarted) return false;
+        if ((await access.get(room.code, ownDevice)).role !== 'player') return false;
+        if (!(await rooms.remove(room))) return false;
+        await access.clear(room.code);
+        io.to(room.code).emit('room:closed');
+        return true;
+      });
+    });
+
     socket.on('control:ask', (payload: unknown, reply) => {
-      answerControl('control:ask', reply, async (ownDevice) => {
+      answerDone('control:ask', reply, async (ownDevice) => {
         const ask = controlAskSchema.safeParse(payload);
         if (!ask.success || !(await rooms.get(ask.data.code))) return false;
         const { code, name } = ask.data;
@@ -196,7 +209,7 @@ export const handleRooms = (io: RoomServer, services: RoomServices) => {
     });
 
     socket.on('control:answer', (payload: unknown, reply) => {
-      answerControl('control:answer', reply, async (ownDevice) => {
+      answerDone('control:answer', reply, async (ownDevice) => {
         const given = controlAnswerSchema.safeParse(payload);
         if (!given.success) return false;
         const { code, id, isAccepted } = given.data;

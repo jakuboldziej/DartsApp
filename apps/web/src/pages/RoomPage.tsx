@@ -1,7 +1,7 @@
 import { playerNames } from '@dartsapp/shared';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { Game } from '@/components/game/Game';
 import { BusyPlayerNotice } from '@/components/room/BusyPlayerNotice';
 import { ControlRequests } from '@/components/room/ControlRequests';
@@ -18,10 +18,11 @@ import { useRoom } from '@/lib/useRoom';
 export const RoomPage = ({ isWatching = false }: { isWatching?: boolean }) => {
   const { t } = useTranslation();
   const { code = '' } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { room, isMissing, isConnected, wasRejected, busy, access, wasDenied, ...send } =
     useRoom(code);
-  const { act, ask, answer, enterAsPlayer } = send;
+  const { act, ask, answer, closeRoom, enterAsPlayer } = send;
   const isPlayer = access.role === 'player';
   const canEnter = access.role !== null && !isWatching;
   const isOwnGame =
@@ -42,6 +43,12 @@ export const RoomPage = ({ isWatching = false }: { isWatching?: boolean }) => {
     return <RoomMessage code={code} isMissing={isMissing} isConnected={isConnected} />;
   }
 
+  const leaveClosedRoom = async () => {
+    if (!(await closeRoom())) return;
+    saveRoomCode('');
+    await navigate('/');
+  };
+
   const lobby = isWatching ? (
     <main className='flex min-h-dvh flex-col items-center justify-center gap-3 p-5 text-center'>
       <h1 className='font-display text-2xl font-semibold'>{t('watch.notStarted')}</h1>
@@ -56,7 +63,13 @@ export const RoomPage = ({ isWatching = false }: { isWatching?: boolean }) => {
       <Link to='/' className='mb-4 inline-flex min-h-11 items-center text-sm text-muted-foreground'>
         ← {t('room.backHome')}
       </Link>
-      <Lobby room={room} isPlayer={isPlayer} isDisabled={!isConnected} onAction={act} />
+      <Lobby
+        room={room}
+        isPlayer={isPlayer}
+        isDisabled={!isConnected}
+        onAction={act}
+        onClose={() => void leaveClosedRoom()}
+      />
     </main>
   );
 

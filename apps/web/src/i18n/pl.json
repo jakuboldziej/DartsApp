@@ -96,6 +96,8 @@
     "joinHint": "Dołącz do gry, żeby móc wpisywać rzuty."
   },
   "room": {
+    "close": "Zamknij poczekalnię",
+    "closeHint": "Gra zniknie u wszystkich, a jej kod przestanie działać.",
     "playing": "w grze",
     "inProgress": "Gra w trakcie",
     "waiting": "Poczekalnia, czeka na start",

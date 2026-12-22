@@ -26,11 +26,13 @@ export const useRoom = (code: string) => {
     connection.current?.answer(id, isAccepted);
   };
 
+  const closeRoom = async () => (await connection.current?.closeRoom()) ?? false;
+
   const enterAsPlayer = useCallback(() => {
     void requestPlayerAccess(code).then((isPlayer) => {
       if (isPlayer) connection.current?.refresh();
     });
   }, [code]);
 
-  return { ...view, act, ask, answer, enterAsPlayer };
+  return { ...view, act, ask, answer, closeRoom, enterAsPlayer };
 };

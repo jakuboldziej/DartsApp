@@ -14,6 +14,7 @@ type RedisCommands = {
   hGetAll: (key: string) => Promise<Record<string, string>>;
   hSet: (key: string, field: string, value: string) => Promise<number>;
   hDel: (key: string, field: string) => Promise<number>;
+  del: (key: string) => Promise<number>;
   expire: (key: string, seconds: number) => Promise<number>;
 };
 
@@ -62,6 +63,10 @@ export const createAccessStore = (redis: RedisCommands) => {
 
   return {
     keep,
+
+    clear: async (code: string) => {
+      await redis.del(keyOf(code));
+    },
 
     get: async (code: string, device: string) => accessIn(await load(code), device),
 

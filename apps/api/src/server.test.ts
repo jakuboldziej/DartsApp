@@ -209,6 +209,24 @@ test('a viewer enters darts only after a player accepts', async () => {
   expect(await act(viewer, code, 3, { type: 'abandon' })).toMatchObject({ error: 'forbidden' });
 });
 
+test('a player closes the lobby for everyone, but not a running game', async () => {
+  const code = await newRoom('Ania', 'Marek');
+  const [host, viewer] = [connect(0), connect(1, VIEWER)];
+  await watch(viewer, code);
+  const close = (client: Client) => client.timeout(2000).emitWithAck('room:close', code);
+  expect(await close(viewer)).toBe(false);
+  await act(host, code, 1, start);
+  expect(await close(host)).toBe(false);
+  await act(host, code, 2, { type: 'abandon' });
+
+  const closed = new Promise<void>((resolve) => {
+    viewer.once('room:closed', resolve);
+  });
+  expect(await close(host)).toBe(true);
+  await closed;
+  expect(await watch(host, code)).toMatchObject({ error: 'not-found' });
+});
+
 test('joining in the lobby gives control until the player is removed', async () => {
   const code = await newRoom('Ania', 'Marek');
   const [host, friend] = [connect(0), connect(1, VIEWER)];

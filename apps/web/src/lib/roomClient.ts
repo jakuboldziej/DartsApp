@@ -133,6 +133,9 @@ export const connectToRoom = (
   socket.on('connect_error', () => {
     update({ isConnected: false });
   });
+  socket.on('room:closed', () => {
+    update({ isMissing: true });
+  });
   socket.on('room:access', setAccess);
   socket.on('room:state', (room) => {
     if (confirmed && room.version <= confirmed.version) return;
@@ -160,6 +163,13 @@ export const connectToRoom = (
     },
     answer: (id: string, isAccepted: boolean) => {
       socket.emit('control:answer', { code, id, isAccepted }, () => void watch());
+    },
+    closeRoom: async () => {
+      try {
+        return (await socket.timeout(REPLY_TIMEOUT_MS).emitWithAck('room:close', code)) as boolean;
+      } catch {
+        return false;
+      }
     },
     refresh: () => void watch(),
     close: () => {

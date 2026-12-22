@@ -19,6 +19,11 @@ redis.call('EXPIRE', KEYS[1], ARGV[4])
 return 1
 `;
 
+const DELETE_IF_VERSION = `
+if redis.call('HGET', KEYS[1], 'version') ~= ARGV[1] then return 0 end
+return redis.call('DEL', KEYS[1])
+`;
+
 type RedisCommands = {
   hGet: (key: string, field: string) => Promise<string | null>;
   eval: (script: string, options: { keys: string[]; arguments: string[] }) => Promise<unknown>;
@@ -47,6 +52,14 @@ export const createRoomStore = (redis: RedisCommands) => {
 
   return {
     save,
+
+    remove: async ({ code, version }: Room) => {
+      const removed = await redis.eval(DELETE_IF_VERSION, {
+        keys: [keyOf(code)],
+        arguments: [String(version)],
+      });
+      return removed === 1;
+    },
 
     get: async (code: string): Promise<Room | null> => {
       const stored = await redis.hGet(keyOf(code), 'room');
