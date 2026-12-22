@@ -90,6 +90,7 @@ const by = (playerId: string, turn: Turn): Turn => ({ ...turn, playerId });
 test('a leg without turns starts at the start score', () => {
   expect(playLeg([side('a'), side('b')], [], doubleOut)).toEqual({
     remaining: [501, 501],
+    darts: [0, 0],
     places: [],
     nextPlayerId: 'a',
     isTurnOpen: false,
@@ -108,6 +109,7 @@ test('a nine-darter wins the leg and later turns do not count', () => {
   ];
   expect(playLeg([side('a'), side('b')], turns, doubleOut)).toEqual({
     remaining: [0, 396],
+    darts: [9, 6],
     places: [0, 1],
     nextPlayerId: null,
     isTurnOpen: false,
@@ -118,6 +120,7 @@ test('teammates share one score', () => {
   const turns = [by('a', total(100)), by('c', total(60)), by('b', total(40))];
   expect(playLeg([side('a', 'b'), side('c', 'd')], turns, doubleOut)).toEqual({
     remaining: [361, 441],
+    darts: [6, 3],
     places: [],
     nextPlayerId: 'd',
     isTurnOpen: false,
@@ -193,6 +196,7 @@ const wonBy = (winner: string, starter: string) => {
 test('a new match waits for the first player', () => {
   expect(playMatch({ settings: quick, sides: pair, sets: [] })).toEqual({
     remaining: [301, 301],
+    legDarts: [0, 0],
     legPlaces: [],
     legsWon: [0, 0],
     setsWon: [0, 0],
@@ -206,6 +210,7 @@ test('the next leg is started by the next side', () => {
   const sets = [{ legs: [wonBy('a', 'a')] }];
   expect(playMatch({ settings: quick, sides: pair, sets })).toEqual({
     remaining: [301, 301],
+    legDarts: [0, 0],
     legPlaces: [],
     legsWon: [1, 0],
     setsWon: [0, 0],
@@ -219,6 +224,7 @@ test('a won set resets legs and the next set is started by the next side', () =>
   const sets = [{ legs: [wonBy('a', 'a'), wonBy('b', 'b'), wonBy('a', 'a')] }];
   expect(playMatch({ settings: quick, sides: pair, sets })).toEqual({
     remaining: [301, 301],
+    legDarts: [0, 0],
     legPlaces: [],
     legsWon: [0, 0],
     setsWon: [1, 0],
@@ -234,6 +240,7 @@ const secondSet = { legs: [wonBy('a', 'b'), wonBy('a', 'a')] };
 test('the match ends when a side wins enough sets', () => {
   expect(playMatch({ settings: quick, sides: pair, sets: [firstSet, secondSet] })).toEqual({
     remaining: [0, 301],
+    legDarts: [6, 3],
     legPlaces: [0, 1],
     legsWon: [2, 0],
     setsWon: [2, 0],
@@ -247,6 +254,7 @@ test('a leg in progress keeps its score', () => {
   const sets = [firstSet, { legs: [{ turns: [by('b', total(100))] }] }];
   expect(playMatch({ settings: quick, sides: pair, sets })).toMatchObject({
     remaining: [301, 201],
+    legDarts: [0, 3],
     setsWon: [1, 0],
     next: { set: 1, leg: 0, playerId: 'a' },
   });
@@ -283,6 +291,7 @@ test('the queue skips finished players until one is left', () => {
 
   expect(playLeg(trio, bWins, quick)).toEqual({
     remaining: [121, 0, 201],
+    darts: [6, 6, 3],
     places: [1],
     nextPlayerId: 'c',
     isTurnOpen: false,
@@ -297,6 +306,7 @@ test('the queue skips finished players until one is left', () => {
 
   expect(playLeg(trio, [...aNext, by('a', finish)], quick)).toEqual({
     remaining: [0, 0, 201],
+    darts: [9, 6, 6],
     places: [1, 0, 2],
     nextPlayerId: null,
     isTurnOpen: false,

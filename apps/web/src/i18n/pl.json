@@ -50,6 +50,7 @@
     "place": "{{place}}.",
     "average": "śr.",
     "last": "ost.",
+    "dartsInLeg": "Lotki w tym legu:",
     "throws": "Rzuca:",
     "legFor": "Leg dla: {{name}}",
     "wonBy": "Wygrywa {{name}}",

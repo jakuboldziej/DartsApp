@@ -1,7 +1,9 @@
 import { playerNames, playMatch, sideStats, type Match, type Room } from '@dartsapp/shared';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { DartCount } from '@/components/game/DartCount';
 import { MatchTitle } from '@/components/game/MatchTitle';
+import { ScoreCounter } from '@/components/game/ScoreCounter';
 import { TurnDarts } from '@/components/game/TurnDarts';
 import { JoinQr } from '@/components/room/JoinQr';
 import { RoomMessage } from '@/components/room/RoomMessage';
@@ -50,7 +52,7 @@ const sizeFor = (sideCount: number) => {
 const TvGame = ({ match, code }: { match: Match; code: string }) => {
   const { t, i18n } = useTranslation();
   const state = playMatch(match);
-  const { next, places, remaining, legPlaces, legsWon, setsWon } = state;
+  const { next, places, remaining, legDarts, legPlaces, legsWon, setsWon } = state;
   const { darts, playerName, checkout } = currentTurn(match, state);
   const stats = sideStats(match);
   const size = sizeFor(match.sides.length);
@@ -89,13 +91,18 @@ const TvGame = ({ match, code }: { match: Match; code: string }) => {
                     {match.settings.setsToWin > 1 && `${t('game.sets')} ${setsWon[side] ?? 0} · `}
                     {t('game.legs')} <b className='text-foreground'>{legsWon[side] ?? 0}</b> ·{' '}
                     {t('game.average')} {number.format(average)} · {t('game.last')}{' '}
-                    {lastTurn?.result === 'bust' ? 'BUST' : (lastTurn?.points ?? '–')}
+                    {lastTurn?.result === 'bust' ? 'BUST' : (lastTurn?.points ?? '–')} ·{' '}
+                    <DartCount value={legDarts[side] ?? 0} />
                   </span>
                 </div>
                 <span
                   className={`font-display leading-none font-bold tabular-nums ${size.score} ${place > 0 ? 'text-primary' : ''}`}
                 >
-                  {place > 0 ? t('game.place', { place }) : remaining[side]}
+                  {place > 0 ? (
+                    t('game.place', { place })
+                  ) : (
+                    <ScoreCounter value={remaining[side] ?? 0} />
+                  )}
                 </span>
               </div>
             </li>

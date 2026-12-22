@@ -50,6 +50,7 @@
     "place": "#{{place}}",
     "average": "avg",
     "last": "last",
+    "dartsInLeg": "Darts in this leg:",
     "throws": "Throwing:",
     "legFor": "Leg won by {{name}}",
     "wonBy": "{{name}} wins",

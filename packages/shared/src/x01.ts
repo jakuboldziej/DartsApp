@@ -6,6 +6,7 @@ export type X01TurnResult = { remaining: number; result: 'scored' | 'bust' | 'wo
 
 export type X01LegState = {
   remaining: number[];
+  darts: number[];
   places: number[];
   nextPlayerId: string | null;
   isTurnOpen: boolean;
@@ -13,6 +14,7 @@ export type X01LegState = {
 
 export type X01MatchState = {
   remaining: number[];
+  legDarts: number[];
   legPlaces: number[];
   legsWon: number[];
   setsWon: number[];
@@ -68,6 +70,7 @@ export const playLeg = (
   startingSide = 0,
 ): X01LegState => {
   const remaining: number[] = sides.map(() => settings.startScore);
+  const darts = sides.map(() => 0);
   const turnsTaken = sides.map(() => 0);
   const places: number[] = [];
   let side = startingSide % sides.length;
@@ -81,6 +84,7 @@ export const playLeg = (
     remaining[side] = played.remaining;
 
     const dartCount = 'darts' in turn ? turn.darts.length : turn.dartCount;
+    darts[side] = (darts[side] ?? 0) + dartCount;
     isTurnOpen = played.result === 'scored' && dartCount < DARTS_PER_TURN;
     if (isTurnOpen && 'total' in turn) throw new Error('Total of an unfinished turn');
     if (isTurnOpen) continue;
@@ -89,7 +93,7 @@ export const playLeg = (
       places.push(side);
       if (places.length >= sides.length - 1) {
         const last = [...sides.keys()].filter((index) => !places.includes(index));
-        return { remaining, places: [...places, ...last], nextPlayerId: null, isTurnOpen };
+        return { remaining, darts, places: [...places, ...last], nextPlayerId: null, isTurnOpen };
       }
     }
 
@@ -99,7 +103,7 @@ export const playLeg = (
     nextPlayerId = playerAt(sides, side, turnsTaken[side] ?? 0);
   }
 
-  return { remaining, places, nextPlayerId, isTurnOpen };
+  return { remaining, darts, places, nextPlayerId, isTurnOpen };
 };
 
 const addWin = (wins: number[], side: number) =>
@@ -141,8 +145,8 @@ export const playMatch = ({ sides, sets, settings }: Match): X01MatchState => {
     }
   }
 
-  const { remaining, places: legPlaces, nextPlayerId, isTurnOpen } = current;
+  const { remaining, darts: legDarts, places: legPlaces, nextPlayerId, isTurnOpen } = current;
   const next = nextPlayerId === null ? null : { ...position, playerId: nextPlayerId };
   const places = next === null ? rankSides(legPlaces, setsWon, legsWon) : [];
-  return { remaining, legPlaces, legsWon, setsWon, places, next, isTurnOpen };
+  return { remaining, legDarts, legPlaces, legsWon, setsWon, places, next, isTurnOpen };
 };
