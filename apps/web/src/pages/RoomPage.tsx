@@ -44,7 +44,7 @@ export const RoomPage = () => {
           isDisabled={!isConnected}
         />
       ) : (
-        <main className='mx-auto max-w-xl px-5 py-6 xl:max-w-5xl'>
+        <main className='mx-auto max-w-xl px-5 py-6 short:max-w-5xl short:py-3 xl:max-w-5xl'>
           <Link
             to='/'
             className='mb-4 inline-flex min-h-11 items-center text-sm text-muted-foreground'

@@ -27,7 +27,7 @@ export const Lobby = ({ room, isDisabled, onAction }: LobbyProps) => {
         </p>
       </div>
 
-      <div className='grid gap-5 xl:grid-cols-2 xl:items-start'>
+      <div className='grid gap-5 short:grid-cols-2 xl:grid-cols-2 xl:items-start'>
         <Card>
           <CardContent className='flex flex-col items-center gap-3'>
             <JoinQr path={`/room/${code}`} title={t('room.qr')} />

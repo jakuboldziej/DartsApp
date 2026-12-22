@@ -8,18 +8,20 @@ type ScoreboardProps = { match: Match; state: X01MatchState };
 
 const layouts = {
   duel: {
-    grid: 'grid-cols-2 gap-2.5',
-    card: 'flex-col gap-1 px-3.5 py-3 lg:px-5 lg:py-4',
-    score: 'text-5xl lg:text-8xl xl:text-9xl',
+    grid: 'grid-cols-2 gap-2.5 short:gap-1.5',
+    card: 'flex-col gap-1 px-3.5 py-3 short:px-2.5 short:py-2 lg:px-5 lg:py-4',
+    score: 'text-5xl short:text-4xl lg:text-8xl xl:text-9xl',
     darts: '',
     details: 'flex',
+    legs: '',
   },
   few: {
-    grid: 'grid-cols-2 gap-2',
-    card: 'flex-col px-3 py-2 lg:px-5 lg:py-4',
-    score: 'text-4xl lg:text-7xl',
+    grid: 'grid-cols-2 gap-2 short:gap-1.5',
+    card: 'flex-col px-3 py-2 short:px-2.5 short:py-1 lg:px-5 lg:py-4',
+    score: 'text-4xl short:text-3xl lg:text-7xl',
     darts: '',
     details: 'flex',
+    legs: '',
   },
   many: {
     grid: 'grid-cols-2 gap-1.5 xl:grid-cols-3',
@@ -27,6 +29,7 @@ const layouts = {
     score: 'text-xl lg:text-5xl',
     darts: 'hidden lg:inline',
     details: 'hidden lg:flex',
+    legs: 'short:sr-only',
   },
 };
 
@@ -63,7 +66,8 @@ export const Scoreboard = ({ match, state }: ScoreboardProps) => {
               </span>
               <span className='shrink-0 text-xs text-muted-foreground lg:text-sm'>
                 {settings.setsToWin > 1 && `${t('game.sets')} ${setsWon[side] ?? 0} · `}
-                {t('game.legs')} <b className='text-foreground'>{legsWon[side] ?? 0}</b>
+                <span className={layout.legs}>{t('game.legs')}</span>{' '}
+                <b className='text-foreground'>{legsWon[side] ?? 0}</b>
               </span>
             </div>
             <div className='flex items-baseline justify-between gap-2'>

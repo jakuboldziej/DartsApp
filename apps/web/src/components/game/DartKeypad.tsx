@@ -37,13 +37,13 @@ export const DartKeypad = ({ onDart, onUndo, canUndo }: DartKeypadProps) => {
   };
 
   return (
-    <div className='flex flex-col gap-2'>
-      <div className='grid grid-cols-2 gap-2'>
+    <div className='flex flex-col gap-2 short:grid short:grid-cols-5 short:gap-1.5'>
+      <div className='grid grid-cols-2 gap-2 short:contents'>
         {multipliers.map(({ value, label, className }) => (
           <Key
             key={value}
             aria-pressed={multiplier === value}
-            className={className}
+            className={`short:text-sm ${className}`}
             onClick={() => {
               setMultiplier(multiplier === value ? 1 : value);
             }}
@@ -52,7 +52,7 @@ export const DartKeypad = ({ onDart, onUndo, canUndo }: DartKeypadProps) => {
           </Key>
         ))}
       </div>
-      <div className='grid grid-cols-5 gap-2'>
+      <div className='grid grid-cols-5 gap-2 short:order-last short:col-span-5 short:grid-cols-7 short:gap-1.5'>
         {segments.map((segment) => (
           <Key
             key={segment}
@@ -64,7 +64,7 @@ export const DartKeypad = ({ onDart, onUndo, canUndo }: DartKeypadProps) => {
           </Key>
         ))}
       </div>
-      <div className='grid grid-cols-3 gap-2'>
+      <div className='grid grid-cols-3 gap-2 short:contents'>
         <Key
           disabled={multiplier === 3}
           onClick={() => {

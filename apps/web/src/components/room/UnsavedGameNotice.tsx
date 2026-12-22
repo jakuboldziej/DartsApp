@@ -32,17 +32,21 @@ export const UnsavedGameNotice = ({ code }: { code: string }) => {
   if (isLoading) return null;
 
   return (
-    <div className='border-b border-border bg-card px-4 py-1.5 text-sm'>
+    <div className='border-b border-border bg-card px-4 py-1.5 text-sm short:py-0.5'>
       <div className='mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-1'>
         <p role='status' className='text-double'>
           {t(failure === 'failed' ? 'room.saveFailed' : 'room.notSaved')}
         </p>
         {user ? (
-          <Button variant='secondary' className='h-11 px-4 text-sm' onClick={() => void save()}>
+          <Button
+            variant='secondary'
+            className='h-11 px-4 text-sm short:h-9'
+            onClick={() => void save()}
+          >
             {t('room.save')}
           </Button>
         ) : (
-          <Button asChild variant='secondary' className='h-11 px-4 text-sm'>
+          <Button asChild variant='secondary' className='h-11 px-4 text-sm short:h-9'>
             <Link to='/login' state={{ from: `/room/${code}?save` }}>
               {t('room.logInAndSave')}
             </Link>

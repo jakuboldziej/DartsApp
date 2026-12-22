@@ -56,7 +56,7 @@ export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false 
 
   return (
     <div className='mx-auto flex min-h-dvh max-w-7xl flex-col'>
-      <header className='grid h-14 shrink-0 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-border px-1.5'>
+      <header className='grid h-14 shrink-0 short:h-11 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-border px-1.5'>
         <Button asChild variant='ghost' size='icon' className='size-11'>
           <Link to='/' aria-label={t('game.exit')}>
             <X aria-hidden className='size-5' />
@@ -81,12 +81,12 @@ export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false 
         )}
       </header>
 
-      <main className='flex flex-1 flex-col gap-3 px-3.5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:flex-row lg:items-start lg:gap-6 lg:p-6'>
-        <div className='flex min-w-0 flex-col gap-3 lg:flex-1 lg:gap-4'>
+      <main className='flex flex-1 flex-col gap-3 px-3.5 pt-3 short:flex-row short:items-start short:pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] lg:flex-row lg:items-start lg:gap-6 lg:p-6'>
+        <div className='flex min-w-0 flex-col gap-3 short:flex-1 short:gap-2 lg:flex-1 lg:gap-4'>
           <Scoreboard match={match} state={state} />
 
           {next && (
-            <section className='flex flex-col gap-2 rounded-xl border border-border bg-card px-3 py-2.5 lg:p-5'>
+            <section className='flex flex-col gap-2 rounded-xl border border-border bg-card px-3 py-2.5 short:gap-1 short:px-2.5 short:py-1.5 lg:p-5'>
               {mode === 'darts' && (
                 <div className='flex items-center gap-2'>
                   <TurnDarts darts={darts} />
@@ -113,7 +113,10 @@ export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false 
           </p>
         </div>
 
-        <fieldset disabled={isDisabled} className='mt-auto min-w-0 lg:mt-0 lg:w-110'>
+        <fieldset
+          disabled={isDisabled}
+          className='mt-auto min-w-0 short:mt-0 short:w-[56%] lg:mt-0 lg:w-110'
+        >
           {next ? (
             <section className='flex flex-col gap-2 lg:rounded-2xl lg:border lg:border-border lg:p-4'>
               <SegmentedControl

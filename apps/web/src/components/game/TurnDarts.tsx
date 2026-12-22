@@ -5,7 +5,7 @@ type TurnDartsProps = { darts: Dart[]; className?: string };
 
 export const TurnDarts = ({
   darts,
-  className = 'h-10 text-lg lg:h-14 lg:text-2xl',
+  className = 'h-10 text-lg short:h-8 short:text-base lg:h-14 lg:text-2xl',
 }: TurnDartsProps) =>
   Array.from({ length: DARTS_PER_TURN }, (_, index) => {
     const dart = darts[index];

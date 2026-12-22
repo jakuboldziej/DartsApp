@@ -5,6 +5,7 @@
 @import '@fontsource-variable/space-grotesk';
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant short (@media (orientation: landscape) and (min-width: 560px) and (max-height: 500px));
 
 @theme {
   --font-sans: 'Inter Variable', system-ui, sans-serif;
@@ -42,6 +43,11 @@
     color-scheme: dark;
     background: var(--color-background);
     color: var(--color-foreground);
+  }
+
+  body {
+    padding-right: env(safe-area-inset-right);
+    padding-left: env(safe-area-inset-left);
   }
 
   button:not(:disabled) {

@@ -92,42 +92,44 @@ export const TotalKeypad = ({ remaining, out, onTotal, onUndo, canUndo }: TotalK
 
   return (
     <form
-      className='flex flex-col gap-2'
+      className='flex flex-col gap-2 short:grid short:grid-cols-[2fr_3fr]'
       onSubmit={(event) => {
         event.preventDefault();
         if (entry) submit(Number(entry));
       }}
     >
-      <Input
-        aria-label={t('game.turnTotal')}
-        placeholder={t('game.turnTotal')}
-        inputMode='none'
-        autoComplete='off'
-        autoFocus
-        value={entry}
-        onChange={(event) => {
-          type(event.target.value);
-        }}
-        className='h-14 px-4 text-right font-display text-3xl font-bold placeholder:text-left placeholder:font-sans placeholder:text-sm placeholder:font-medium'
-      />
-      <p role='alert' className='text-sm font-semibold text-destructive empty:hidden'>
-        {impossible !== null && t('game.impossibleTotal', { total: impossible })}
-      </p>
-      <div className='grid grid-cols-6 gap-1.5'>
-        {quickTotals.map((total) => (
-          <Key
-            key={total}
-            variant='secondary'
-            className='text-base'
-            onClick={() => {
-              submit(total);
-            }}
-          >
-            {total}
-          </Key>
-        ))}
+      <div className='flex flex-col gap-2'>
+        <Input
+          aria-label={t('game.turnTotal')}
+          placeholder={t('game.turnTotal')}
+          inputMode='none'
+          autoComplete='off'
+          autoFocus
+          value={entry}
+          onChange={(event) => {
+            type(event.target.value);
+          }}
+          className='h-14 px-4 text-right font-display text-3xl font-bold placeholder:text-left placeholder:font-sans placeholder:text-sm placeholder:font-medium'
+        />
+        <p role='alert' className='text-sm font-semibold text-destructive empty:hidden'>
+          {impossible !== null && t('game.impossibleTotal', { total: impossible })}
+        </p>
+        <div className='grid grid-cols-6 gap-1.5 short:grid-cols-3'>
+          {quickTotals.map((total) => (
+            <Key
+              key={total}
+              variant='secondary'
+              className='text-base'
+              onClick={() => {
+                submit(total);
+              }}
+            >
+              {total}
+            </Key>
+          ))}
+        </div>
       </div>
-      <div className='grid grid-cols-3 gap-2'>
+      <div className='grid grid-cols-3 gap-2 short:gap-1.5'>
         {digits.map((digit) => (
           <Key
             key={digit}
@@ -158,7 +160,12 @@ export const TotalKeypad = ({ remaining, out, onTotal, onUndo, canUndo }: TotalK
         >
           0
         </Key>
-        <Key type='submit' disabled={!entry} variant='default' className='font-sans text-base'>
+        <Key
+          type='submit'
+          disabled={!entry}
+          variant='default'
+          className='font-sans text-base short:text-xs'
+        >
           {t('game.confirm')}
         </Key>
       </div>

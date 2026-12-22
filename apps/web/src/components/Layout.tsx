@@ -38,12 +38,15 @@ export const Layout = () => {
         <div className='hidden px-2.5 lg:block'>
           <Logo />
         </div>
-        <nav aria-label={t('nav.label')} className='flex h-18 lg:h-auto lg:flex-col lg:gap-1'>
+        <nav
+          aria-label={t('nav.label')}
+          className='flex h-18 short:h-12 lg:h-auto lg:flex-col lg:gap-1'
+        >
           {links.map(({ to, label, Icon }) => (
             <NavLink
               key={to}
               to={to}
-              className='flex flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-primary lg:min-h-11 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-sm lg:aria-[current=page]:bg-card'
+              className='flex flex-1 flex-col items-center justify-center gap-1 text-xs short:flex-row short:gap-2 font-medium text-muted-foreground hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-primary lg:min-h-11 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-sm lg:aria-[current=page]:bg-card'
             >
               <Icon aria-hidden className='size-5.5 lg:size-4.5' />
               {t(label)}
@@ -58,7 +61,7 @@ export const Layout = () => {
         </div>
       </aside>
 
-      <main className='mx-auto w-full max-w-7xl min-w-0 flex-1 px-5 pt-6 pb-28 lg:px-10 lg:py-8'>
+      <main className='mx-auto w-full max-w-7xl min-w-0 flex-1 px-5 pt-6 pb-28 short:pt-4 short:pb-20 lg:px-10 lg:py-8'>
         <ActiveGame />
         <Outlet />
       </main>
