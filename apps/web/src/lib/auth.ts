@@ -43,6 +43,12 @@ const readFailure = async (response: Response): Promise<AuthFailure | null> => {
   return authErrorSchema.parse(error);
 };
 
+export const fetchWithSession = async (path: string): Promise<Response> => {
+  const response = await fetch(path);
+  if (response.status !== 401 || !(await post('refresh')).ok) return response;
+  return fetch(path);
+};
+
 export const fetchUser = async (): Promise<User | null> => {
   const response = await fetch('/api/auth/me');
   const current = response.status === 401 ? await post('refresh') : response;

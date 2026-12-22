@@ -8,6 +8,7 @@ import { PlayerList } from '@/components/PlayerList';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { Stepper } from '@/components/Stepper';
 import { Switch } from '@/components/Switch';
+import { fetchUser, useAuth } from '@/lib/auth';
 import { isInProgress, loadMatch, saveMatch } from '@/lib/localMatch';
 import { createOnlineRoom } from '@/lib/roomClient';
 import { shuffle } from '@/lib/shuffle';
@@ -27,6 +28,7 @@ const startScores = ([301, 501, 701] as const).map((value) => ({ value, label: S
 export const NewGamePage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [previous] = useState(loadMatch);
   const [settings, setSettings] = useState(previous?.settings ?? defaultSettings);
   const [names, setNames] = useState(() => (previous ? playerNames(previous) : []));
@@ -49,6 +51,7 @@ export const NewGamePage = () => {
     setIsCreating(true);
     setHasFailed(false);
     try {
+      if (user) await fetchUser();
       const code = await createOnlineRoom({ settings, names: orderedNames() });
       await navigate(`/room/${code}`);
     } catch {
@@ -147,6 +150,9 @@ export const NewGamePage = () => {
           {t('newGame.createOnline')}
         </Button>
         <p className='text-center text-sm text-muted'>{t('newGame.onlineHint')}</p>
+        <p className='text-center text-sm text-muted'>
+          {t(user ? 'newGame.savedHint' : 'newGame.notSavedHint')}
+        </p>
         {hasFailed && (
           <p role='alert' className='text-center text-sm font-semibold text-danger'>
             {t('newGame.createFailed')}

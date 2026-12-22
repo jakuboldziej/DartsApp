@@ -1,5 +1,6 @@
 import { sideStats, type Match, type X01MatchState } from '@dartsapp/shared';
 import { useTranslation } from 'react-i18next';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
 type ScoreboardProps = { match: Match; state: X01MatchState };
 
@@ -7,7 +8,7 @@ const layouts = {
   duel: {
     grid: 'grid-cols-2 gap-2.5',
     card: 'flex-col gap-1 px-3.5 py-3 lg:px-5 lg:py-4',
-    score: 'text-5xl lg:text-9xl',
+    score: 'text-5xl lg:text-8xl xl:text-9xl',
     details: 'flex',
   },
   few: {
@@ -30,15 +31,12 @@ const layoutFor = (sideCount: number) => {
 };
 
 export const Scoreboard = ({ match, state }: ScoreboardProps) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { sides, settings } = match;
   const { remaining, legPlaces, legsWon, setsWon, next } = state;
   const stats = sideStats(match);
   const layout = layoutFor(sides.length);
-  const number = new Intl.NumberFormat(i18n.language, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
+  const number = useNumberFormat(1);
 
   return (
     <ul className={`grid ${layout.grid}`}>

@@ -4,6 +4,7 @@
     "label": "Navigation",
     "home": "Home",
     "play": "Play",
+    "stats": "Stats",
     "account": "Account"
   },
   "home": {
@@ -35,7 +36,9 @@
     "createOnline": "Create a multi-device game",
     "onlineHint": "Other players can join with a code or QR",
     "createFailed": "The game was not created. Try again.",
-    "startLocally": "Play only on this device"
+    "startLocally": "Play only on this device",
+    "savedHint": "The result is saved for players entered with their account nickname.",
+    "notSavedHint": "Log in before the game to save it in your stats."
   },
   "game": {
     "resume": "Resume game",
@@ -135,5 +138,23 @@
     "deleteAccount": "Delete account",
     "deleteHint": "We will remove your email, nickname and password. This cannot be undone.",
     "deleteForever": "Delete account forever"
+  },
+  "stats": {
+    "title": "Your stats",
+    "games": "Games",
+    "wins": "Wins",
+    "average": "3-dart average",
+    "bestTurn": "Best turn",
+    "bestCheckout": "Highest checkout",
+    "rivals": "Record against rivals",
+    "history": "Game history",
+    "won": "Won",
+    "lost": "Lost",
+    "best": "best turn",
+    "checkout": "checkout",
+    "more": "Show older",
+    "empty": "You have no saved games yet. Create a multi-device game and add the player {{nick}}.",
+    "loading": "Loading stats…",
+    "failed": "Games could not be loaded. Try again."
   }
 }

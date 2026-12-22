@@ -1,0 +1,137 @@
+import type { AddressInfo } from 'node:net';
+import type {
+  ClientToServerEvents,
+  Game,
+  PlayerStats,
+  RoomAction,
+  RoomReply,
+  ServerToClientEvents,
+} from '@dartsapp/shared';
+import { io, type Socket } from 'socket.io-client';
+import request from 'supertest';
+import { afterAll, beforeAll, expect, inject, test } from 'vitest';
+import { startServer } from '@/startServer';
+
+const redisUrl = process.env.TEST_REDIS_URL ?? 'redis://localhost:6379/2';
+const settings = { startScore: 301, doubleIn: false, out: 'double', legsToWin: 1, setsToWin: 1 };
+const password = 'correct horse battery';
+const run = Date.now().toString(36);
+const total = (points: number, dartCount = 3): RoomAction => ({
+  type: 'total',
+  total: points,
+  dartCount,
+});
+const firstWins = [total(180), total(60), total(81), total(60), total(40, 2)];
+
+let server: Awaited<ReturnType<typeof startServer>>;
+let socket: Socket<ServerToClientEvents, ClientToServerEvents>;
+let count = 0;
+
+beforeAll(async () => {
+  server = await startServer({
+    port: 0,
+    redisUrl,
+    mongoUrl: inject('mongoUrl'),
+    jwtSecret: 'test',
+    appUrl: 'http://app.test',
+    sendMail: () => Promise.resolve(),
+    trustedProxies: 1,
+  });
+  const { port } = server.httpServer.address() as AddressInfo;
+  socket = io(`http://localhost:${port}`, { transports: ['websocket'], forceNew: true });
+});
+
+afterAll(async () => {
+  socket.disconnect();
+  await server.close();
+});
+
+const signUp = async () => {
+  count += 1;
+  const nick = `Gracz ${count} ${run}`;
+  const ip = `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 256)).join('.')}`;
+  const client = request.agent(server.httpServer).set('X-Forwarded-For', ip);
+  const email = `games${count}-${run}@example.com`;
+  await client.post('/api/auth/register').send({ email, nick, password });
+  return {
+    nick,
+    client,
+    games: async (offset = 0) =>
+      ((await client.get(`/api/games?offset=${offset}`)).body as { games: Game[] }).games,
+    stats: async () =>
+      ((await client.get('/api/games/stats')).body as { stats: PlayerStats }).stats,
+  };
+};
+
+const openRoom = async (client: ReturnType<typeof request.agent>, names: string[]) => {
+  const { code } = (await client.post('/api/rooms').send({ settings, names })).body as {
+    code: string;
+  };
+  let version = 1;
+  return async (...actions: RoomAction[]) => {
+    for (const action of actions) {
+      const reply = (await socket
+        .timeout(2000)
+        .emitWithAck('room:act', { code, version, action })) as RoomReply;
+      expect(reply.ok).toBe(true);
+      version += 1;
+    }
+  };
+};
+
+test('a finished game counts for every player whose nick was entered', async () => {
+  const [ania, bartek] = [await signUp(), await signUp()];
+  const act = await openRoom(ania.client, [ania.nick, bartek.nick.toUpperCase(), 'Gość']);
+  await act({ type: 'remove', playerId: '2' }, { type: 'start' }, ...firstWins.slice(0, -1));
+  expect(await ania.games()).toEqual([]);
+
+  await act(firstWins[4] as RoomAction);
+  const [game] = await bartek.games();
+  expect(game).toMatchObject({
+    settings,
+    sides: [
+      { place: 1, points: 301, darts: 8, bestTurn: 180, checkout: 40 },
+      { place: 2, points: 120, darts: 6, players: [{ name: bartek.nick }] },
+    ],
+  });
+  expect(await ania.stats()).toMatchObject({
+    games: 1,
+    wins: 1,
+    rivals: [{ name: bartek.nick, games: 1, wins: 1 }],
+  });
+});
+
+test('undoing the last dart takes the game back and a rematch adds another', async () => {
+  const [ania, bartek] = [await signUp(), await signUp()];
+  const act = await openRoom(ania.client, [ania.nick, bartek.nick]);
+  await act({ type: 'start' }, ...firstWins, { type: 'undo' });
+  expect(await ania.games()).toEqual([]);
+
+  await act(total(40, 1), { type: 'rematch' });
+  expect(await ania.games()).toHaveLength(1);
+  await act(...firstWins);
+  expect(await bartek.stats()).toMatchObject({ games: 2, wins: 0 });
+  expect(await ania.games(1)).toHaveLength(1);
+});
+
+test('a game started without logging in is not saved', async () => {
+  const ania = await signUp();
+  const act = await openRoom(request.agent(server.httpServer), [ania.nick, 'Gość']);
+  await act({ type: 'start' }, ...firstWins);
+
+  expect(await ania.games()).toEqual([]);
+  expect((await request(server.httpServer).get('/api/games')).status).toBe(401);
+  expect((await request(server.httpServer).get('/api/games/stats')).status).toBe(401);
+});
+
+test('a deleted account disappears from the games of others', async () => {
+  const [ania, bartek] = [await signUp(), await signUp()];
+  const act = await openRoom(ania.client, [ania.nick, bartek.nick]);
+  await act({ type: 'start' }, ...firstWins);
+  await ania.client.post('/api/auth/delete-account').send({ currentPassword: password });
+
+  const games = await bartek.games();
+  expect(games).toHaveLength(1);
+  expect(JSON.stringify(games)).not.toContain(ania.nick);
+  expect(games[0]?.sides[0]?.players).toEqual([{ id: '0', name: '—' }]);
+});

@@ -4,6 +4,7 @@ import type { AuthServices } from '@/auth/http';
 import type { RoomStore } from '@/rooms/roomStore';
 import { createAccountRouter } from '@/routes/account';
 import { createAuthRouter } from '@/routes/auth';
+import { createGamesRouter } from '@/routes/games';
 import { healthRouter } from '@/routes/health';
 import { createRoomsRouter } from '@/routes/rooms';
 
@@ -14,8 +15,10 @@ export const createApp = (rooms: RoomStore, auth: AuthServices, trustedProxies: 
   app.set('trust proxy', trustedProxies);
   app.use(express.json());
   app.use('/health', healthRouter);
-  app.use('/api/rooms', createRoomsRouter(rooms));
-  app.use('/api/auth', cookieParser(), createAuthRouter(auth), createAccountRouter(auth));
+  app.use('/api', cookieParser());
+  app.use('/api/rooms', createRoomsRouter(rooms, auth));
+  app.use('/api/games', createGamesRouter(auth));
+  app.use('/api/auth', createAuthRouter(auth), createAccountRouter(auth));
 
   return app;
 };

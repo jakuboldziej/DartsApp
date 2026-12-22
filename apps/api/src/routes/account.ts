@@ -17,7 +17,7 @@ import {
 } from '@/auth/http';
 
 export const createAccountRouter = (services: AuthServices) => {
-  const { users, sessions, links, mails } = services;
+  const { users, sessions, links, mails, games } = services;
   const session = createHttpSession(services);
   const router = Router();
 
@@ -115,6 +115,7 @@ export const createAccountRouter = (services: AuthServices) => {
     const user = input && (await session.requireUser(req, res));
     if (!user || !(await session.confirmPassword(res, user, input.currentPassword))) return;
 
+    await games.forgetPlayer(user.id);
     await users.remove(user.id);
     await Promise.all([links.revoke('email', user.id), links.revoke('password', user.id)]);
     await sessions.removeAll(user.id);

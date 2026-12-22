@@ -53,9 +53,9 @@ export const createRoomStore = (redis: RedisCommands) => {
       return stored ? roomSchema.parse(JSON.parse(stored)) : null;
     },
 
-    create: async (input: CreateRoom): Promise<Room> => {
+    create: async (input: CreateRoom, ownerId?: string): Promise<Room> => {
       for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt += 1) {
-        const room = createRoom(randomCode(), input);
+        const room = createRoom(randomCode(), input, { createdAt: Date.now(), ownerId });
         if (await save(room, 0)) return room;
       }
       throw new Error('No free room code');

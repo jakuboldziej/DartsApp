@@ -1,4 +1,4 @@
-import { CircleUser, House, Target } from 'lucide-react';
+import { ChartColumn, CircleUser, House, Target } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
@@ -6,6 +6,7 @@ import { LanguageSwitch } from '@/components/LanguageSwitch';
 const links = [
   { to: '/', label: 'nav.home', Icon: House },
   { to: '/play', label: 'nav.play', Icon: Target },
+  { to: '/stats', label: 'nav.stats', Icon: ChartColumn },
   { to: '/account', label: 'nav.account', Icon: CircleUser },
 ] as const;
 

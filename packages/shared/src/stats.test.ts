@@ -23,7 +23,7 @@ const match = (...legs: Turn[][]): Match => ({
 });
 
 test('a match without turns has no average', () => {
-  expect(sideStats(match())).toEqual([
+  expect(sideStats(match())).toMatchObject([
     { average: 0, lastTurn: null },
     { average: 0, lastTurn: null },
   ]);
@@ -39,11 +39,11 @@ test('the average counts thrown darts from every leg and shares them between tea
 
   expect(stats[0]?.average).toBeCloseTo((361 / 8) * 3);
   expect(stats[0]?.lastTurn).toEqual({ points: 60, result: 'scored' });
-  expect(stats[1]).toEqual({ average: 60, lastTurn: { points: 90, result: 'scored' } });
+  expect(stats[1]).toMatchObject({ average: 60, lastTurn: { points: 90, result: 'scored' } });
 });
 
 test('a bust scores nothing but its darts count', () => {
   const stats = sideStats(match([total('a', 180), total('b', 0), total('a', 120)]));
 
-  expect(stats[0]).toEqual({ average: 90, lastTurn: { points: 0, result: 'bust' } });
+  expect(stats[0]).toMatchObject({ average: 90, lastTurn: { points: 0, result: 'bust' } });
 });

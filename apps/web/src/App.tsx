@@ -8,6 +8,7 @@ import { GamePage } from '@/pages/GamePage';
 import { HomePage } from '@/pages/HomePage';
 import { NewGamePage } from '@/pages/NewGamePage';
 import { RoomPage } from '@/pages/RoomPage';
+import { StatsPage } from '@/pages/StatsPage';
 import { TvPage } from '@/pages/TvPage';
 
 export const App = () => (
@@ -23,6 +24,10 @@ export const App = () => (
       <Route path='forgot-password' element={<ForgotPasswordPage />} />
       <Route path='reset-password' element={<ResetPasswordPage />} />
       <Route path='verify-email' element={<VerifyEmailPage />} />
+      <Route
+        path='stats'
+        element={<RequireAuth>{(user) => <StatsPage user={user} />}</RequireAuth>}
+      />
       <Route
         path='account'
         element={<RequireAuth>{(user) => <AccountPage user={user} />}</RequireAuth>}

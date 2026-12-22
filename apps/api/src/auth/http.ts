@@ -14,6 +14,7 @@ import type { LinkStore } from '@/auth/linkStore';
 import type { LimitName, RateLimits } from '@/auth/rateLimits';
 import { REFRESH_TTL_SECONDS, type SessionStore } from '@/auth/sessionStore';
 import type { UserStore } from '@/auth/userStore';
+import type { GameStore } from '@/games/gameStore';
 
 export type AuthServices = {
   users: UserStore;
@@ -22,6 +23,7 @@ export type AuthServices = {
   links: LinkStore;
   limits: RateLimits;
   mails: AccountMails;
+  games: GameStore;
 };
 
 const ACCESS_COOKIE = 'access';

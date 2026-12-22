@@ -1,8 +1,10 @@
 import { createRoomSchema } from '@dartsapp/shared';
 import { Router } from 'express';
+import { createHttpSession, type AuthServices } from '@/auth/http';
 import type { RoomStore } from '@/rooms/roomStore';
 
-export const createRoomsRouter = (rooms: RoomStore) => {
+export const createRoomsRouter = (rooms: RoomStore, auth: AuthServices) => {
+  const session = createHttpSession(auth);
   const router = Router();
 
   router.post('/', async (req, res) => {
@@ -11,7 +13,8 @@ export const createRoomsRouter = (rooms: RoomStore) => {
       res.status(400).json({ error: 'invalid-room' });
       return;
     }
-    const { code } = await rooms.create(input.data);
+    const owner = await session.currentUser(req);
+    const { code } = await rooms.create(input.data, owner?.id);
     res.status(201).json({ code });
   });
 

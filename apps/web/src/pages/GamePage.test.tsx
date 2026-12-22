@@ -6,6 +6,7 @@ import { StaticRouter } from 'react-router';
 import { afterEach, expect, test, vi } from 'vitest';
 import { App } from '@/App';
 import pl from '@/i18n/pl.json';
+import { AuthContext } from '@/lib/auth';
 import { isInProgress, loadMatch, saveMatch } from '@/lib/localMatch';
 
 const stored = new Map<string, string>();
@@ -29,6 +30,8 @@ const newMatch = () => createMatch(settings, ['Ania', 'Marek']);
 const play = (match: Match, ...totals: number[]) =>
   totals.reduce((state, total) => addTotal(state, total), match);
 
+const signedOut = { user: null, isLoading: false, send: () => Promise.resolve(null) };
+
 const render = async (path: string) => {
   const i18n = createInstance();
   await i18n.init({
@@ -40,7 +43,9 @@ const render = async (path: string) => {
   return renderToStaticMarkup(
     <I18nextProvider i18n={i18n}>
       <StaticRouter location={path}>
-        <App />
+        <AuthContext value={signedOut}>
+          <App />
+        </AuthContext>
       </StaticRouter>
     </I18nextProvider>,
   );

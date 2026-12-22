@@ -9,6 +9,7 @@ import {
   type ServerToClientEvents,
 } from '@dartsapp/shared';
 import type { Server } from 'socket.io';
+import type { GameStore } from '@/games/gameStore';
 import type { RoomStore } from '@/rooms/roomStore';
 
 export type RoomServer = Server<ClientToServerEvents, ServerToClientEvents>;
@@ -21,7 +22,15 @@ const tryAction = (room: Room, action: RoomAction) => {
   }
 };
 
-const act = async (rooms: RoomStore, payload: unknown): Promise<RoomReply> => {
+const record = async (games: GameStore, before: Room, after: Room) => {
+  try {
+    await games.record(before, after);
+  } catch (error) {
+    console.error(`Game of room ${after.code} was not recorded`, error);
+  }
+};
+
+const act = async (rooms: RoomStore, games: GameStore, payload: unknown): Promise<RoomReply> => {
   const request = roomRequestSchema.safeParse(payload);
   if (!request.success) return { ok: false, error: 'rejected' };
 
@@ -32,7 +41,10 @@ const act = async (rooms: RoomStore, payload: unknown): Promise<RoomReply> => {
 
   const changed = tryAction(room, action);
   if (!changed) return { ok: false, error: 'rejected', room };
-  if (await rooms.save(changed, version)) return { ok: true, room: changed };
+  if (await rooms.save(changed, version)) {
+    await record(games, room, changed);
+    return { ok: true, room: changed };
+  }
 
   const current = await rooms.get(code);
   return current
@@ -52,7 +64,7 @@ const answer = async (reply: Reply, work: () => Promise<RoomReply>) => {
   }
 };
 
-export const handleRooms = (io: RoomServer, rooms: RoomStore) => {
+export const handleRooms = (io: RoomServer, rooms: RoomStore, games: GameStore) => {
   io.on('connection', (socket) => {
     socket.on('room:watch', (payload: unknown, reply: Reply) => {
       void answer(reply, async () => {
@@ -70,7 +82,7 @@ export const handleRooms = (io: RoomServer, rooms: RoomStore) => {
 
     socket.on('room:act', (payload: unknown, reply: Reply) => {
       void answer(reply, async () => {
-        const result = await act(rooms, payload);
+        const result = await act(rooms, games, payload);
         if (result.ok) socket.to(result.room.code).emit('room:state', result.room);
         return result;
       });

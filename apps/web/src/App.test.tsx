@@ -5,6 +5,8 @@ import { StaticRouter } from 'react-router';
 import { expect, test } from 'vitest';
 import { App } from '@/App';
 import { AuthContext, type Auth } from '@/lib/auth';
+import { GameList } from '@/components/GameList';
+import { StatsSummary } from '@/components/StatsSummary';
 import en from '@/i18n/en.json';
 import pl from '@/i18n/pl.json';
 
@@ -15,16 +17,14 @@ const signedOut: Auth = {
 };
 const ania = { id: '1', email: 'ania@example.com', nick: 'Ania', isEmailVerified: true };
 
-const render = async (path: string, lng = 'pl', auth = signedOut) => {
+const render = async (path: string, lng = 'pl', auth = signedOut, page = <App />) => {
   const i18n = createInstance();
   await i18n.init({ lng, resources: { pl: { translation: pl }, en: { translation: en } } });
 
   return renderToStaticMarkup(
     <I18nextProvider i18n={i18n}>
       <StaticRouter location={path}>
-        <AuthContext value={auth}>
-          <App />
-        </AuthContext>
+        <AuthContext value={auth}>{page}</AuthContext>
       </StaticRouter>
     </I18nextProvider>,
   );
@@ -79,3 +79,55 @@ test.each([
     expect(page.includes(pl.auth.notVerified)).toBe(asks);
   },
 );
+
+test('stats are shown only to a player who logged in', async () => {
+  expect(await render('/stats', 'pl', { ...signedOut, user: ania })).toContain(pl.stats.loading);
+  expect(await render('/stats')).not.toContain(pl.stats.title);
+});
+
+test('the summary and history show results from the point of view of the player', async () => {
+  const side = { points: 501, darts: 30, bestTurn: 140, checkout: 40 };
+  const page = await render(
+    '/stats',
+    'pl',
+    signedOut,
+    <>
+      <StatsSummary
+        stats={{
+          games: 4,
+          wins: 3,
+          average: 50.14,
+          bestTurn: 140,
+          bestCheckout: 0,
+          rivals: [{ name: 'Bartek', games: 4, wins: 3 }],
+        }}
+      />
+      <GameList
+        userId={ania.id}
+        games={[
+          {
+            id: 'g',
+            finishedAt: '2026-12-22T12:00:00.000Z',
+            settings: {
+              startScore: 501,
+              doubleIn: false,
+              out: 'double',
+              legsToWin: 1,
+              setsToWin: 1,
+            },
+            sides: [
+              { ...side, place: 2, checkout: 0, players: [{ id: '0', name: 'Ania', userId: '1' }] },
+              { ...side, place: 1, players: [{ id: '1', name: 'Bartek' }] },
+            ],
+          },
+        ]}
+      />
+    </>,
+  );
+
+  expect(page).toContain('3 (75%)');
+  expect(page).toContain('3 : 1');
+  expect(page).toContain('50,1');
+  expect(page).toContain(pl.stats.lost);
+  expect(page.indexOf('1. Bartek')).toBeLessThan(page.indexOf('2. Ania'));
+});

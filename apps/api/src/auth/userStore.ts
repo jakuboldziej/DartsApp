@@ -19,17 +19,15 @@ const toUser = ({ _id, email, nick, emailVerifiedAt }: WithId<UserDocument>): Us
   isEmailVerified: emailVerifiedAt !== undefined,
 });
 
+const NICK_COLLATION = { locale: 'pl', strength: 2 };
+
 const isDuplicate = (error: unknown): error is MongoServerError =>
   error instanceof MongoServerError && error.code === DUPLICATE_KEY;
 
 export const createUserStore = async (db: Db) => {
   const users = db.collection<UserDocument>('users');
   await users.createIndex({ email: 1 }, { unique: true }, {});
-  await users.createIndex(
-    { nick: 1 },
-    { unique: true, collation: { locale: 'pl', strength: 2 } },
-    {},
-  );
+  await users.createIndex({ nick: 1 }, { unique: true, collation: NICK_COLLATION }, {});
   const unknownUserHash = await hash('unknown user');
 
   return {
@@ -69,6 +67,13 @@ export const createUserStore = async (db: Db) => {
     findByEmail: async (email: string): Promise<User | null> => {
       const user = await users.findOne({ email });
       return user && toUser(user);
+    },
+
+    findByNicks: async (nicks: string[]): Promise<User[]> => {
+      const found = await users
+        .find({ nick: { $in: nicks } }, { collation: NICK_COLLATION })
+        .toArray();
+      return found.map(toUser);
     },
 
     hasPassword: async (id: string, password: string): Promise<boolean> => {

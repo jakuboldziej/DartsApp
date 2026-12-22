@@ -4,6 +4,7 @@
     "label": "Nawigacja",
     "home": "Start",
     "play": "Graj",
+    "stats": "Statystyki",
     "account": "Konto"
   },
   "home": {
@@ -35,7 +36,9 @@
     "createOnline": "Utwórz grę na wiele urządzeń",
     "onlineHint": "Pozostali gracze mogą dołączyć kodem lub QR",
     "createFailed": "Nie udało się utworzyć gry. Spróbuj ponownie.",
-    "startLocally": "Graj tylko na tym urządzeniu"
+    "startLocally": "Graj tylko na tym urządzeniu",
+    "savedHint": "Wynik zapisze się graczom, których wpiszesz pod nickiem z ich konta.",
+    "notSavedHint": "Zaloguj się przed grą, żeby zapisać ją w statystykach."
   },
   "game": {
     "resume": "Wróć do gry",
@@ -135,5 +138,23 @@
     "deleteAccount": "Usuń konto",
     "deleteHint": "Usuniemy Twój e-mail, nick i hasło. Tego nie da się cofnąć.",
     "deleteForever": "Usuń konto na zawsze"
+  },
+  "stats": {
+    "title": "Twoje statystyki",
+    "games": "Gry",
+    "wins": "Wygrane",
+    "average": "Średnia z 3 lotek",
+    "bestTurn": "Najlepsza tura",
+    "bestCheckout": "Najwyższe zamknięcie",
+    "rivals": "Bilans z rywalami",
+    "history": "Historia gier",
+    "won": "Wygrana",
+    "lost": "Przegrana",
+    "best": "najl. tura",
+    "checkout": "zamknięcie",
+    "more": "Pokaż starsze",
+    "empty": "Nie masz jeszcze zapisanych gier. Utwórz grę na wiele urządzeń i dodaj gracza {{nick}}.",
+    "loading": "Wczytuję statystyki…",
+    "failed": "Nie udało się wczytać gier. Spróbuj ponownie."
   }
 }

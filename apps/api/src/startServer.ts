@@ -11,6 +11,7 @@ import type { SendMail } from '@/auth/mailer';
 import { createRateLimits } from '@/auth/rateLimits';
 import { createSessionStore } from '@/auth/sessionStore';
 import { createUserStore } from '@/auth/userStore';
+import { createGameStore } from '@/games/gameStore';
 import { handleRooms, type RoomServer } from '@/rooms/roomSocket';
 import { createRoomStore } from '@/rooms/roomStore';
 
@@ -46,11 +47,14 @@ export const startServer = async ({
   await Promise.all([redis.connect(), subscriber.connect(), mongo.connect()]);
 
   const rooms = createRoomStore(redis);
+  const users = await createUserStore(mongo.db());
+  const games = await createGameStore(mongo.db(), users);
   const httpServer = createServer(
     createApp(
       rooms,
       {
-        users: await createUserStore(mongo.db()),
+        users,
+        games,
         sessions: createSessionStore(redis),
         tokens: createAccessTokens(jwtSecret),
         links: createLinkStore(redis),
@@ -66,7 +70,7 @@ export const startServer = async ({
     serveClient: false,
     maxHttpBufferSize: MAX_MESSAGE_BYTES,
   });
-  handleRooms(io, rooms);
+  handleRooms(io, rooms, games);
 
   await new Promise<void>((resolve) => httpServer.listen(port, resolve));
 

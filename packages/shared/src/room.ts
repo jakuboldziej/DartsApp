@@ -14,6 +14,9 @@ export const roomSchema = z.object({
   code: roomCodeSchema,
   version: z.int().min(1),
   isStarted: z.boolean(),
+  createdAt: z.int().default(0),
+  matchNumber: z.int().default(1),
+  ownerId: z.string().optional(),
   match: matchSchema,
 });
 
@@ -65,10 +68,17 @@ export type ServerToClientEvents = {
   'room:state': (room: Room) => void;
 };
 
-export const createRoom = (code: string, { settings, names }: CreateRoom): Room => ({
+export const createRoom = (
+  code: string,
+  { settings, names }: CreateRoom,
+  { createdAt = 0, ownerId }: { createdAt?: number; ownerId?: string | undefined } = {},
+): Room => ({
   code,
   version: 1,
   isStarted: false,
+  createdAt,
+  matchNumber: 1,
+  ownerId,
   match: createMatch(settings, names),
 });
 
@@ -105,6 +115,12 @@ const applyToRoom = (room: Room, action: RoomAction): Omit<Room, 'version'> => {
     case 'start':
       if (room.match.sides.length < MIN_PLAYERS) throw new Error('Too few players');
       return { ...room, isStarted: true };
+    case 'rematch':
+      return {
+        ...room,
+        matchNumber: room.matchNumber + 1,
+        match: applyMatchAction(room.match, action),
+      };
     default:
       return { ...room, match: applyMatchAction(room.match, action) };
   }
