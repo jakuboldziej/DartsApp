@@ -1,12 +1,12 @@
 import { hash, verify } from '@node-rs/argon2';
 import type { Credentials, Registration, User } from '@dartsapp/shared';
 import { MongoServerError, ObjectId, type Db, type WithId } from 'mongodb';
+import { timestampedCollection, type Timestamps } from '@/timestamps';
 
-type UserDocument = {
+type UserDocument = Timestamps & {
   email: string;
   nick: string;
   passwordHash: string;
-  createdAt: Date;
   emailVerifiedAt?: Date;
 };
 
@@ -25,7 +25,7 @@ const isDuplicate = (error: unknown): error is MongoServerError =>
   error instanceof MongoServerError && error.code === DUPLICATE_KEY;
 
 export const createUserStore = async (db: Db) => {
-  const users = db.collection<UserDocument>('users');
+  const users = await timestampedCollection<UserDocument>(db, 'users', 'createdAt');
   await users.createIndex({ email: 1 }, { unique: true }, {});
   await users.createIndex({ nick: 1 }, { unique: true, collation: NICK_COLLATION }, {});
   const unknownUserHash = await hash('unknown user');
@@ -36,12 +36,14 @@ export const createUserStore = async (db: Db) => {
       nick,
       password,
     }: Registration): Promise<User | 'email-taken' | 'nick-taken'> => {
+      const now = new Date();
       const user = {
         _id: new ObjectId(),
         email,
         nick,
         passwordHash: await hash(password),
-        createdAt: new Date(),
+        createdAt: now,
+        updatedAt: now,
       };
       try {
         await users.insertOne(user);

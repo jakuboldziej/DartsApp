@@ -11,8 +11,9 @@ import {
 } from '@dartsapp/shared';
 import type { Db } from 'mongodb';
 import type { UserStore } from '@/auth/userStore';
+import { timestampedCollection, type Timestamps } from '@/timestamps';
 
-export type GameDocument = {
+export type GameDocument = Timestamps & {
   _id: string;
   finishedAt: Date;
   settings: Match['settings'];
@@ -26,7 +27,7 @@ const DELETED_PLAYER = '—';
 const idOf = ({ code, createdAt, matchNumber }: Room) => `${code}-${createdAt}-${matchNumber}`;
 
 export const createGameStore = async (db: Db, users: UserStore) => {
-  const games = db.collection<GameDocument>('games');
+  const games = await timestampedCollection<GameDocument>(db, 'games', 'finishedAt');
   await games.createIndex({ 'sides.players.userId': 1, finishedAt: -1 }, {}, {});
 
   const withCurrentAccount = async ({ id, name, userId }: Player): Promise<Player> => {
