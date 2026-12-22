@@ -15,7 +15,7 @@ export const Lobby = ({ room, isDisabled, onAction }: LobbyProps) => {
   const isLocalhost = window.location.hostname === 'localhost';
 
   return (
-    <fieldset disabled={isDisabled} className='flex max-w-xl flex-col gap-5'>
+    <fieldset disabled={isDisabled} className='flex flex-col gap-5'>
       <div>
         <h1 className='font-display text-2xl font-semibold'>{t('room.lobby')}</h1>
         <p className='text-sm text-muted'>
@@ -24,44 +24,48 @@ export const Lobby = ({ room, isDisabled, onAction }: LobbyProps) => {
         </p>
       </div>
 
-      <Card className='flex flex-col items-center gap-3'>
-        <JoinQr code={code} />
-        <p className='text-sm text-muted'>{t('room.scan')}</p>
-        <p className='font-display text-4xl font-bold tracking-widest select-all'>{code}</p>
-        {isLocalhost && (
-          <p className='text-center text-sm text-double'>{t('room.localhostHint')}</p>
-        )}
-      </Card>
+      <div className='grid gap-5 xl:grid-cols-2 xl:items-start'>
+        <Card className='flex flex-col items-center gap-3'>
+          <JoinQr code={code} />
+          <p className='text-sm text-muted'>{t('room.scan')}</p>
+          <p className='font-display text-4xl font-bold tracking-widest select-all'>{code}</p>
+          {isLocalhost && (
+            <p className='text-center text-sm text-double'>{t('room.localhostHint')}</p>
+          )}
+        </Card>
 
-      <Card className='flex flex-col gap-4'>
-        <PlayerList
-          names={names}
-          {...(room.ownerId && {
-            hasAccount: match.sides.map(({ players }) => players.some(({ userId }) => userId)),
-          })}
-          canRemove={names.length > 1}
-          onAdd={(name) => {
-            onAction({ type: 'join', name });
-          }}
-          onRemove={(index) => {
-            const playerId = match.sides[index]?.players[0]?.id;
-            if (playerId) onAction({ type: 'remove', playerId });
-          }}
-        />
-      </Card>
+        <div className='flex flex-col gap-5'>
+          <Card className='flex flex-col gap-4'>
+            <PlayerList
+              names={names}
+              {...(room.ownerId && {
+                hasAccount: match.sides.map(({ players }) => players.some(({ userId }) => userId)),
+              })}
+              canRemove={names.length > 1}
+              onAdd={(name) => {
+                onAction({ type: 'join', name });
+              }}
+              onRemove={(index) => {
+                const playerId = match.sides[index]?.players[0]?.id;
+                if (playerId) onAction({ type: 'remove', playerId });
+              }}
+            />
+          </Card>
 
-      <Button
-        disabled={names.length < MIN_PLAYERS}
-        onClick={() => {
-          onAction({ type: 'start' });
-        }}
-      >
-        {t('newGame.start')}
-      </Button>
-      <ButtonLink to={`/tv/${code}`} variant='secondary'>
-        <Tv aria-hidden className='size-5' />
-        {t('room.tv')}
-      </ButtonLink>
+          <Button
+            disabled={names.length < MIN_PLAYERS}
+            onClick={() => {
+              onAction({ type: 'start' });
+            }}
+          >
+            {t('newGame.start')}
+          </Button>
+          <ButtonLink to={`/tv/${code}`} variant='secondary'>
+            <Tv aria-hidden className='size-5' />
+            {t('room.tv')}
+          </ButtonLink>
+        </div>
+      </div>
     </fieldset>
   );
 };

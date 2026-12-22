@@ -11,7 +11,7 @@ export const HomePage = () => {
   const [match] = useState(loadMatch);
 
   return (
-    <Card className='flex max-w-xl flex-col gap-5'>
+    <Card className='mx-auto flex max-w-xl flex-col gap-5'>
       <h1 className='font-display text-2xl font-semibold'>{t('home.title')}</h1>
       <ButtonLink to='/play'>
         <Plus aria-hidden className='size-5' />

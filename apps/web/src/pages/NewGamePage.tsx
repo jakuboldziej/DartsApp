@@ -78,7 +78,7 @@ export const NewGamePage = () => {
   };
 
   return (
-    <div className='flex max-w-xl flex-col gap-5'>
+    <div className='mx-auto flex max-w-xl flex-col gap-5 xl:max-w-5xl'>
       <h1 className='font-display text-2xl font-semibold'>{t('newGame.title')}</h1>
 
       {unfinished && isInProgress(unfinished) && (
@@ -90,100 +90,108 @@ export const NewGamePage = () => {
         </Card>
       )}
 
-      <Card className='flex flex-col gap-4'>
-        <PlayerList
-          names={names}
-          onAdd={(name) => {
-            setNames([...names, name]);
-          }}
-          onRemove={(index) => {
-            setNames(names.toSpliced(index, 1));
-          }}
-        />
-        <Switch
-          label={t('newGame.randomOrder')}
-          hint={t('newGame.randomOrderHint')}
-          checked={isRandomOrder}
-          onChange={setIsRandomOrder}
-        />
-      </Card>
+      <div className='grid gap-5 xl:grid-cols-2 xl:items-start xl:grid-rows-[auto_1fr]'>
+        <Card className='flex flex-col gap-4'>
+          <PlayerList
+            names={names}
+            onAdd={(name) => {
+              setNames([...names, name]);
+            }}
+            onRemove={(index) => {
+              setNames(names.toSpliced(index, 1));
+            }}
+          />
+          <Switch
+            label={t('newGame.randomOrder')}
+            hint={t('newGame.randomOrderHint')}
+            checked={isRandomOrder}
+            onChange={setIsRandomOrder}
+          />
+        </Card>
 
-      <Card className='flex flex-col gap-4'>
-        <h2 className='font-semibold'>{t('newGame.rules')}</h2>
-        <p aria-hidden className='-mb-2 text-sm font-medium text-muted'>
-          {t('newGame.startScore')}
-        </p>
-        <SegmentedControl
-          label={t('newGame.startScore')}
-          options={startScores}
-          value={settings.startScore}
-          onChange={(startScore) => {
-            change({ startScore });
-          }}
-        />
-        <p aria-hidden className='-mb-2 text-sm font-medium text-muted'>
-          {t('newGame.out')}
-        </p>
-        <SegmentedControl
-          label={t('newGame.out')}
-          options={[
-            { value: 'straight', label: 'Straight' },
-            { value: 'double', label: 'Double' },
-            { value: 'master', label: 'Master' },
-          ]}
-          value={settings.out}
-          onChange={(out) => {
-            change({ out });
-          }}
-        />
-        <Switch
-          label='Double in'
-          hint={t('newGame.doubleInHint')}
-          checked={settings.doubleIn}
-          onChange={(doubleIn) => {
-            change({ doubleIn });
-          }}
-        />
-        <Stepper
-          label={t('newGame.legsToWin')}
-          value={settings.legsToWin}
-          max={MAX_TO_WIN}
-          onChange={(legsToWin) => {
-            change({ legsToWin });
-          }}
-        />
-        <Stepper
-          label={t('newGame.setsToWin')}
-          value={settings.setsToWin}
-          max={MAX_TO_WIN}
-          onChange={(setsToWin) => {
-            change({ setsToWin });
-          }}
-        />
-      </Card>
-
-      <div className='flex flex-col gap-2'>
-        <Button onClick={() => void createOnline()} disabled={names.length === 0 || isCreating}>
-          {t('newGame.createOnline')}
-        </Button>
-        <p className='text-center text-sm text-muted'>{t('newGame.onlineHint')}</p>
-        <p className='text-center text-sm text-muted'>
-          {t(user ? 'newGame.savedHint' : 'newGame.notSavedHint')}
-        </p>
-        {busy && <BusyPlayerNotice {...busy} />}
-        {hasFailed && (
-          <p role='alert' className='text-center text-sm font-semibold text-danger'>
-            {t('newGame.createFailed')}
+        <Card className='flex flex-col gap-4 xl:col-start-2 xl:row-span-2 xl:row-start-1'>
+          <h2 className='font-semibold'>{t('newGame.rules')}</h2>
+          <p aria-hidden className='-mb-2 text-sm font-medium text-muted'>
+            {t('newGame.startScore')}
           </p>
-        )}
-      </div>
-      <div className='flex flex-col gap-2'>
-        <Button variant='secondary' onClick={startLocally} disabled={names.length < MIN_PLAYERS}>
-          {t('newGame.startLocally')}
-        </Button>
-        {names.length < MIN_PLAYERS && (
-          <p className='text-center text-sm text-muted'>{t('newGame.tooFewPlayers')}</p>
-        )}
+          <SegmentedControl
+            label={t('newGame.startScore')}
+            options={startScores}
+            value={settings.startScore}
+            onChange={(startScore) => {
+              change({ startScore });
+            }}
+          />
+          <p aria-hidden className='-mb-2 text-sm font-medium text-muted'>
+            {t('newGame.out')}
+          </p>
+          <SegmentedControl
+            label={t('newGame.out')}
+            options={[
+              { value: 'straight', label: 'Straight' },
+              { value: 'double', label: 'Double' },
+              { value: 'master', label: 'Master' },
+            ]}
+            value={settings.out}
+            onChange={(out) => {
+              change({ out });
+            }}
+          />
+          <Switch
+            label='Double in'
+            hint={t('newGame.doubleInHint')}
+            checked={settings.doubleIn}
+            onChange={(doubleIn) => {
+              change({ doubleIn });
+            }}
+          />
+          <Stepper
+            label={t('newGame.legsToWin')}
+            value={settings.legsToWin}
+            max={MAX_TO_WIN}
+            onChange={(legsToWin) => {
+              change({ legsToWin });
+            }}
+          />
+          <Stepper
+            label={t('newGame.setsToWin')}
+            value={settings.setsToWin}
+            max={MAX_TO_WIN}
+            onChange={(setsToWin) => {
+              change({ setsToWin });
+            }}
+          />
+        </Card>
+
+        <div className='flex flex-col gap-5'>
+          <div className='flex flex-col gap-2'>
+            <Button onClick={() => void createOnline()} disabled={names.length === 0 || isCreating}>
+              {t('newGame.createOnline')}
+            </Button>
+            <p className='text-center text-sm text-muted'>{t('newGame.onlineHint')}</p>
+            <p className='text-center text-sm text-muted'>
+              {t(user ? 'newGame.savedHint' : 'newGame.notSavedHint')}
+            </p>
+            {busy && <BusyPlayerNotice {...busy} />}
+            {hasFailed && (
+              <p role='alert' className='text-center text-sm font-semibold text-danger'>
+                {t('newGame.createFailed')}
+              </p>
+            )}
+          </div>
+          <div className='flex flex-col gap-2'>
+            <Button
+              variant='secondary'
+              onClick={startLocally}
+              disabled={names.length < MIN_PLAYERS}
+            >
+              {t('newGame.startLocally')}
+            </Button>
+            {names.length < MIN_PLAYERS && (
+              <p className='text-center text-sm text-muted'>{t('newGame.tooFewPlayers')}</p>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

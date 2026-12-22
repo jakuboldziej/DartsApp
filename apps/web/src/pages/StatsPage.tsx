@@ -46,19 +46,23 @@ export const StatsPage = ({ user }: { user: User }) => {
   };
 
   return (
-    <div className='flex max-w-xl flex-col gap-5'>
+    <div className='mx-auto flex max-w-xl flex-col gap-5 xl:max-w-5xl'>
       <h1 className='font-display text-2xl font-semibold'>{t('stats.title')}</h1>
       {stats && stats.games > 0 && (
-        <>
-          <StatsSummary stats={stats} />
-          <h2 className='text-lg font-semibold'>{t('stats.history')}</h2>
-          <GameList games={games} userId={user.id} />
-          {games.length < stats.games && (
-            <Button variant='secondary' disabled={isLoading} onClick={() => void loadMore()}>
-              {t('stats.more')}
-            </Button>
-          )}
-        </>
+        <div className='grid gap-5 xl:grid-cols-2 xl:items-start'>
+          <div className='flex flex-col gap-5 xl:sticky xl:top-8'>
+            <StatsSummary stats={stats} />
+          </div>
+          <div className='flex flex-col gap-3'>
+            <h2 className='text-lg font-semibold'>{t('stats.history')}</h2>
+            <GameList games={games} userId={user.id} />
+            {games.length < stats.games && (
+              <Button variant='secondary' disabled={isLoading} onClick={() => void loadMore()}>
+                {t('stats.more')}
+              </Button>
+            )}
+          </div>
+        </div>
       )}
       {stats?.games === 0 && (
         <Card className='flex flex-col gap-4'>
