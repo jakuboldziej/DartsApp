@@ -20,7 +20,9 @@ export const RoomPage = () => {
     if (isLoaded) saveRoomCode(code);
   }, [code, isLoaded]);
 
-  if (!room || isMissing) return <RoomMessage code={code} isMissing={isMissing} />;
+  if (!room || isMissing) {
+    return <RoomMessage code={code} isMissing={isMissing} isConnected={isConnected} />;
+  }
 
   return (
     <>

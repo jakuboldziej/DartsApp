@@ -23,39 +23,46 @@ const accountsIn = ({ sides }: Match) =>
     players.flatMap(({ name, userId }) => (userId ? [{ name, userId }] : [])),
   );
 
-export const createRoomPlayers = (redis: RedisCommands, rooms: RoomStore, users: UserStore) => ({
-  linkAccounts: async (match: Match): Promise<Match> => {
-    const accounts = await users.findByNicks(playerNames(match));
-    return {
-      ...match,
-      sides: match.sides.map((side) => ({
-        players: side.players.map((player) => {
-          const account = accounts.find(({ nick }) => isSameNick(nick, player.name));
-          return account ? { ...player, name: account.nick, userId: account.id } : player;
-        }),
-      })),
-    };
-  },
+export const createRoomPlayers = (redis: RedisCommands, rooms: RoomStore, users: UserStore) => {
+  const findPlaying = async (userId: string): Promise<string | null> => {
+    const code = await redis.get(keyOf(userId));
+    const room = code && (await rooms.get(code));
+    if (!room || !isRoomPlaying(room)) return null;
+    return accountsIn(room.match).some((player) => player.userId === userId) ? code : null;
+  };
 
-  findBusy: async (match: Match, ownCode?: string): Promise<BusyPlayer | null> => {
-    for (const { name, userId } of accountsIn(match)) {
-      const code = await redis.get(keyOf(userId));
-      if (!code || code === ownCode) continue;
+  return {
+    findPlaying,
 
-      const room = await rooms.get(code);
-      const isInRoom = room && accountsIn(room.match).some((player) => player.userId === userId);
-      if (isInRoom && isRoomPlaying(room)) return { name, code };
-    }
-    return null;
-  },
+    linkAccounts: async (match: Match): Promise<Match> => {
+      const accounts = await users.findByNicks(playerNames(match));
+      return {
+        ...match,
+        sides: match.sides.map((side) => ({
+          players: side.players.map((player) => {
+            const account = accounts.find(({ nick }) => isSameNick(nick, player.name));
+            return account ? { ...player, name: account.nick, userId: account.id } : player;
+          }),
+        })),
+      };
+    },
 
-  markPlaying: async (match: Match, code: string) => {
-    await Promise.all(
-      accountsIn(match).map(({ userId }) =>
-        redis.set(keyOf(userId), code, { expiration: { type: 'EX', value: TTL_SECONDS } }),
-      ),
-    );
-  },
-});
+    findBusy: async (match: Match, ownCode?: string): Promise<BusyPlayer | null> => {
+      for (const { name, userId } of accountsIn(match)) {
+        const code = await findPlaying(userId);
+        if (code && code !== ownCode) return { name, code };
+      }
+      return null;
+    },
+
+    markPlaying: async (match: Match, code: string) => {
+      await Promise.all(
+        accountsIn(match).map(({ userId }) =>
+          redis.set(keyOf(userId), code, { expiration: { type: 'EX', value: TTL_SECONDS } }),
+        ),
+      );
+    },
+  };
+};
 
 export type RoomPlayers = ReturnType<typeof createRoomPlayers>;

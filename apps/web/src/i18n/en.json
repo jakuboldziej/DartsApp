@@ -68,7 +68,14 @@
     "abandonHint": "The throws will be lost and you go back to the lobby. The game will not count in stats.",
     "abandonConfirm": "Abandon without saving"
   },
+  "connection": {
+    "connecting": "Connecting…",
+    "online": "Connected",
+    "offline": "No connection"
+  },
   "room": {
+    "inProgress": "Game in progress",
+    "waiting": "Lobby, waiting to start",
     "lobby": "Lobby",
     "code": "Game code",
     "scan": "Scan or enter the code",

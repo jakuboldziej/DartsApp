@@ -1,7 +1,10 @@
 import { ChartColumn, CircleUser, House, Target } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
+import { ConnectionStatus } from '@/components/ConnectionStatus';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { ActiveGame } from '@/components/room/ActiveGame';
+import { useConnection } from '@/lib/useConnection';
 
 const links = [
   { to: '/', label: 'nav.home', Icon: House },
@@ -19,11 +22,15 @@ const Logo = () => (
 
 export const Layout = () => {
   const { t } = useTranslation();
+  const isConnected = useConnection();
 
   return (
     <div className='flex min-h-dvh flex-col lg:flex-row'>
       <header className='flex items-center justify-between px-5 pt-4 lg:hidden'>
-        <Logo />
+        <div>
+          <Logo />
+          <ConnectionStatus isConnected={isConnected} />
+        </div>
         <LanguageSwitch />
       </header>
 
@@ -44,11 +51,15 @@ export const Layout = () => {
           ))}
         </nav>
         <div className='mt-auto hidden lg:block'>
+          <div className='px-3'>
+            <ConnectionStatus isConnected={isConnected} />
+          </div>
           <LanguageSwitch />
         </div>
       </aside>
 
       <main className='mx-auto w-full max-w-7xl min-w-0 flex-1 px-5 pt-6 pb-28 lg:px-10 lg:py-8'>
+        <ActiveGame />
         <Outlet />
       </main>
     </div>

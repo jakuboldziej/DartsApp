@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { ConnectionStatus } from '@/components/ConnectionStatus';
 import { AlertDialogAction } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { DartKeypad } from '@/components/game/DartKeypad';
@@ -67,7 +68,7 @@ export const Game = ({ match, onAction, onAbandon, roomCode, isDisabled = false 
           </h1>
           {roomCode && (
             <p className='text-xs text-muted-foreground'>
-              {t('room.code')} {roomCode}
+              {t('room.code')} {roomCode} · <ConnectionStatus isConnected={!isDisabled} />
             </p>
           )}
         </div>

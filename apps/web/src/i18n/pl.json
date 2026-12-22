@@ -68,7 +68,14 @@
     "abandonHint": "Rzuty przepadną i wrócicie do poczekalni. Gra nie trafi do statystyk.",
     "abandonConfirm": "Przerwij bez zapisu"
   },
+  "connection": {
+    "connecting": "Łączenie…",
+    "online": "Połączono",
+    "offline": "Brak połączenia"
+  },
   "room": {
+    "inProgress": "Gra w trakcie",
+    "waiting": "Poczekalnia, czeka na start",
     "lobby": "Poczekalnia",
     "code": "Kod gry",
     "scan": "Zeskanuj albo wpisz kod",

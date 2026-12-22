@@ -32,6 +32,11 @@ export const createRoomsRouter = (
     res.status(201).json({ code });
   });
 
+  router.get('/playing', async (req, res) => {
+    const user = await session.requireUser(req, res);
+    if (user) res.json({ code: await players.findPlaying(user.id) });
+  });
+
   router.post('/:code/claim', async (req, res) => {
     const user = await session.requireUser(req, res);
     if (!user) return;

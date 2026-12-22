@@ -146,6 +146,15 @@ export const connectToRoom = (
   };
 };
 
+export const fetchPlayingCode = async (): Promise<string | null> => {
+  try {
+    const response = await fetchWithSession('/api/rooms/playing');
+    return response.ok ? ((await response.json()) as { code: string | null }).code : null;
+  } catch {
+    return null;
+  }
+};
+
 export const claimRoom = async (code: string): Promise<BusyPlayer | null> => {
   const response = await fetchWithSession(`/api/rooms/${code}/claim`, { method: 'POST' });
   if (response.status === 409) return ((await response.json()) as { busy: BusyPlayer }).busy;

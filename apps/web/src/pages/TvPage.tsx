@@ -137,7 +137,9 @@ export const TvPage = () => {
   const { code = '' } = useParams();
   const { room, isMissing, isConnected } = useRoom(code);
 
-  if (!room || isMissing) return <RoomMessage code={code} isMissing={isMissing} />;
+  if (!room || isMissing) {
+    return <RoomMessage code={code} isMissing={isMissing} isConnected={isConnected} />;
+  }
 
   return (
     <>

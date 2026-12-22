@@ -18,6 +18,8 @@ import { createRoomPlayers } from '@/rooms/roomPlayers';
 import { createRoomStore } from '@/rooms/roomStore';
 import { createTvStore, tvChannel } from '@/rooms/tvStore';
 
+const HEARTBEAT_MS = 10_000;
+
 type ServerOptions = {
   port: number;
   redisUrl: string;
@@ -84,6 +86,8 @@ export const startServer = async ({
     adapter: createAdapter(redis, subscriber, { key: 'dartsapp' }),
     transports: ['websocket'],
     serveClient: false,
+    pingInterval: HEARTBEAT_MS,
+    pingTimeout: HEARTBEAT_MS,
     maxHttpBufferSize: MAX_MESSAGE_BYTES,
   });
   handleRooms(io, { rooms, players, games, tvs });

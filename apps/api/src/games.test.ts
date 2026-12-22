@@ -228,6 +228,26 @@ test('a player in one game cannot create, join or start another until it ends', 
   expect(await waiting.send({ type: 'rematch' })).toMatchObject({ error: 'player-busy', busy });
 });
 
+test('a player finds the running game on every device until it ends', async () => {
+  const [ania, bartek] = [await signUp(), await signUp()];
+  const playing = async ({ client }: typeof ania) =>
+    (await client.get('/api/rooms/playing')).body as unknown;
+  const act = await openRoom(ania.client, [ania.nick, bartek.nick]);
+  expect(await playing(bartek)).toEqual({ code: null });
+
+  await act({ type: 'start' });
+  expect(await playing(ania)).toEqual({ code: act.code });
+  expect(await playing(bartek)).toEqual({ code: act.code });
+
+  await act(...firstWins);
+  expect(await playing(bartek)).toEqual({ code: null });
+  await act({ type: 'rematch' });
+  expect(await playing(bartek)).toEqual({ code: act.code });
+  await act({ type: 'abandon' });
+  expect(await playing(bartek)).toEqual({ code: null });
+  expect((await request(server.httpServer).get('/api/rooms/playing')).status).toBe(401);
+});
+
 test('a guest is never blocked and a game abandoned halfway is not saved', async () => {
   const ania = await signUp();
   const first = await openRoom(ania.client, [ania.nick, 'Gość']);
