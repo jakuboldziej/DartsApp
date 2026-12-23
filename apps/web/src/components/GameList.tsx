@@ -5,6 +5,8 @@ import { Link } from 'react-router';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
+const outShortcuts = { straight: 'SO', double: 'DO', master: 'MO' };
+
 export const GameList = ({ games, userId }: { games: Game[]; userId: string }) => {
   const { t, i18n } = useTranslation();
   const average = useNumberFormat(1);
@@ -25,9 +27,11 @@ export const GameList = ({ games, userId }: { games: Game[]; userId: string }) =
                 <div className='flex flex-wrap justify-between gap-x-4 text-sm text-muted-foreground'>
                   <Link
                     to={`/stats/${id}`}
+                    title={`${settings.doubleIn ? 'double in, ' : ''}${settings.out} out`}
                     className='inline-flex items-center gap-1 after:absolute after:inset-0 after:rounded-2xl'
                   >
-                    {date.format(new Date(finishedAt))} · {settings.startScore} {settings.out} out
+                    {date.format(new Date(finishedAt))} · {settings.startScore}
+                    {settings.doubleIn && ' DI'} {outShortcuts[settings.out]}
                     <ChevronRight aria-hidden className='size-4' />
                   </Link>
                   {isTraining(game) ? (

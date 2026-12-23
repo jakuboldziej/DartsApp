@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Dart, Match } from './match';
 import { averageOf, playedLegs, sideDetails } from './matchDetails';
-import { addDart, addTotal, createMatch } from './moves';
+import { addDart, addTotal, createMatch, matchSteps } from './moves';
 
 const settings: Match['settings'] = {
   startScore: 301,
@@ -49,6 +49,22 @@ test('a leg keeps who threw, what was scored and what was left', () => {
     [0, 20, 0, 'won'],
   ]);
   expect(averageOf(leg?.turns.filter(({ side }) => side === 1) ?? [])).toBe(80);
+});
+
+test('steps lead from an empty match to the last throw, dart by dart or turn by turn', () => {
+  const start = createMatch(settings, ['Ania', 'Marek']);
+  const afterDart = addDart(start, T20);
+  const afterTurn = addDart(addDart(afterDart, miss), miss);
+  const afterTotal = addTotal(afterTurn, 100);
+
+  expect(matchSteps(afterTotal)).toEqual([
+    start,
+    afterDart,
+    addDart(afterDart, miss),
+    afterTurn,
+    afterTotal,
+  ]);
+  expect(matchSteps(start)).toEqual([start]);
 });
 
 test('details count high turns, first nine darts and darts thrown at a double', () => {

@@ -62,6 +62,16 @@ export const undoMove = (match: Match): Match => {
   return replaceTurns(match, set, leg, earlier);
 };
 
+export const matchSteps = (match: Match): Match[] => {
+  const steps = [match];
+  let current = match;
+  for (let earlier = undoMove(current); earlier !== current; earlier = undoMove(current)) {
+    steps.push(earlier);
+    current = earlier;
+  }
+  return steps.reverse();
+};
+
 export const createMatch = (settings: X01Settings, names: string[]): Match => ({
   settings,
   sides: names.map((name, index) => ({ players: [{ id: String(index), name }] })),

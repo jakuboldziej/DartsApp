@@ -82,6 +82,7 @@ test('the game shows scores, the current player and a checkout', async () => {
   const html = await render('/game');
 
   expect(html).toContain('T20 T20 BULL');
+  expect(html).not.toContain(pl.match.menu);
   expect(html).toContain('>241<');
   expect(html).toMatch(/aria-current="true"[^>]*>.*?Ania/);
 });
@@ -92,6 +93,7 @@ test('a finished game shows the winner and a rematch', async () => {
 
   expect(html).toContain('Wygrywa Ania');
   expect(html).toContain(pl.game.rematch);
+  expect(html).toContain(pl.match.menu);
 });
 
 test('a new game remembers the last players and rules', async () => {

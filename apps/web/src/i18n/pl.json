@@ -245,7 +245,16 @@
     "noThrows": "Rzuty tej gry nie są zapisane.",
     "legsWon": "Wygrane legi",
     "setsWon": "Wygrane sety",
-    "throws": "Rzuty"
+    "throws": "Rzuty",
+    "menu": "Powtórka i statystyki",
+    "replay": "Powtórka gry",
+    "play": "Odtwórz",
+    "pause": "Pauza",
+    "stepBack": "Poprzedni rzut",
+    "stepForward": "Następny rzut",
+    "position": "Miejsce w grze",
+    "speed": "Tempo",
+    "close": "Zamknij"
   },
   "cancel": "Anuluj"
 }

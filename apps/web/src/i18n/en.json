@@ -245,7 +245,16 @@
     "noThrows": "The throws of this game are not saved.",
     "legsWon": "Legs won",
     "setsWon": "Sets won",
-    "throws": "Throws"
+    "throws": "Throws",
+    "menu": "Replay and stats",
+    "replay": "Game replay",
+    "play": "Play",
+    "pause": "Pause",
+    "stepBack": "Previous throw",
+    "stepForward": "Next throw",
+    "position": "Position in the game",
+    "speed": "Speed",
+    "close": "Close"
   },
   "cancel": "Cancel"
 }

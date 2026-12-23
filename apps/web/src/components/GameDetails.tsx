@@ -8,13 +8,18 @@ import {
   type GameDetails as SavedGame,
   type PlayedLeg,
 } from '@dartsapp/shared';
+import { Play } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MatchDialog } from '@/components/MatchDialog';
+import { MatchReplay } from '@/components/MatchReplay';
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   Table,
@@ -80,18 +85,20 @@ const TurnTable = ({
   );
 };
 
-export const GameDetails = ({ game }: { game: SavedGame }) => {
-  const { t, i18n } = useTranslation();
+export const MatchDetails = ({
+  game,
+}: {
+  game: Pick<SavedGame, 'settings' | 'sides' | 'sets'>;
+}) => {
+  const { t } = useTranslation();
   const decimal = useNumberFormat(1);
   const percent = useNumberFormat(0, 'percent');
-  const { settings, sides, sets, finishedAt } = game;
-  const match = { settings, sides, sets };
-  const names = sides.map((_, side) => sideName(match, side));
-  const legs = playedLegs(match);
-  const details = sideDetails(match);
-  const { setsWon } = playMatch(match);
+  const { settings, sides } = game;
+  const names = sides.map((_, side) => sideName(game, side));
+  const legs = playedLegs(game);
+  const details = sideDetails(game);
+  const { setsWon } = playMatch(game);
   const hasThrows = legs.length > 0;
-  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' });
   const bySide = (value: (side: number) => string | number) => sides.map((_, side) => value(side));
 
   const rows = [
@@ -132,10 +139,105 @@ export const GameDetails = ({ game }: { game: SavedGame }) => {
   ];
 
   return (
+    <div className='grid grid-cols-1 gap-5 xl:grid-cols-2 xl:items-start'>
+      <Card>
+        <CardContent className='flex flex-col gap-3'>
+          <h2 className='font-semibold'>{t('match.details')}</h2>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className={stickyColumn}>
+                  <span className='sr-only'>{t('match.details')}</span>
+                </TableHead>
+                {sides.map(({ place }, side) => (
+                  <TableHead
+                    key={side}
+                    className={`max-w-32 truncate text-right ${place === 1 ? 'text-primary' : ''}`}
+                  >
+                    {!isTraining(game) && `${place}. `}
+                    {names[side]}
+                  </TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map(({ label, values }) => (
+                <TableRow key={label}>
+                  <TableHead
+                    scope='row'
+                    className={`${stickyColumn} font-normal whitespace-normal text-muted-foreground`}
+                  >
+                    {label}
+                  </TableHead>
+                  {values.map((value, side) => (
+                    <TableCell key={side} className={`${numberCell} font-semibold`}>
+                      {value}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          {hasThrows && <p className='text-xs text-muted-foreground'>{t('match.checkoutHint')}</p>}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className='flex flex-col gap-3'>
+          <h2 className='font-semibold'>{t('match.turns')}</h2>
+          {!hasThrows && <p className='text-muted-foreground'>{t('match.noThrows')}</p>}
+          <Accordion type='multiple' defaultValue={legs.length === 1 ? ['0'] : []}>
+            {legs.map((leg, index) => (
+              <AccordionItem key={index} value={String(index)}>
+                <AccordionTrigger className='min-h-11 items-center'>
+                  <span>
+                    {settings.setsToWin > 1 && `${t('game.set')} ${leg.set + 1} · `}
+                    {t('game.leg')} {leg.leg + 1}
+                    {!isTraining(game) && (
+                      <span className='font-normal text-muted-foreground'>
+                        {' · '}
+                        {t('match.legWonBy', { name: names[leg.winner] })}
+                      </span>
+                    )}
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <ul className='mb-2 flex flex-wrap gap-x-4 text-muted-foreground'>
+                    {names.map((name, side) => (
+                      <li key={side}>
+                        {name} {t('game.average')}{' '}
+                        <b className='text-foreground'>
+                          {decimal.format(
+                            averageOf(leg.turns.filter((turn) => turn.side === side)),
+                          )}
+                        </b>
+                      </li>
+                    ))}
+                  </ul>
+                  <TurnTable leg={leg} names={names} startScore={settings.startScore} />
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export const GameDetails = ({ game }: { game: SavedGame }) => {
+  const { t, i18n } = useTranslation();
+  const [isReplayOpen, setIsReplayOpen] = useState(false);
+  const { settings, sides, sets, finishedAt } = game;
+  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' });
+
+  return (
     <>
       <div>
         <h1 className='font-display text-2xl font-semibold break-words'>
-          {isTraining(game) ? t('stats.training') : names.join(' – ')}
+          {isTraining(game)
+            ? t('stats.training')
+            : sides.map((_, side) => sideName(game, side)).join(' – ')}
         </h1>
         <p className='text-sm text-muted-foreground'>
           {date.format(new Date(finishedAt))} · {settings.startScore} {settings.out} out
@@ -143,91 +245,23 @@ export const GameDetails = ({ game }: { game: SavedGame }) => {
         </p>
       </div>
 
-      <div className='grid grid-cols-1 gap-5 xl:grid-cols-2 xl:items-start'>
-        <Card>
-          <CardContent className='flex flex-col gap-3'>
-            <h2 className='font-semibold'>{t('match.details')}</h2>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className={stickyColumn}>
-                    <span className='sr-only'>{t('match.details')}</span>
-                  </TableHead>
-                  {sides.map(({ place }, side) => (
-                    <TableHead
-                      key={side}
-                      className={`max-w-32 truncate text-right ${place === 1 ? 'text-primary' : ''}`}
-                    >
-                      {!isTraining(game) && `${place}. `}
-                      {names[side]}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map(({ label, values }) => (
-                  <TableRow key={label}>
-                    <TableHead
-                      scope='row'
-                      className={`${stickyColumn} font-normal whitespace-normal text-muted-foreground`}
-                    >
-                      {label}
-                    </TableHead>
-                    {values.map((value, side) => (
-                      <TableCell key={side} className={`${numberCell} font-semibold`}>
-                        {value}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            {hasThrows && (
-              <p className='text-xs text-muted-foreground'>{t('match.checkoutHint')}</p>
-            )}
-          </CardContent>
-        </Card>
+      {sets.length > 0 && (
+        <MatchDialog
+          title={t('match.replay')}
+          isOpen={isReplayOpen}
+          onOpenChange={setIsReplayOpen}
+          trigger={
+            <Button variant='outline' className='sm:self-start'>
+              <Play aria-hidden />
+              {t('match.replay')}
+            </Button>
+          }
+        >
+          <MatchReplay match={game} />
+        </MatchDialog>
+      )}
 
-        <Card>
-          <CardContent className='flex flex-col gap-3'>
-            <h2 className='font-semibold'>{t('match.turns')}</h2>
-            {!hasThrows && <p className='text-muted-foreground'>{t('match.noThrows')}</p>}
-            <Accordion type='multiple' defaultValue={legs.length === 1 ? ['0'] : []}>
-              {legs.map((leg, index) => (
-                <AccordionItem key={index} value={String(index)}>
-                  <AccordionTrigger className='min-h-11 items-center'>
-                    <span>
-                      {settings.setsToWin > 1 && `${t('game.set')} ${leg.set + 1} · `}
-                      {t('game.leg')} {leg.leg + 1}
-                      {!isTraining(game) && (
-                        <span className='font-normal text-muted-foreground'>
-                          {' · '}
-                          {t('match.legWonBy', { name: names[leg.winner] })}
-                        </span>
-                      )}
-                    </span>
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <ul className='mb-2 flex flex-wrap gap-x-4 text-muted-foreground'>
-                      {names.map((name, side) => (
-                        <li key={side}>
-                          {name} {t('game.average')}{' '}
-                          <b className='text-foreground'>
-                            {decimal.format(
-                              averageOf(leg.turns.filter((turn) => turn.side === side)),
-                            )}
-                          </b>
-                        </li>
-                      ))}
-                    </ul>
-                    <TurnTable leg={leg} names={names} startScore={settings.startScore} />
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </CardContent>
-        </Card>
-      </div>
+      <MatchDetails game={game} />
     </>
   );
 };

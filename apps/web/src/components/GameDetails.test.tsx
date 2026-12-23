@@ -46,6 +46,7 @@ test('a game shows stats and every turn, as darts or as a total', async () => {
   const page = await render(game);
 
   expect(page).toContain('Ania – Marek');
+  expect(page).toContain(pl.match.replay);
   expect(page).toContain('(1/1)');
   expect(page).toMatch(/>Start<\/td><td[^>]*>301</);
   expect(page).toContain('>D20<');
@@ -57,5 +58,6 @@ test('a game without saved throws shows only its result', async () => {
 
   expect(page).toContain(pl.match.noThrows);
   expect(page).not.toContain(pl.match.firstNine);
+  expect(page).not.toContain(pl.match.replay);
   expect(page).toContain(pl.stats.bestTurn);
 });

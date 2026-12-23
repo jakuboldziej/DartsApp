@@ -9,6 +9,7 @@ import { AlertDialogAction } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Celebration } from '@/components/game/Celebration';
 import { DartKeypad } from '@/components/game/DartKeypad';
+import { MatchMenu } from '@/components/game/MatchMenu';
 import { MatchTitle } from '@/components/game/MatchTitle';
 import { Scoreboard } from '@/components/game/Scoreboard';
 import { TotalKeypad } from '@/components/game/TotalKeypad';
@@ -177,6 +178,7 @@ export const Game = ({
                   <UndoKey onClick={undo} />
                 </>
               )}
+              <MatchMenu match={match} />
             </section>
           )}
           {next && onAbandon && (

@@ -111,8 +111,8 @@ test('the summary and history show results from the point of view of the player'
             finishedAt: '2026-12-22T12:00:00.000Z',
             settings: {
               startScore: 501,
-              doubleIn: false,
-              out: 'double',
+              doubleIn: true,
+              out: 'straight',
               legsToWin: 1,
               setsToWin: 1,
             },
@@ -130,6 +130,7 @@ test('the summary and history show results from the point of view of the player'
   expect(page).toContain('3 : 1');
   expect(page).toContain('50,1');
   expect(page).toContain('61,2');
+  expect(page).toContain('501 DI SO');
   expect(page).toContain(pl.stats.lost);
   expect(page.indexOf('1. Bartek')).toBeLessThan(page.indexOf('2. Ania'));
 });
