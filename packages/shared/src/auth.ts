@@ -24,6 +24,7 @@ export const loginSchema = z.object({
 });
 
 export const verifyEmailSchema = z.object({ token: tokenSchema });
+export const takeGuestGamesSchema = z.object({ token: tokenSchema });
 export const forgotPasswordSchema = z.object({ email: emailSchema });
 export const resetPasswordSchema = z.object({ token: tokenSchema, password: newPasswordSchema });
 export const changePasswordSchema = z.object({

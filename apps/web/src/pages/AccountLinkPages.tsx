@@ -1,14 +1,13 @@
 import { forgotPasswordSchema, resetPasswordSchema } from '@dartsapp/shared';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { z } from 'zod';
 import { AuthForm } from '@/components/AuthForm';
 import { useAuth } from '@/lib/auth';
+import { useLinkToken } from '@/lib/useLinkToken';
 
 const newPasswordSchema = resetPasswordSchema.pick({ password: true });
-
-const useLinkToken = () => useState(() => window.location.hash.slice(1))[0];
 
 const LinkPage = ({
   title,

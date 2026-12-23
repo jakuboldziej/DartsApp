@@ -63,8 +63,8 @@ test('player stats compare places with each rival and keep training apart', () =
     bestTurn: 100,
     bestCheckout: 0,
     rivals: [
-      { name: 'a', games: 2, wins: 0 },
-      { name: 'Gość', games: 1, wins: 1 },
+      { name: 'a', isGuest: false, games: 2, wins: 0 },
+      { name: 'Gość', isGuest: true, games: 1, wins: 1 },
     ],
     training: { games: 1, average: (301 / 9) * 3, bestTurn: 180, bestCheckout: 121 },
   });

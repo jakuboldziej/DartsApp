@@ -1,4 +1,5 @@
 import {
+  DELETED_PLAYER,
   gameSides,
   isRoomOver,
   playerStats,
@@ -9,6 +10,7 @@ import {
   type Player,
   type PlayerStats,
   type Room,
+  type User,
 } from '@dartsapp/shared';
 import type { Db } from 'mongodb';
 import type { UserStore } from '@/auth/userStore';
@@ -23,7 +25,6 @@ export type GameDocument = Timestamps & {
 };
 
 const PAGE_SIZE = 20;
-const DELETED_PLAYER = '—';
 
 const isRecorded = (room: Room) => Boolean(room.ownerId) && isRoomOver(room);
 
@@ -98,6 +99,28 @@ export const createGameStore = async (db: Db, users: UserStore) => {
         .sort({ finishedAt: -1 })
         .toArray();
       return playerStats(found, userId);
+    },
+
+    linkGuest: async (fromUserId: string, name: string, { id, nick }: User): Promise<number> => {
+      const pattern = new RegExp(`^${name.replace(/[$()*+.?[\\\]^{|}]/g, '\\$&')}$`, 'i');
+      const { modifiedCount } = await games.updateMany(
+        {
+          'sides.players.userId': { $eq: fromUserId, $ne: id },
+          sides: {
+            $elemMatch: {
+              players: { $elemMatch: { name: pattern, userId: { $exists: false } } },
+            },
+          },
+        },
+        {
+          $set: {
+            'sides.$[].players.$[guest].name': nick,
+            'sides.$[].players.$[guest].userId': id,
+          },
+        },
+        { arrayFilters: [{ 'guest.name': pattern, 'guest.userId': { $exists: false } }] },
+      );
+      return modifiedCount;
     },
 
     forgetPlayer: async (userId: string) => {

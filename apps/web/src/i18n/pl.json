@@ -256,5 +256,25 @@
     "speed": "Tempo",
     "close": "Zamknij"
   },
+  "guestGames": {
+    "give": "Przekaż gry",
+    "giveTo": "Przekaż gry gościa {{name}}",
+    "title": "Gry gościa {{name}}",
+    "hint": "Ta osoba może dopisać Wasze wspólne gry ({{games}}) do swojego konta, także takiego, które dopiero założy. Pokaż jej kod albo wyślij link.",
+    "scope": "Przejdą wszystkie Wasze gry zapisane pod tym imieniem. Link działa raz, przez 7 dni.",
+    "qr": "Kod QR z linkiem do gier gościa",
+    "link": "Link do gier",
+    "copy": "Kopiuj link",
+    "copied": "Skopiowano",
+    "share": "Wyślij link",
+    "failed": "Nie udało się utworzyć linku. Spróbuj ponownie.",
+    "takeTitle": "Twoje gry jako gość",
+    "takeIntro": "Ktoś, z kim grasz, przekazuje Ci wspólne gry zapisane dotąd na gościa. Trafią do Twoich statystyk.",
+    "logInHint": "Załóż konto albo się zaloguj, a potem potwierdź przejęcie gier.",
+    "take": "Dodaj gry do konta {{nick}}",
+    "taken": "Dodane gry: {{games}}",
+    "nothing": "Nie było gier do dodania. Jeśli to Twój własny link, utwórz nowy i wyślij go drugiej osobie.",
+    "openStats": "Zobacz statystyki"
+  },
   "cancel": "Anuluj"
 }

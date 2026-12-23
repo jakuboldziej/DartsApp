@@ -212,6 +212,48 @@ test('a guest game can be saved after it ends, unless a player is busy elsewhere
   expect((await ania.client.post('/api/rooms/AAAAAA/claim')).status).toBe(404);
 });
 
+test('a guest who signed up takes over the games shared with the player who sent the link', async () => {
+  const [ania, celina] = [await signUp(), await signUp()];
+  const guest = `Łukasz (${run}`;
+  for (const name of [guest, guest.toUpperCase()]) {
+    const act = await openRoom(ania.client, [ania.nick, name]);
+    await act({ type: 'start' }, ...firstWins);
+  }
+  const other = await openRoom(celina.client, [celina.nick, guest]);
+  await other({ type: 'start' }, ...firstWins);
+  const łukasz = await signUp();
+  const link = async () =>
+    (await ania.client.post('/api/games/guest-link').send({ name: guest })).body as object;
+  const take = (client: ReturnType<typeof request.agent>, body: object) =>
+    client.post('/api/games/take-guest-games').send(body);
+
+  const sent = await link();
+  expect((await take(request.agent(server.httpServer), sent)).status).toBe(401);
+  expect((await take(łukasz.client, sent)).body).toEqual({ added: 2 });
+  expect((await take(łukasz.client, sent)).status).toBe(400);
+  expect((await take(łukasz.client, await link())).body).toEqual({ added: 0 });
+
+  expect(await łukasz.stats()).toMatchObject({ games: 2, rivals: [{ name: ania.nick, games: 2 }] });
+  expect(await ania.stats()).toMatchObject({
+    games: 2,
+    rivals: [{ name: łukasz.nick, isGuest: false, games: 2 }],
+  });
+  expect(await celina.stats()).toMatchObject({ rivals: [{ name: guest, isGuest: true }] });
+});
+
+test('a player cannot take over the guests of own games or players of deleted accounts', async () => {
+  const ania = await signUp();
+  const act = await openRoom(ania.client, [ania.nick, 'Gość']);
+  await act({ type: 'start' }, ...firstWins);
+  const link = (name: string) => ania.client.post('/api/games/guest-link').send({ name });
+
+  const own = (await link('Gość')).body as object;
+  expect((await ania.client.post('/api/games/take-guest-games').send(own)).body).toEqual({
+    added: 0,
+  });
+  expect((await link('—')).status).toBe(400);
+});
+
 test('a phone opens its game on a waiting TV once', async () => {
   const { code } = await openRoom(request.agent(server.httpServer), ['Ania', 'Bartek']);
   const token = (await socket.timeout(2000).emitWithAck('tv:wait')) as string;

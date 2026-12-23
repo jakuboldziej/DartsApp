@@ -23,6 +23,25 @@ export const fetchGame = async (id: string): Promise<GameDetails | null> => {
   return (await parse(response, z.object({ game: gameDetailsSchema }))).game;
 };
 
+const post = (path: string, body: object) =>
+  fetchWithSession(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+export const createGuestLink = async (name: string): Promise<string> => {
+  const response = await post('/api/games/guest-link', { name });
+  const { token } = await parse(response, z.object({ token: z.string() }));
+  return `${window.location.origin}/guest-games#${token}`;
+};
+
+export const takeGuestGames = async (token: string): Promise<number | 'invalid-token'> => {
+  const response = await post('/api/games/take-guest-games', { token });
+  if (response.status === 400) return 'invalid-token';
+  return (await parse(response, z.object({ added: z.number() }))).added;
+};
+
 export const fetchGames = async (offset: number): Promise<Game[]> =>
   (await read(`/api/games?offset=${offset}`, z.object({ games: z.array(gameSchema) }))).games;
 

@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 
-const TTL_SECONDS = { email: 24 * 60 * 60, password: 30 * 60 };
+const TTL_SECONDS = { email: 24 * 60 * 60, password: 30 * 60, guest: 7 * 24 * 60 * 60 };
 
 const TAKE = `
 local stored = redis.call('HMGET', KEYS[1], 'secret', 'data')
@@ -9,7 +9,11 @@ redis.call('DEL', KEYS[1])
 return stored[2]
 `;
 
-type LinkData = { email: { from: string; to: string }; password: { email: string } };
+type LinkData = {
+  email: { from: string; to: string };
+  password: { email: string };
+  guest: { fromUserId: string; name: string };
+};
 type Purpose = keyof LinkData;
 
 type RedisCommands = {

@@ -256,5 +256,25 @@
     "speed": "Speed",
     "close": "Close"
   },
+  "guestGames": {
+    "give": "Hand over games",
+    "giveTo": "Hand over the games of guest {{name}}",
+    "title": "Games of guest {{name}}",
+    "hint": "This person can add the games you played together ({{games}}) to their account, also one they are yet to create. Show them the code or send the link.",
+    "scope": "All your games saved under this name will move. The link works once, for 7 days.",
+    "qr": "QR code with the link to the guest games",
+    "link": "Link to the games",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "share": "Send link",
+    "failed": "The link could not be created. Try again.",
+    "takeTitle": "Your games as a guest",
+    "takeIntro": "Someone you play with is handing over the games you played as a guest. They will count in your stats.",
+    "logInHint": "Create an account or log in, then confirm taking over the games.",
+    "take": "Add games to account {{nick}}",
+    "taken": "Games added: {{games}}",
+    "nothing": "There were no games to add. If this is your own link, create a new one and send it to the other person.",
+    "openStats": "See stats"
+  },
   "cancel": "Cancel"
 }

@@ -4,7 +4,7 @@ type JoinQrProps = { path: string; title: string; className?: string };
 
 export const JoinQr = ({ path, title, className = 'size-44' }: JoinQrProps) => (
   <QRCodeSVG
-    value={`${window.location.origin}${path}`}
+    value={new URL(path, window.location.origin).href}
     title={title}
     marginSize={2}
     bgColor='#f2f3f5'

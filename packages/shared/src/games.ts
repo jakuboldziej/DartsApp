@@ -3,6 +3,8 @@ import { playerSchema, setSchema, x01SettingsSchema, type Match } from './match'
 import { sideStats, threeDartAverage } from './stats';
 import { playMatch } from './x01';
 
+export const DELETED_PLAYER = '—';
+
 const countSchema = z.int().min(0);
 
 export const gameSideSchema = z.object({
@@ -32,8 +34,14 @@ const trainingStatsSchema = z.object({
 
 export const playerStatsSchema = trainingStatsSchema.extend({
   wins: countSchema,
-  rivals: z.array(z.object({ name: z.string(), games: countSchema, wins: countSchema })),
+  rivals: z.array(
+    z.object({ name: z.string(), isGuest: z.boolean(), games: countSchema, wins: countSchema }),
+  ),
   training: trainingStatsSchema,
+});
+
+export const guestLinkSchema = z.object({
+  name: playerSchema.shape.name.refine((name) => name !== DELETED_PLAYER),
 });
 
 export type GameSide = z.infer<typeof gameSideSchema>;
@@ -79,7 +87,12 @@ export const playerStats = (newestFirst: Pick<Game, 'sides'>[], userId: string):
     for (const other of sides.filter((side) => side !== own)) {
       for (const { userId: rivalId, name } of other.players) {
         const key = rivalId ?? `guest ${name.toLowerCase()}`;
-        const rival = rivals.get(key) ?? { name, games: 0, wins: 0 };
+        const rival = rivals.get(key) ?? {
+          name,
+          isGuest: !rivalId && name !== DELETED_PLAYER,
+          games: 0,
+          wins: 0,
+        };
         rival.games += 1;
         rival.wins += own.place < other.place ? 1 : 0;
         rivals.set(key, rival);

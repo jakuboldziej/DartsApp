@@ -1,5 +1,7 @@
 import type { PlayerStats } from '@dartsapp/shared';
 import { useTranslation } from 'react-i18next';
+import { GuestLink } from '@/components/GuestLink';
+import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
@@ -45,10 +47,16 @@ export const StatsSummary = ({ stats }: { stats: PlayerStats }) => {
             <CardContent className='flex flex-col gap-3'>
               <h2 className='font-semibold'>{t('stats.rivals')}</h2>
               <ul className='flex flex-col gap-2'>
-                {stats.rivals.map(({ name, games, wins }, index) => (
-                  <li key={index} className='flex justify-between gap-3'>
+                {stats.rivals.map(({ name, isGuest, games, wins }, index) => (
+                  <li key={index} className='flex items-center gap-3'>
                     <span className='min-w-0 truncate'>{name}</span>
-                    <span className='shrink-0 font-display font-bold tabular-nums'>
+                    {isGuest && (
+                      <>
+                        <Badge variant='secondary'>{t('room.guest')}</Badge>
+                        <GuestLink name={name} games={games} />
+                      </>
+                    )}
+                    <span className='ml-auto shrink-0 font-display font-bold tabular-nums'>
                       {wins} : {games - wins}
                     </span>
                   </li>

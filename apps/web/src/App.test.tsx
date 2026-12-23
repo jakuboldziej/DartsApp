@@ -80,6 +80,13 @@ test.each([
   },
 );
 
+test('a link with guest games asks to log in or shows the account that takes them', async () => {
+  const signedIn = await render('/guest-games', 'pl', { ...signedOut, user: ania });
+
+  expect(signedIn).toContain(pl.guestGames.take.replace('{{nick}}', ania.nick));
+  expect(await render('/guest-games')).toContain(pl.auth.submitRegister);
+});
+
 test('stats are shown only to a player who logged in', async () => {
   expect(await render('/stats', 'pl', { ...signedOut, user: ania })).toContain(pl.stats.loading);
   expect(await render('/stats')).not.toContain(pl.stats.title);
@@ -99,7 +106,7 @@ test('the summary and history show results from the point of view of the player'
           average: 50.14,
           bestTurn: 140,
           bestCheckout: 0,
-          rivals: [{ name: 'Bartek', games: 4, wins: 3 }],
+          rivals: [{ name: 'Bartek', isGuest: true, games: 4, wins: 3 }],
           training: { games: 7, average: 61.24, bestTurn: 180, bestCheckout: 0 },
         }}
       />
@@ -128,6 +135,7 @@ test('the summary and history show results from the point of view of the player'
 
   expect(page).toContain('3 (75%)');
   expect(page).toContain('3 : 1');
+  expect(page).toContain(pl.guestGames.give);
   expect(page).toContain('50,1');
   expect(page).toContain('61,2');
   expect(page).toContain('501 DI SO');

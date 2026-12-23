@@ -6,6 +6,7 @@ import { AccountPage } from '@/pages/AccountPage';
 import { AuthPage } from '@/pages/AuthPage';
 import { GameDetailsPage } from '@/pages/GameDetailsPage';
 import { GamePage } from '@/pages/GamePage';
+import { GuestGamesPage } from '@/pages/GuestGamesPage';
 import { HomePage } from '@/pages/HomePage';
 import { NewGamePage } from '@/pages/NewGamePage';
 import { RoomPage } from '@/pages/RoomPage';
@@ -29,6 +30,7 @@ export const App = () => (
       <Route path='register' element={<AuthPage mode='register' />} />
       <Route path='forgot-password' element={<ForgotPasswordPage />} />
       <Route path='reset-password' element={<ResetPasswordPage />} />
+      <Route path='guest-games' element={<GuestGamesPage />} />
       <Route path='verify-email' element={<VerifyEmailPage />} />
       <Route
         path='stats'
