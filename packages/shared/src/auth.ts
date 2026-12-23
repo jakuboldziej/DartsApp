@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SUPPORTED_LOCALES } from './i18n';
 import { playerSchema } from './match';
 
 export const MIN_PASSWORD_LENGTH = 10;
@@ -8,6 +9,7 @@ const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
 
 const newPasswordSchema = z.string().min(MIN_PASSWORD_LENGTH).max(MAX_PASSWORD_LENGTH);
 const currentPasswordSchema = z.string().min(1).max(MAX_PASSWORD_LENGTH);
+const localeSchema = z.enum(SUPPORTED_LOCALES);
 const tokenSchema = z.string().min(1).max(200);
 
 export const registerSchema = z.object({
@@ -33,12 +35,14 @@ export const changeEmailSchema = z.object({
   currentPassword: currentPasswordSchema,
 });
 export const deleteAccountSchema = z.object({ currentPassword: currentPasswordSchema });
+export const changeLocaleSchema = z.object({ locale: localeSchema });
 
 export const userSchema = z.object({
   id: z.string(),
   email: z.string(),
   nick: z.string(),
   isEmailVerified: z.boolean(),
+  locale: localeSchema.optional(),
 });
 
 export const authErrorSchema = z.enum([

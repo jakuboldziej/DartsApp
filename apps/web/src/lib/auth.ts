@@ -14,6 +14,7 @@ type AuthAction =
   | 'reset-password'
   | 'change-password'
   | 'change-email'
+  | 'change-locale'
   | 'delete-account';
 
 export type Auth = {

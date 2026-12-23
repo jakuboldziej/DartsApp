@@ -72,6 +72,7 @@ test('registration logs in and stores only an Argon2id hash', async () => {
       email: input.email,
       nick: input.nick,
       isEmailVerified: false,
+      locale: 'pl',
     },
   });
   expect(cookieOf(response, 'access')).toMatch(/HttpOnly; SameSite=Lax/);
@@ -189,6 +190,14 @@ test('mails use the language of the request', async () => {
   expect((await mailTo(user.email, '/verify-email#')).subject).toMatch(/^Confirm/);
 });
 
+test('an account remembers its language', async () => {
+  const user = await signUp();
+
+  expect((await user.act('change-locale', { locale: 'de' })).status).toBe(400);
+  expect((await user.act('change-locale', { locale: 'en' })).status).toBe(204);
+  expect(await user.me()).toMatchObject({ locale: 'en' });
+});
+
 test('a password reset works once, ends every session and cancels other links', async () => {
   const user = await signUp();
   await user.act('change-email', { email: `new-${user.email}`, currentPassword: password });
@@ -254,9 +263,15 @@ test('deleting an account needs the password and removes its data', async () => 
 });
 
 test('account changes need a login', async () => {
-  const body = { email: 'a@example.com', currentPassword: password, password };
+  const body = { email: 'a@example.com', currentPassword: password, password, locale: 'en' };
 
-  for (const path of ['change-password', 'change-email', 'delete-account', 'resend-verification'])
+  for (const path of [
+    'change-password',
+    'change-email',
+    'change-locale',
+    'delete-account',
+    'resend-verification',
+  ])
     expect((await send(path, body)).body).toEqual({ error: 'no-session' });
 });
 

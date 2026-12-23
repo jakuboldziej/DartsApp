@@ -1,5 +1,5 @@
 import { hash, verify } from '@node-rs/argon2';
-import type { Credentials, Registration, User } from '@dartsapp/shared';
+import type { Credentials, Locale, Registration, User } from '@dartsapp/shared';
 import { MongoServerError, ObjectId, type Db, type WithId } from 'mongodb';
 import { timestampedCollection, type Timestamps } from '@/timestamps';
 
@@ -8,16 +8,18 @@ type UserDocument = Timestamps & {
   nick: string;
   passwordHash: string;
   emailVerifiedAt?: Date;
+  locale?: Locale;
 };
 
 const DUPLICATE_KEY = 11000;
 const MAX_FOUND_NICKS = 5;
 
-const toUser = ({ _id, email, nick, emailVerifiedAt }: WithId<UserDocument>): User => ({
+const toUser = ({ _id, email, nick, emailVerifiedAt, locale }: WithId<UserDocument>): User => ({
   id: _id.toHexString(),
   email,
   nick,
   isEmailVerified: emailVerifiedAt !== undefined,
+  locale,
 });
 
 const NICK_COLLATION = { locale: 'pl', strength: 2 };
@@ -32,17 +34,17 @@ export const createUserStore = async (db: Db) => {
   const unknownUserHash = await hash('unknown user');
 
   return {
-    register: async ({
-      email,
-      nick,
-      password,
-    }: Registration): Promise<User | 'email-taken' | 'nick-taken'> => {
+    register: async (
+      { email, nick, password }: Registration,
+      locale: Locale,
+    ): Promise<User | 'email-taken' | 'nick-taken'> => {
       const now = new Date();
       const user = {
         _id: new ObjectId(),
         email,
         nick,
         passwordHash: await hash(password),
+        locale,
         createdAt: now,
         updatedAt: now,
       };
@@ -96,6 +98,10 @@ export const createUserStore = async (db: Db) => {
     setPassword: async (id: string, password: string) => {
       const passwordHash = await hash(password);
       await users.updateOne({ _id: new ObjectId(id) }, { $set: { passwordHash } });
+    },
+
+    setLocale: async (id: string, locale: Locale) => {
+      await users.updateOne({ _id: new ObjectId(id) }, { $set: { locale } });
     },
 
     confirmEmail: async (

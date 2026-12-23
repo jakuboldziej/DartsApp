@@ -4,6 +4,7 @@ import { initReactI18next } from 'react-i18next';
 import { detectLocale } from './detectLocale';
 import en from './en.json';
 import pl from './pl.json';
+import { loadLocale } from './savedLocale';
 
 i18n.on('languageChanged', (language) => {
   document.documentElement.lang = language;
@@ -11,7 +12,7 @@ i18n.on('languageChanged', (language) => {
 
 void i18n.use(initReactI18next).init({
   resources: { pl: { translation: pl }, en: { translation: en } },
-  lng: detectLocale(navigator.languages),
+  lng: detectLocale([loadLocale(), ...navigator.languages]),
   fallbackLng: DEFAULT_LOCALE,
   supportedLngs: SUPPORTED_LOCALES,
   interpolation: { escapeValue: false },

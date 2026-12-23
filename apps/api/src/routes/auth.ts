@@ -19,12 +19,12 @@ export const createAuthRouter = (services: AuthServices) => {
     const input = readBody(registerSchema, req, res);
     if (!input || (await session.isLimited(res, 'register', req.ip ?? ''))) return;
 
-    const user = await users.register(input);
+    const locale = localeOf(req);
+    const user = await users.register(input, locale);
     if (typeof user === 'string') {
       fail(res, 409, user);
       return;
     }
-    const locale = localeOf(req);
     inBackground(req.log, async () => {
       const data = { from: user.email, to: user.email };
       await mails.sendConfirmation(user.email, await links.create('email', user.id, data), locale);

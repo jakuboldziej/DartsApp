@@ -1,5 +1,6 @@
 import {
   changeEmailSchema,
+  changeLocaleSchema,
   changePasswordSchema,
   deleteAccountSchema,
   forgotPasswordSchema,
@@ -107,6 +108,15 @@ export const createAccountRouter = (services: AuthServices) => {
     const token = await links.create('email', user.id, { from: user.email, to: input.email });
     await mails.sendConfirmation(input.email, token, localeOf(req));
     await mails.sendChangeNotice(user.email, localeOf(req));
+    res.status(204).end();
+  });
+
+  router.post('/change-locale', async (req, res) => {
+    const input = readBody(changeLocaleSchema, req, res);
+    const user = input && (await session.requireUser(req, res));
+    if (!user) return;
+
+    await users.setLocale(user.id, input.locale);
     res.status(204).end();
   });
 

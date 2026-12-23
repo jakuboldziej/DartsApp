@@ -1,10 +1,16 @@
 import type { User } from '@dartsapp/shared';
 import { useEffect, useState, type ReactNode } from 'react';
+import { chooseLocale } from '@/i18n/savedLocale';
 import { AuthContext, fetchUser, sendAuth, type Auth } from '@/lib/auth';
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const locale = user?.locale;
+
+  useEffect(() => {
+    if (locale) chooseLocale(locale);
+  }, [locale]);
 
   useEffect(() => {
     let isCurrent = true;
