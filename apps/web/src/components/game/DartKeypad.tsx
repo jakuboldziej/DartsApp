@@ -32,7 +32,7 @@ export const DartKeypad = ({ onDart, onUndo, canUndo }: DartKeypadProps) => {
   const [multiplier, setMultiplier] = useState<Dart['multiplier']>(1);
 
   const throwDart = (segment: number) => {
-    onDart({ segment, multiplier: segment === 0 ? 1 : multiplier });
+    onDart({ segment, multiplier });
     setMultiplier(1);
   };
 
@@ -75,6 +75,7 @@ export const DartKeypad = ({ onDart, onUndo, canUndo }: DartKeypadProps) => {
         </Key>
         <Key
           aria-label={t('game.miss')}
+          disabled={multiplier !== 1}
           onClick={() => {
             throwDart(0);
           }}
