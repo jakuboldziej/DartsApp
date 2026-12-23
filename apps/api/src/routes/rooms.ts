@@ -1,4 +1,4 @@
-import { createMatch, createRoomSchema, type Room } from '@dartsapp/shared';
+import { applyRoomAction, createMatch, createRoomSchema, type Room } from '@dartsapp/shared';
 import { Router } from 'express';
 import { createHttpSession, type AuthServices } from '@/auth/http';
 import { deviceIdOf, type AccessStore } from '@/rooms/accessStore';
@@ -39,7 +39,12 @@ export const createRoomsRouter = ({
       res.status(409).json({ error: 'player-busy', busy });
       return;
     }
-    const { code } = await rooms.create(match, owner?.id);
+    const room = await rooms.create(match, owner?.id);
+    const { code } = room;
+    if (input.data.isTraining && match.sides.length === 1) {
+      await players.markPlaying(match, code);
+      await rooms.save(applyRoomAction(room, { type: 'start' }), room.version);
+    }
     await access.addPlayer(code, device);
     res.status(201).json({ code });
   });

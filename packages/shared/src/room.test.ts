@@ -9,6 +9,7 @@ import {
   type Room,
   type RoomAction,
 } from './room';
+import { playMatch } from './x01';
 
 const settings = {
   startScore: 301,
@@ -66,6 +67,12 @@ test('a started room plays the match, undoes and starts a rematch', () => {
   });
 });
 
+test('one player can train alone', () => {
+  const training = act(roomOf('Ania'), start, total(180), total(180), total(121));
+
+  expect(playMatch(training.match)).toMatchObject({ places: [0], next: null });
+});
+
 test('an abandoned game goes back to the lobby without its throws', () => {
   const room = act(roomOf('Ania', 'Marek'), start, total(180), { type: 'abandon' });
 
@@ -79,7 +86,6 @@ test.each<[string, Room, RoomAction]>([
   ['a ninth player', roomOf('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'), { type: 'join', name: 'i' }],
   ['removing the last player', roomOf('Ania'), { type: 'remove', playerId: '0' }],
   ['removing an unknown player', roomOf('Ania', 'Ola'), { type: 'remove', playerId: '7' }],
-  ['starting alone', roomOf('Ania'), start],
   ['a throw before the start', roomOf('Ania', 'Ola'), total(60)],
   ['joining after the start', act(roomOf('Ania', 'Ola'), start), { type: 'join', name: 'Jan' }],
   ['an early rematch', act(roomOf('Ania', 'Ola'), start), { type: 'rematch' }],

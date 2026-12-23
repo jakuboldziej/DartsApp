@@ -1,10 +1,4 @@
-import {
-  playMatch,
-  undoMove,
-  type Match,
-  type MatchAction,
-  type X01MatchState,
-} from '@dartsapp/shared';
+import { playMatch, type Match, type MatchAction } from '@dartsapp/shared';
 import { Tv, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +7,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ConnectionStatus } from '@/components/ConnectionStatus';
 import { AlertDialogAction } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { Celebration } from '@/components/game/Celebration';
 import { DartKeypad } from '@/components/game/DartKeypad';
 import { MatchTitle } from '@/components/game/MatchTitle';
 import { Scoreboard } from '@/components/game/Scoreboard';
@@ -20,6 +15,7 @@ import { TotalKeypad } from '@/components/game/TotalKeypad';
 import { TurnDarts } from '@/components/game/TurnDarts';
 import { UndoKey } from '@/components/game/UndoKey';
 import { SegmentedControl } from '@/components/SegmentedControl';
+import { lastLegWinner } from '@/lib/celebration';
 import { currentTurn, sideName } from '@/lib/currentTurn';
 import { dartLabel } from '@/lib/dartLabel';
 
@@ -30,15 +26,6 @@ type GameProps = {
   viewerPanel?: ReactNode;
   roomCode?: string;
   isDisabled?: boolean;
-};
-
-const lastLegWinner = (match: Match, after: X01MatchState) => {
-  const before = playMatch(undoMove(match));
-  return match.sides.findIndex(
-    (_, side) =>
-      (after.setsWon[side] ?? 0) > (before.setsWon[side] ?? 0) ||
-      (after.legsWon[side] ?? 0) > (before.legsWon[side] ?? 0),
-  );
 };
 
 export const Game = ({
@@ -56,7 +43,8 @@ export const Game = ({
   const { darts, playerName, remaining, checkout } = currentTurn(match, state);
   const mode = isTurnOpen ? 'darts' : chosenMode;
   const canUndo = match.sets.length > 0;
-  const winner = lastLegWinner(match, state);
+  const winner = lastLegWinner(match);
+  const isTraining = match.sides.length === 1;
 
   const undo = () => {
     onAction?.({ type: 'undo' });
@@ -64,6 +52,7 @@ export const Game = ({
 
   return (
     <div className='mx-auto flex min-h-dvh max-w-7xl flex-col'>
+      <Celebration match={match} />
       <header className='grid h-14 shrink-0 short:h-11 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-border px-1.5'>
         <Button asChild variant='ghost' size='icon' className='size-11'>
           <Link to='/' aria-label={t('game.exit')}>
@@ -163,15 +152,19 @@ export const Game = ({
           {!next && (
             <section className='flex flex-col gap-4 rounded-2xl border border-primary bg-primary/10 p-5'>
               <h2 className='font-display text-2xl font-bold'>
-                {t('game.wonBy', { name: sideName(match, places[0] ?? 0) })}
+                {isTraining
+                  ? t('game.trainingDone')
+                  : t('game.wonBy', { name: sideName(match, places[0] ?? 0) })}
               </h2>
-              <ol className='flex flex-col gap-1'>
-                {places.map((side, index) => (
-                  <li key={side}>
-                    {index + 1}. {sideName(match, side)}
-                  </li>
-                ))}
-              </ol>
+              {!isTraining && (
+                <ol className='flex flex-col gap-1'>
+                  {places.map((side, index) => (
+                    <li key={side}>
+                      {index + 1}. {sideName(match, side)}
+                    </li>
+                  ))}
+                </ol>
+              )}
               {onAction && (
                 <>
                   <Button
@@ -179,7 +172,7 @@ export const Game = ({
                       onAction({ type: 'rematch' });
                     }}
                   >
-                    {t('game.rematch')}
+                    {t(isTraining ? 'game.trainAgain' : 'game.rematch')}
                   </Button>
                   <UndoKey onClick={undo} />
                 </>

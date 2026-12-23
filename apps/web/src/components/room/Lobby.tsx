@@ -1,4 +1,4 @@
-import { MIN_PLAYERS, playerNames, type Room, type RoomAction } from '@dartsapp/shared';
+import { playerNames, type Room, type RoomAction } from '@dartsapp/shared';
 import { Tv } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -76,12 +76,11 @@ export const Lobby = ({ room, isPlayer, isDisabled, onAction, onClose }: LobbyPr
 
           {isPlayer ? (
             <Button
-              disabled={names.length < MIN_PLAYERS}
               onClick={() => {
                 onAction({ type: 'start' });
               }}
             >
-              {t('newGame.start')}
+              {t(names.length === 1 ? 'newGame.train' : 'newGame.start')}
             </Button>
           ) : (
             <p className='text-center text-sm text-muted-foreground'>{t('control.joinHint')}</p>

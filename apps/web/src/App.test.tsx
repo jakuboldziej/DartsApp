@@ -100,6 +100,7 @@ test('the summary and history show results from the point of view of the player'
           bestTurn: 140,
           bestCheckout: 0,
           rivals: [{ name: 'Bartek', games: 4, wins: 3 }],
+          training: { games: 7, average: 61.24, bestTurn: 180, bestCheckout: 0 },
         }}
       />
       <GameList
@@ -128,6 +129,7 @@ test('the summary and history show results from the point of view of the player'
   expect(page).toContain('3 (75%)');
   expect(page).toContain('3 : 1');
   expect(page).toContain('50,1');
+  expect(page).toContain('61,2');
   expect(page).toContain(pl.stats.lost);
   expect(page.indexOf('1. Bartek')).toBeLessThan(page.indexOf('2. Ania'));
 });

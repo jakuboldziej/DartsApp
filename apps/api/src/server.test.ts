@@ -2,13 +2,14 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type {
-  ClientToServerEvents,
-  Room,
-  RoomAccess,
-  RoomAction,
-  RoomReply,
-  ServerToClientEvents,
+import {
+  playMatch,
+  type ClientToServerEvents,
+  type Room,
+  type RoomAccess,
+  type RoomAction,
+  type RoomReply,
+  type ServerToClientEvents,
 } from '@dartsapp/shared';
 import { io, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, expect, inject, test } from 'vitest';
@@ -129,6 +130,54 @@ test('devices on two server instances see the same game', async () => {
   const reply = await act(phone, code, 3, total(180));
   expect(reply).toMatchObject({ ok: true, room: { version: 4 } });
   expect(await thrown).toEqual(reply.room);
+});
+
+test('a bust, an undo and the final places reach every device', async () => {
+  const code = await newRoom('Ania', 'Marek', 'Ola');
+  const [phone, computer] = [connect(0), connect(1)];
+  await watch(computer, code);
+  let version = 1;
+  const send = async (action: RoomAction) => {
+    const seen = nextState(computer);
+    const { ok, room } = await act(phone, code, version, action);
+    expect(ok).toBe(true);
+    expect(await seen).toEqual(room);
+    version += 1;
+    return (await seen).match;
+  };
+
+  for (const action of [start, total(180), total(180), total(60)]) await send(action);
+  const beforeBust = await send(total(121));
+  expect(playMatch(beforeBust)).toMatchObject({ legPlaces: [0], remaining: [0, 121, 241] });
+
+  const bust = playMatch(await send(total(180)));
+  expect(bust).toMatchObject({ remaining: [0, 121, 241], next: { playerId: '2' } });
+  expect(await send({ type: 'undo' })).toEqual(beforeBust);
+
+  expect(playMatch(await send(total(121)))).toMatchObject({ places: [0, 1, 2], next: null });
+});
+
+test('games played at the same time do not mix', async () => {
+  const codes = [await newRoom('Ania', 'Marek'), await newRoom('Ola', 'Jan')] as const;
+  const [first, second] = [connect(0), connect(1)];
+  await Promise.all([watch(first, codes[0]), watch(second, codes[1])]);
+  const strangers: Room[] = [];
+  second.on('room:state', (room) => strangers.push(room));
+
+  const player = connect(1);
+  await Promise.all(codes.map((code) => act(player, code, 1, start)));
+  const thrown = new Promise<Room>((resolve) => {
+    first.on('room:state', (room) => {
+      if (room.version === 3) resolve(room);
+    });
+  });
+  await act(player, codes[0], 2, total(100));
+
+  expect(playMatch((await thrown).match).remaining).toEqual([201, 301]);
+  expect(await watch(second, codes[1])).toMatchObject({
+    room: { version: 2, match: { sets: [] } },
+  });
+  expect(strangers.every(({ code }) => code === codes[1])).toBe(true);
 });
 
 test('only one of two simultaneous throws is saved', async () => {

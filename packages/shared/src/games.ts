@@ -21,13 +21,17 @@ export const gameSchema = z.object({
   sides: z.array(gameSideSchema).min(1),
 });
 
-export const playerStatsSchema = z.object({
+const trainingStatsSchema = z.object({
   games: countSchema,
-  wins: countSchema,
   average: z.number(),
   bestTurn: countSchema,
   bestCheckout: countSchema,
+});
+
+export const playerStatsSchema = trainingStatsSchema.extend({
+  wins: countSchema,
   rivals: z.array(z.object({ name: z.string(), games: countSchema, wins: countSchema })),
+  training: trainingStatsSchema,
 });
 
 export type GameSide = z.infer<typeof gameSideSchema>;
@@ -46,22 +50,28 @@ export const gameSides = (match: Match): GameSide[] => {
   }));
 };
 
+export const isTraining = ({ sides }: Pick<Game, 'sides'>) => sides.length === 1;
+
+const summarize = (sides: GameSide[]) => {
+  const sum = (key: 'points' | 'darts') => sides.reduce((total, side) => total + side[key], 0);
+  return {
+    games: sides.length,
+    average: threeDartAverage(sum('points'), sum('darts')),
+    bestTurn: Math.max(0, ...sides.map(({ bestTurn }) => bestTurn)),
+    bestCheckout: Math.max(0, ...sides.map(({ checkout }) => checkout)),
+  };
+};
+
 export const playerStats = (newestFirst: Pick<Game, 'sides'>[], userId: string): PlayerStats => {
   const rivals = new Map<string, PlayerStats['rivals'][number]>();
-  const totals = { games: 0, wins: 0, bestTurn: 0, bestCheckout: 0 };
-  let points = 0;
-  let darts = 0;
+  const played: GameSide[] = [];
+  const trained: GameSide[] = [];
 
-  for (const { sides } of newestFirst) {
+  for (const game of newestFirst) {
+    const { sides } = game;
     const own = sides.find(({ players }) => players.some((player) => player.userId === userId));
     if (!own) continue;
-
-    totals.games += 1;
-    totals.wins += own.place === 1 ? 1 : 0;
-    totals.bestTurn = Math.max(totals.bestTurn, own.bestTurn);
-    totals.bestCheckout = Math.max(totals.bestCheckout, own.checkout);
-    points += own.points;
-    darts += own.darts;
+    (isTraining(game) ? trained : played).push(own);
 
     for (const other of sides.filter((side) => side !== own)) {
       for (const { userId: rivalId, name } of other.players) {
@@ -75,8 +85,9 @@ export const playerStats = (newestFirst: Pick<Game, 'sides'>[], userId: string):
   }
 
   return {
-    ...totals,
-    average: threeDartAverage(points, darts),
+    ...summarize(played),
+    wins: played.filter(({ place }) => place === 1).length,
     rivals: [...rivals.values()].sort((a, b) => b.games - a.games),
+    training: summarize(trained),
   };
 };

@@ -7,6 +7,14 @@ import { useNumberFormat } from '@/lib/useNumberFormat';
 type ScoreboardProps = { match: Match; state: X01MatchState };
 
 const layouts = {
+  solo: {
+    grid: 'grid-cols-1',
+    card: 'flex-col gap-1 px-3.5 py-3 short:px-2.5 short:py-2 lg:px-5 lg:py-4',
+    score: 'text-7xl short:text-6xl lg:text-9xl',
+    darts: '',
+    details: 'flex',
+    legs: '',
+  },
   duel: {
     grid: 'grid-cols-2 gap-2.5 short:gap-1.5',
     card: 'flex-col gap-1 px-3.5 py-3 short:px-2.5 short:py-2 lg:px-5 lg:py-4',
@@ -34,7 +42,8 @@ const layouts = {
 };
 
 const layoutFor = (sideCount: number) => {
-  if (sideCount <= 2) return layouts.duel;
+  if (sideCount === 1) return layouts.solo;
+  if (sideCount === 2) return layouts.duel;
   return sideCount <= 4 ? layouts.few : layouts.many;
 };
 
@@ -72,7 +81,7 @@ export const Scoreboard = ({ match, state }: ScoreboardProps) => {
             </div>
             <div className='flex items-baseline justify-between gap-2'>
               <span className={`font-display leading-none font-bold tabular-nums ${layout.score}`}>
-                {place > 0 ? (
+                {place > 0 && sides.length > 1 ? (
                   <span className='text-primary'>{t('game.place', { place })}</span>
                 ) : (
                   <ScoreCounter value={remaining[side] ?? 0} />

@@ -3,7 +3,6 @@ import { MAX_PLAYERS, matchSchema, playerSchema, x01SettingsSchema, type Match }
 import { applyMatchAction, matchActionSchema } from './moves';
 import { playMatch } from './x01';
 
-export const MIN_PLAYERS = 2;
 export const ROOM_CODE_LENGTH = 6;
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -36,6 +35,7 @@ export const createRoomSchema = z.object({
       (names) => names.every((name, index) => !isNameTaken(names.slice(0, index), name)),
       'Player names must be unique',
     ),
+  isTraining: z.boolean().optional(),
 });
 
 export const roomActionSchema = z.discriminatedUnion('type', [
@@ -153,7 +153,6 @@ const applyToRoom = (room: Room, action: RoomAction): Omit<Room, 'version'> => {
     case 'remove':
       return { ...room, match: removePlayer(room.match, action.playerId) };
     case 'start':
-      if (room.match.sides.length < MIN_PLAYERS) throw new Error('Too few players');
       return { ...room, isStarted: true };
     case 'abandon':
       return {

@@ -127,6 +127,27 @@ test('undoing the last dart takes the game back and a rematch adds another', asy
   expect(await ania.games(1)).toHaveLength(1);
 });
 
+test('training alone starts at once and has separate stats', async () => {
+  const ania = await signUp();
+  const train = (names: string[]) =>
+    ania.client.post('/api/rooms').send({ settings, names, isTraining: true });
+  const { code } = (await train([ania.nick])).body as { code: string };
+  expect((await train([ania.nick])).status).toBe(409);
+
+  for (const [index, action] of [total(180), total(81), total(40, 2)].entries()) {
+    const sent = { code, version: index + 2, action };
+    expect(await socket.timeout(2000).emitWithAck('room:act', sent)).toMatchObject({ ok: true });
+  }
+
+  expect(await ania.games()).toMatchObject([{ sides: [{ place: 1, darts: 8 }] }]);
+  expect(await ania.stats()).toMatchObject({
+    games: 0,
+    wins: 0,
+    rivals: [],
+    training: { games: 1, bestTurn: 180, bestCheckout: 40 },
+  });
+});
+
 test('a game started without logging in is not saved', async () => {
   const ania = await signUp();
   const act = await openRoom(request.agent(server.httpServer), [ania.nick, 'Gość']);

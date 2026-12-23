@@ -40,7 +40,7 @@ test('a finished match becomes places, points and bests, with a bust worth nothi
   ]);
 });
 
-test('player stats add up games and compare places with each rival', () => {
+test('player stats compare places with each rival and keep training apart', () => {
   const sides = gameSides(match);
   const guest = {
     players: [{ id: 'c', name: 'Gość' }],
@@ -49,7 +49,12 @@ test('player stats add up games and compare places with each rival', () => {
     bestTurn: 0,
     checkout: 0,
   };
-  const games = [{ sides }, { sides: [...sides, { ...guest, place: 3 }] }];
+  const training = { ...guest, players: sides[1]?.players ?? [], place: 1, points: 301, darts: 9 };
+  const games = [
+    { sides },
+    { sides: [...sides, { ...guest, place: 3 }] },
+    { sides: [{ ...training, bestTurn: 180, checkout: 121 }] },
+  ];
 
   expect(playerStats(games, 'user-b')).toEqual({
     games: 2,
@@ -61,6 +66,7 @@ test('player stats add up games and compare places with each rival', () => {
       { name: 'a', games: 2, wins: 0 },
       { name: 'Gość', games: 1, wins: 1 },
     ],
+    training: { games: 1, average: (301 / 9) * 3, bestTurn: 180, bestCheckout: 121 },
   });
   expect(playerStats(games, 'nobody')).toMatchObject({ games: 0, average: 0, rivals: [] });
 });

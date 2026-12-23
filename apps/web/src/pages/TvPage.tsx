@@ -1,6 +1,7 @@
 import { playerNames, playMatch, sideStats, type Match, type Room } from '@dartsapp/shared';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { Celebration } from '@/components/game/Celebration';
 import { DartCount } from '@/components/game/DartCount';
 import { MatchTitle } from '@/components/game/MatchTitle';
 import { ScoreCounter } from '@/components/game/ScoreCounter';
@@ -56,6 +57,7 @@ const TvGame = ({ match, code }: { match: Match; code: string }) => {
   const { darts, playerName, checkout } = currentTurn(match, state);
   const stats = sideStats(match);
   const size = sizeFor(match.sides.length);
+  const isTraining = match.sides.length === 1;
   const number = new Intl.NumberFormat(i18n.language, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
@@ -63,6 +65,7 @@ const TvGame = ({ match, code }: { match: Match; code: string }) => {
 
   return (
     <main className='flex h-screen flex-col px-[5vw] py-[5vh]'>
+      <Celebration match={match} />
       <header className='flex items-center justify-between text-[3vmin]'>
         <h1 className='font-display font-bold'>
           <MatchTitle match={match} state={state} />
@@ -79,7 +82,11 @@ const TvGame = ({ match, code }: { match: Match; code: string }) => {
           const { average = 0, lastTurn = null } = stats[side] ?? {};
 
           return (
-            <li key={players[0]?.id} aria-current={isCurrent} className='flex w-1/2 p-[0.75vmin]'>
+            <li
+              key={players[0]?.id}
+              aria-current={isCurrent}
+              className={`flex p-[0.75vmin] ${isTraining ? 'w-full' : 'w-1/2'}`}
+            >
               <div
                 className={`flex min-w-0 flex-1 rounded-[2vmin] border-2 px-[3vmin] py-[1.5vmin] ${isCurrent ? 'border-primary bg-primary/10' : 'bg-card'} ${size.card}`}
               >
@@ -98,7 +105,7 @@ const TvGame = ({ match, code }: { match: Match; code: string }) => {
                 <span
                   className={`font-display leading-none font-bold tabular-nums ${size.score} ${place > 0 ? 'text-primary' : ''}`}
                 >
-                  {place > 0 ? (
+                  {place > 0 && !isTraining ? (
                     t('game.place', { place })
                   ) : (
                     <ScoreCounter value={remaining[side] ?? 0} />
@@ -125,7 +132,9 @@ const TvGame = ({ match, code }: { match: Match; code: string }) => {
           </>
         ) : (
           <span className='flex-1 text-center font-display text-[7vmin] text-primary'>
-            {t('game.wonBy', { name: sideName(match, places[0] ?? 0) })}
+            {isTraining
+              ? t('game.trainingDone')
+              : t('game.wonBy', { name: sideName(match, places[0] ?? 0) })}
           </span>
         )}
       </footer>

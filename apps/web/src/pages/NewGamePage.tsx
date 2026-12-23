@@ -1,4 +1,4 @@
-import { createMatch, MIN_PLAYERS, type BusyPlayer, type X01Settings } from '@dartsapp/shared';
+import { createMatch, type BusyPlayer, type X01Settings } from '@dartsapp/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
@@ -38,6 +38,7 @@ export const NewGamePage = () => {
   const [settings, setSettings] = useState(previous?.settings ?? defaultSettings);
   const [chosenNames, setNames] = useState(previous?.names);
   const names = chosenNames ?? (user ? [user.nick] : []);
+  const isSolo = names.length === 1;
   const statuses = usePlayerStatuses(names, user !== null);
   const [isRandomOrder, setIsRandomOrder] = useState(previous?.isRandomOrder ?? false);
   const [busy, setBusy] = useState<BusyPlayer | null>(null);
@@ -60,13 +61,13 @@ export const NewGamePage = () => {
     void navigate('/game');
   };
 
-  const createOnline = async () => {
+  const createOnline = async (isTraining = false) => {
     setIsCreating(true);
     setHasFailed(false);
     setBusy(null);
     try {
       if (user) await fetchUser();
-      const created = await createOnlineRoom({ settings, names: orderedNames() });
+      const created = await createOnlineRoom({ settings, names: orderedNames(), isTraining });
       if ('busy' in created) {
         setBusy(created.busy);
         setIsCreating(false);
@@ -193,15 +194,16 @@ export const NewGamePage = () => {
           <div className='flex flex-col gap-2'>
             <Button
               variant='secondary'
-              onClick={startLocally}
-              disabled={names.length < MIN_PLAYERS}
+              onClick={() => {
+                if (isSolo && user) void createOnline(true);
+                else startLocally();
+              }}
+              disabled={names.length === 0 || isCreating}
             >
-              {t('newGame.startLocally')}
+              {t(isSolo ? 'newGame.train' : 'newGame.startLocally')}
             </Button>
-            {names.length < MIN_PLAYERS && (
-              <p className='text-center text-sm text-muted-foreground'>
-                {t('newGame.tooFewPlayers')}
-              </p>
+            {isSolo && (
+              <p className='text-center text-sm text-muted-foreground'>{t('newGame.trainHint')}</p>
             )}
           </div>
         </div>
