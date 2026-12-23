@@ -3,6 +3,7 @@ import {
   isRoomOver,
   playerStats,
   type Game,
+  type GameDetails,
   type GameSide,
   type Match,
   type Player,
@@ -25,6 +26,18 @@ const PAGE_SIZE = 20;
 const DELETED_PLAYER = '—';
 
 const isRecorded = (room: Room) => Boolean(room.ownerId) && isRoomOver(room);
+
+const toGame = ({
+  _id,
+  finishedAt,
+  settings,
+  sides,
+}: Pick<GameDocument, '_id' | 'finishedAt' | 'settings' | 'sides'>): Game => ({
+  id: _id,
+  finishedAt: finishedAt.toISOString(),
+  settings,
+  sides,
+});
 
 const idOf = ({ code, createdAt, matchNumber }: Room) => `${code}-${createdAt}-${matchNumber}`;
 
@@ -71,12 +84,12 @@ export const createGameStore = async (db: Db, users: UserStore) => {
         .skip(offset)
         .limit(PAGE_SIZE)
         .toArray();
-      return found.map(({ _id, finishedAt, settings, sides }) => ({
-        id: _id,
-        finishedAt: finishedAt.toISOString(),
-        settings,
-        sides,
-      }));
+      return found.map(toGame);
+    },
+
+    get: async (userId: string, id: string): Promise<GameDetails | null> => {
+      const game = await games.findOne({ _id: id, 'sides.players.userId': userId });
+      return game && { ...toGame(game), sets: game.sets ?? [] };
     },
 
     stats: async (userId: string): Promise<PlayerStats> => {

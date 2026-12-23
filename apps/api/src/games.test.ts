@@ -114,6 +114,22 @@ test('a finished game counts for every player whose nick was entered', async () 
   });
 });
 
+test('only its players open a saved game with all throws', async () => {
+  const [ania, stranger] = [await signUp(), await signUp()];
+  const act = await openRoom(ania.client, [ania.nick, 'Gość']);
+  await act({ type: 'start' }, ...firstWins);
+  const [{ id } = { id: '' }] = await ania.games();
+  const open = (client: ReturnType<typeof request.agent>, game = id) =>
+    client.get(`/api/games/${game}`);
+
+  expect((await open(ania.client)).body).toMatchObject({
+    game: { id, settings, sets: [{ legs: [{ turns: [{ total: 180 }, {}, {}, {}, {}] }] }] },
+  });
+  expect((await open(ania.client, 'other')).status).toBe(404);
+  expect((await open(stranger.client)).status).toBe(404);
+  expect((await open(request.agent(server.httpServer))).status).toBe(401);
+});
+
 test('undoing the last dart takes the game back and a rematch adds another', async () => {
   const [ania, bartek] = [await signUp(), await signUp()];
   const act = await openRoom(ania.client, [ania.nick, bartek.nick]);

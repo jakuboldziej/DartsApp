@@ -4,6 +4,7 @@ import { RequireAuth } from '@/components/RequireAuth';
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from '@/pages/AccountLinkPages';
 import { AccountPage } from '@/pages/AccountPage';
 import { AuthPage } from '@/pages/AuthPage';
+import { GameDetailsPage } from '@/pages/GameDetailsPage';
 import { GamePage } from '@/pages/GamePage';
 import { HomePage } from '@/pages/HomePage';
 import { NewGamePage } from '@/pages/NewGamePage';
@@ -33,6 +34,7 @@ export const App = () => (
         path='stats'
         element={<RequireAuth>{(user) => <StatsPage user={user} />}</RequireAuth>}
       />
+      <Route path='stats/:id' element={<RequireAuth>{() => <GameDetailsPage />}</RequireAuth>} />
       <Route
         path='account'
         element={<RequireAuth>{(user) => <AccountPage user={user} />}</RequireAuth>}

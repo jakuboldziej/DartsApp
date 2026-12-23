@@ -226,5 +226,26 @@
     "loading": "Wczytuję statystyki…",
     "failed": "Nie udało się wczytać gier. Spróbuj ponownie."
   },
+  "match": {
+    "back": "Wszystkie gry",
+    "gameLoading": "Wczytuję grę…",
+    "gameMissing": "Nie ma takiej gry w Twojej historii.",
+    "gameFailed": "Nie udało się wczytać gry. Spróbuj ponownie.",
+    "details": "Statystyki meczu",
+    "firstNine": "Pierwsze 9 lotek",
+    "checkoutRate": "Skuteczność zamknięć",
+    "checkoutHint": "Trafione zamknięcia na próby, tylko z rzutów wpisanych lotka po lotce.",
+    "turns": "Przebieg gry",
+    "player": "Gracz",
+    "points": "Punkty",
+    "left": "Zostało",
+    "total": "suma",
+    "start": "Start",
+    "legWonBy": "wygrywa {{name}}",
+    "noThrows": "Rzuty tej gry nie są zapisane.",
+    "legsWon": "Wygrane legi",
+    "setsWon": "Wygrane sety",
+    "throws": "Rzuty"
+  },
   "cancel": "Anuluj"
 }

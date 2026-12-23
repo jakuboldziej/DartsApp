@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { playerSchema, x01SettingsSchema, type Match } from './match';
+import { playerSchema, setSchema, x01SettingsSchema, type Match } from './match';
 import { sideStats, threeDartAverage } from './stats';
 import { playMatch } from './x01';
 
@@ -21,6 +21,8 @@ export const gameSchema = z.object({
   sides: z.array(gameSideSchema).min(1),
 });
 
+export const gameDetailsSchema = gameSchema.extend({ sets: z.array(setSchema) });
+
 const trainingStatsSchema = z.object({
   games: countSchema,
   average: z.number(),
@@ -36,6 +38,7 @@ export const playerStatsSchema = trainingStatsSchema.extend({
 
 export type GameSide = z.infer<typeof gameSideSchema>;
 export type Game = z.infer<typeof gameSchema>;
+export type GameDetails = z.infer<typeof gameDetailsSchema>;
 export type PlayerStats = z.infer<typeof playerStatsSchema>;
 
 export const gameSides = (match: Match): GameSide[] => {

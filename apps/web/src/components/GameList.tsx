@@ -1,5 +1,7 @@
 import { isTraining, threeDartAverage, type Game } from '@dartsapp/shared';
+import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
@@ -18,12 +20,16 @@ export const GameList = ({ games, userId }: { games: Game[]; userId: string }) =
 
         return (
           <li key={id}>
-            <Card>
+            <Card className='relative hover:border-primary'>
               <CardContent className='flex flex-col gap-3'>
                 <div className='flex flex-wrap justify-between gap-x-4 text-sm text-muted-foreground'>
-                  <span>
+                  <Link
+                    to={`/stats/${id}`}
+                    className='inline-flex items-center gap-1 after:absolute after:inset-0 after:rounded-2xl'
+                  >
                     {date.format(new Date(finishedAt))} · {settings.startScore} {settings.out} out
-                  </span>
+                    <ChevronRight aria-hidden className='size-4' />
+                  </Link>
                   {isTraining(game) ? (
                     <b className='text-foreground'>{t('stats.training')}</b>
                   ) : (

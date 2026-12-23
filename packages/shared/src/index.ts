@@ -3,6 +3,7 @@ export * from './checkouts';
 export * from './games';
 export * from './i18n';
 export * from './match';
+export * from './matchDetails';
 export * from './moves';
 export * from './room';
 export * from './stats';

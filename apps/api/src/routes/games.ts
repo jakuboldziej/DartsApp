@@ -19,5 +19,14 @@ export const createGamesRouter = (services: AuthServices) => {
     if (user) res.json({ stats: await games.stats(user.id) });
   });
 
+  router.get('/:id', async (req, res) => {
+    const user = await session.requireUser(req, res);
+    if (!user) return;
+
+    const game = await games.get(user.id, req.params.id);
+    if (game) res.json({ game });
+    else res.status(404).json({ error: 'not-found' });
+  });
+
   return router;
 };

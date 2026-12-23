@@ -226,5 +226,26 @@
     "loading": "Loading stats…",
     "failed": "Games could not be loaded. Try again."
   },
+  "match": {
+    "back": "All games",
+    "gameLoading": "Loading the game…",
+    "gameMissing": "There is no such game in your history.",
+    "gameFailed": "The game could not be loaded. Try again.",
+    "details": "Match stats",
+    "firstNine": "First 9 darts",
+    "checkoutRate": "Checkout rate",
+    "checkoutHint": "Checkouts hit out of tries, only from throws entered dart by dart.",
+    "turns": "Turn by turn",
+    "player": "Player",
+    "points": "Points",
+    "left": "Left",
+    "total": "total",
+    "start": "Start",
+    "legWonBy": "won by {{name}}",
+    "noThrows": "The throws of this game are not saved.",
+    "legsWon": "Legs won",
+    "setsWon": "Sets won",
+    "throws": "Throws"
+  },
   "cancel": "Cancel"
 }
