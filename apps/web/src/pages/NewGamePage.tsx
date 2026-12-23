@@ -57,7 +57,7 @@ export const NewGamePage = () => {
 
   const startLocally = () => {
     remember();
-    saveMatch(createMatch(settings, orderedNames()));
+    saveMatch(createMatch(settings, orderedNames(), isRandomOrder));
     void navigate('/game');
   };
 
@@ -67,7 +67,12 @@ export const NewGamePage = () => {
     setBusy(null);
     try {
       if (user) await fetchUser();
-      const created = await createOnlineRoom({ settings, names: orderedNames(), isTraining });
+      const created = await createOnlineRoom({
+        settings,
+        names: orderedNames(),
+        isTraining,
+        isRandomOrder,
+      });
       if ('busy' in created) {
         setBusy(created.busy);
         setIsCreating(false);

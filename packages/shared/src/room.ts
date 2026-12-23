@@ -36,6 +36,7 @@ export const createRoomSchema = z.object({
       'Player names must be unique',
     ),
   isTraining: z.boolean().optional(),
+  isRandomOrder: z.boolean().optional(),
 });
 
 export const roomActionSchema = z.discriminatedUnion('type', [

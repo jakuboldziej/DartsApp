@@ -2,9 +2,11 @@ import { z } from 'zod';
 import {
   DARTS_PER_TURN,
   dartSchema,
+  MAX_PLAYERS,
   turnSchema,
   type Dart,
   type Match,
+  type Side,
   type Turn,
   type X01Settings,
 } from './match';
@@ -72,20 +74,33 @@ export const matchSteps = (match: Match): Match[] => {
   return steps.reverse();
 };
 
-export const createMatch = (settings: X01Settings, names: string[]): Match => ({
+export const createMatch = (
+  settings: X01Settings,
+  names: string[],
+  isRandomOrder?: boolean,
+): Match => ({
   settings,
   sides: names.map((name, index) => ({ players: [{ id: String(index), name }] })),
   sets: [],
+  isRandomOrder,
 });
 
 export const matchActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('dart'), dart: dartSchema }),
   z.object({ type: z.literal('total'), total: z.int(), dartCount: z.int() }),
   z.object({ type: z.literal('undo') }),
-  z.object({ type: z.literal('rematch') }),
+  z.object({
+    type: z.literal('rematch'),
+    order: z.array(z.string()).max(MAX_PLAYERS).optional(),
+  }),
 ]);
 
 export type MatchAction = z.infer<typeof matchActionSchema>;
+
+const inOrder = (sides: Side[], playerIds: string[]) => {
+  const position = ({ players }: Side) => playerIds.indexOf(players[0]?.id ?? '');
+  return sides.toSorted((a, b) => position(a) - position(b));
+};
 
 export const applyMatchAction = (match: Match, action: MatchAction): Match => {
   switch (action.type) {
@@ -97,6 +112,6 @@ export const applyMatchAction = (match: Match, action: MatchAction): Match => {
       return undoMove(match);
     case 'rematch':
       if (playMatch(match).next) throw new Error('Match is not over');
-      return { ...match, sets: [] };
+      return { ...match, sides: inOrder(match.sides, action.order ?? []), sets: [] };
   }
 };

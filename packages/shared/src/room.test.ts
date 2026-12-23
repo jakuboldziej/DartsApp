@@ -67,6 +67,16 @@ test('a started room plays the match, undoes and starts a rematch', () => {
   });
 });
 
+test('a rematch takes the given order and keeps every player', () => {
+  const finished = act(roomOf('Ania', 'Marek'), start, total(180), total(60), total(121));
+  const namesAfter = (order?: string[]) =>
+    playerNames(act(finished, { type: 'rematch', order }).match);
+
+  expect(namesAfter(['1', '0'])).toEqual(['Marek', 'Ania']);
+  expect(namesAfter()).toEqual(['Ania', 'Marek']);
+  expect(namesAfter(['1', '1', 'x'])).toHaveLength(2);
+});
+
 test('one player can train alone', () => {
   const training = act(roomOf('Ania'), start, total(180), total(180), total(121));
 

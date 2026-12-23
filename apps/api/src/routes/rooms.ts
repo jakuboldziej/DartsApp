@@ -32,7 +32,8 @@ export const createRoomsRouter = ({
       return;
     }
     const owner = await session.currentUser(req);
-    const newMatch = createMatch(input.data.settings, input.data.names);
+    const { settings, names, isRandomOrder } = input.data;
+    const newMatch = createMatch(settings, names, isRandomOrder);
     const match = owner ? await players.linkAccounts(newMatch) : newMatch;
     const busy = await players.findBusy(match);
     if (busy) {

@@ -56,6 +56,7 @@ export const matchSchema = z
     settings: x01SettingsSchema,
     sides: z.array(sideSchema).min(1),
     sets: z.array(setSchema),
+    isRandomOrder: z.boolean().optional(),
   })
   .superRefine(({ sides, sets }, ctx) => {
     const ids = sides.flatMap((side) => side.players.map((player) => player.id));

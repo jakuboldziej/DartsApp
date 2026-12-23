@@ -19,6 +19,7 @@ import { SegmentedControl } from '@/components/SegmentedControl';
 import { lastLegWinner } from '@/lib/celebration';
 import { currentTurn, sideName } from '@/lib/currentTurn';
 import { dartLabel } from '@/lib/dartLabel';
+import { shuffle } from '@/lib/shuffle';
 
 type GameProps = {
   match: Match;
@@ -46,6 +47,11 @@ export const Game = ({
   const canUndo = match.sets.length > 0;
   const winner = lastLegWinner(match);
   const isTraining = match.sides.length === 1;
+
+  const rematchOrder = () =>
+    match.isRandomOrder
+      ? shuffle(match.sides.flatMap(({ players }) => players[0]?.id ?? []))
+      : undefined;
 
   const undo = () => {
     onAction?.({ type: 'undo' });
@@ -170,7 +176,7 @@ export const Game = ({
                 <>
                   <Button
                     onClick={() => {
-                      onAction({ type: 'rematch' });
+                      onAction({ type: 'rematch', order: rematchOrder() });
                     }}
                   >
                     {t(isTraining ? 'game.trainAgain' : 'game.rematch')}
