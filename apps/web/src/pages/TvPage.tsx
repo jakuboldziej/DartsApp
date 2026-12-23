@@ -16,7 +16,7 @@ const TvLobby = ({ room }: { room: Room }) => {
   const { t } = useTranslation();
 
   return (
-    <main className='flex h-screen items-center justify-center p-[4vmin]'>
+    <main className='flex h-screen items-center justify-center px-[5vw] py-[5vh]'>
       <div className='flex flex-col items-center'>
         <JoinQr path={`/room/${room.code}`} title={t('room.qr')} className='size-[52vmin]' />
         <p className='my-[2vmin] text-[3vmin] text-muted-foreground'>{t('room.scan')}</p>
@@ -62,7 +62,7 @@ const TvGame = ({ match, code }: { match: Match; code: string }) => {
   });
 
   return (
-    <main className='flex h-screen flex-col p-[3vmin]'>
+    <main className='flex h-screen flex-col px-[5vw] py-[5vh]'>
       <header className='flex items-center justify-between text-[3vmin]'>
         <h1 className='font-display font-bold'>
           <MatchTitle match={match} state={state} />
@@ -143,7 +143,9 @@ export const TvPage = () => {
 
   return (
     <>
-      <RoomStatus isConnected={isConnected} wasRejected={false} />
+      <div className='absolute top-0 left-0 z-20 w-full'>
+        <RoomStatus isConnected={isConnected} wasRejected={false} className='pt-[5vh]' />
+      </div>
       {room.isStarted ? <TvGame match={room.match} code={code} /> : <TvLobby room={room} />}
     </>
   );

@@ -18,7 +18,7 @@ export const TvWaitPage = () => {
   );
 
   return (
-    <main className='flex h-screen flex-col items-center justify-center p-[4vmin] text-center'>
+    <main className='flex h-screen flex-col items-center justify-center px-[5vw] py-[5vh] text-center'>
       <h1 className='mb-[3vmin] font-display text-[6vmin] font-bold'>{t('tv.title')}</h1>
       {token ? (
         <JoinQr path={`/tv/connect/${token}`} title={t('tv.qr')} className='size-[56vmin]' />
