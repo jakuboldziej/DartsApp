@@ -40,6 +40,26 @@ test('a finished match becomes places, points and bests, with a bust worth nothi
   ]);
 });
 
+test('without a podium the losers share second place and do not beat each other', () => {
+  const sides = [...match.sides, { players: [{ id: 'c', name: 'c' }] }];
+  const turns = [total('a', 180), total('b', 100), total('c', 60), total('a', 121)];
+  const winnerOnly = {
+    settings: { ...match.settings, winnerOnly: true },
+    sides,
+    sets: [{ legs: [{ turns }] }],
+  };
+  const saved = gameSides(winnerOnly);
+
+  expect(saved.map(({ place }) => place)).toEqual([1, 2, 2]);
+  expect(playerStats([{ sides: saved }], 'user-b')).toMatchObject({
+    wins: 0,
+    rivals: [
+      { name: 'a', games: 1, wins: 0, losses: 1 },
+      { name: 'c', games: 1, wins: 0, losses: 0 },
+    ],
+  });
+});
+
 test('player stats compare places with each rival and keep training apart', () => {
   const sides = gameSides(match);
   const guest = {
@@ -63,8 +83,8 @@ test('player stats compare places with each rival and keep training apart', () =
     bestTurn: 100,
     bestCheckout: 0,
     rivals: [
-      { name: 'a', isGuest: false, games: 2, wins: 0 },
-      { name: 'Gość', isGuest: true, games: 1, wins: 1 },
+      { name: 'a', isGuest: false, games: 2, wins: 0, losses: 2 },
+      { name: 'Gość', isGuest: true, games: 1, wins: 1, losses: 0 },
     ],
     training: { games: 1, average: (301 / 9) * 3, bestTurn: 180, bestCheckout: 121 },
   });

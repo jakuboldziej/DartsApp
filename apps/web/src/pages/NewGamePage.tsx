@@ -172,6 +172,14 @@ export const NewGamePage = () => {
                 change({ setsToWin });
               }}
             />
+            <SwitchField
+              label={t('newGame.winnerOnly')}
+              hint={t('newGame.winnerOnlyHint')}
+              checked={settings.winnerOnly ?? false}
+              onChange={(winnerOnly) => {
+                change({ winnerOnly });
+              }}
+            />
           </CardContent>
         </Card>
 

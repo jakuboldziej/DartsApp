@@ -35,7 +35,13 @@ const trainingStatsSchema = z.object({
 export const playerStatsSchema = trainingStatsSchema.extend({
   wins: countSchema,
   rivals: z.array(
-    z.object({ name: z.string(), isGuest: z.boolean(), games: countSchema, wins: countSchema }),
+    z.object({
+      name: z.string(),
+      isGuest: z.boolean(),
+      games: countSchema,
+      wins: countSchema,
+      losses: countSchema,
+    }),
   ),
   training: trainingStatsSchema,
 });
@@ -53,7 +59,7 @@ export const gameSides = (match: Match): GameSide[] => {
   const { places } = playMatch(match);
   return sideStats(match).map(({ points, darts, bestTurn, checkout }, side) => ({
     players: match.sides[side]?.players ?? [],
-    place: places.indexOf(side) + 1,
+    place: places.indexOf(side) + 1 || places.length + 1,
     points,
     darts,
     bestTurn,
@@ -92,9 +98,11 @@ export const playerStats = (newestFirst: Pick<Game, 'sides'>[], userId: string):
           isGuest: !rivalId && name !== DELETED_PLAYER,
           games: 0,
           wins: 0,
+          losses: 0,
         };
         rival.games += 1;
         rival.wins += own.place < other.place ? 1 : 0;
+        rival.losses += own.place > other.place ? 1 : 0;
         rivals.set(key, rival);
       }
     }

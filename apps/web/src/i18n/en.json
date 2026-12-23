@@ -34,6 +34,8 @@
     "doubleInHint": "Scoring starts with the first double",
     "legsToWin": "Legs to win",
     "setsToWin": "Sets to win",
+    "winnerOnly": "Winner only, no podium",
+    "winnerOnlyHint": "With 3 or more players: a leg ends at the first finish",
     "start": "Start game",
     "train": "Train alone",
     "trainHint": "A game with no opponent. It has its own stats if you play on your account.",
@@ -227,6 +229,7 @@
     "failed": "Games could not be loaded. Try again."
   },
   "match": {
+    "winnerOnly": "winner only",
     "back": "All games",
     "gameLoading": "Loading the game…",
     "gameMissing": "There is no such game in your history.",

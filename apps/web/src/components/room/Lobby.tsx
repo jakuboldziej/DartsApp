@@ -32,6 +32,7 @@ export const Lobby = ({ room, isPlayer, isDisabled, onAction, onClose }: LobbyPr
         <p className='text-sm text-muted-foreground'>
           {match.settings.startScore} · {match.settings.out} out
           {match.settings.doubleIn && ' · double in'}
+          {match.settings.winnerOnly && ` · ${t('match.winnerOnly')}`}
         </p>
       </div>
 

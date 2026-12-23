@@ -48,6 +48,7 @@ export const x01SettingsSchema = z.object({
   out: z.enum(['straight', 'double', 'master']),
   legsToWin: z.int().min(1),
   setsToWin: z.int().min(1),
+  winnerOnly: z.boolean().optional(),
 });
 
 export const matchSchema = z

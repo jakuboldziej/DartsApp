@@ -63,6 +63,14 @@ const playerAt = (sides: Side[], side: number, turnsTaken: number) => {
   return player.id;
 };
 
+export const isWinnerOnly = ({
+  settings,
+  sides,
+}: {
+  settings: X01Settings;
+  sides: readonly unknown[];
+}) => settings.winnerOnly === true && sides.length > 2;
+
 export const playLeg = (
   sides: Side[],
   turns: Turn[],
@@ -91,6 +99,9 @@ export const playLeg = (
 
     if (played.result === 'won') {
       places.push(side);
+      if (isWinnerOnly({ settings, sides })) {
+        return { remaining, darts, places, nextPlayerId: null, isTurnOpen };
+      }
       if (places.length >= sides.length - 1) {
         const last = [...sides.keys()].filter((index) => !places.includes(index));
         return { remaining, darts, places: [...places, ...last], nextPlayerId: null, isTurnOpen };

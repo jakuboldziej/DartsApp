@@ -106,7 +106,7 @@ test('the summary and history show results from the point of view of the player'
           average: 50.14,
           bestTurn: 140,
           bestCheckout: 0,
-          rivals: [{ name: 'Bartek', isGuest: true, games: 4, wins: 3 }],
+          rivals: [{ name: 'Bartek', isGuest: true, games: 4, wins: 3, losses: 1 }],
           training: { games: 7, average: 61.24, bestTurn: 180, bestCheckout: 0 },
         }}
       />

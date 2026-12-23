@@ -47,7 +47,7 @@ export const StatsSummary = ({ stats }: { stats: PlayerStats }) => {
             <CardContent className='flex flex-col gap-3'>
               <h2 className='font-semibold'>{t('stats.rivals')}</h2>
               <ul className='flex flex-col gap-2'>
-                {stats.rivals.map(({ name, isGuest, games, wins }, index) => (
+                {stats.rivals.map(({ name, isGuest, games, wins, losses }, index) => (
                   <li key={index} className='flex items-center gap-3'>
                     <span className='min-w-0 truncate'>{name}</span>
                     {isGuest && (
@@ -57,7 +57,7 @@ export const StatsSummary = ({ stats }: { stats: PlayerStats }) => {
                       </>
                     )}
                     <span className='ml-auto shrink-0 font-display font-bold tabular-nums'>
-                      {wins} : {games - wins}
+                      {wins} : {losses}
                     </span>
                   </li>
                 ))}

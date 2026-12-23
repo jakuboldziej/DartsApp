@@ -1,4 +1,4 @@
-import { isTraining, threeDartAverage, type Game } from '@dartsapp/shared';
+import { isTraining, isWinnerOnly, threeDartAverage, type Game } from '@dartsapp/shared';
 import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -45,10 +45,12 @@ export const GameList = ({ games, userId }: { games: Game[]; userId: string }) =
                 <ol className='flex flex-col gap-1.5'>
                   {sides
                     .toSorted((a, b) => a.place - b.place)
-                    .map(({ place, players, points, darts, bestTurn, checkout }) => (
-                      <li key={place} className='flex flex-wrap items-baseline gap-x-3'>
-                        <span className='min-w-0 grow truncate font-semibold'>
-                          {!isTraining(game) && `${place}. `}
+                    .map(({ place, players, points, darts, bestTurn, checkout }, index) => (
+                      <li key={index} className='flex flex-wrap items-baseline gap-x-3'>
+                        <span
+                          className={`min-w-0 grow truncate font-semibold ${isWinnerOnly(game) && place === 1 ? 'text-primary' : ''}`}
+                        >
+                          {!isTraining(game) && !isWinnerOnly(game) && `${place}. `}
                           {players.map(({ name }) => name).join(' / ')}
                         </span>
                         <span className='text-sm text-muted-foreground'>

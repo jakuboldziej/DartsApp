@@ -1,6 +1,7 @@
 import {
   averageOf,
   isTraining,
+  isWinnerOnly,
   playedLegs,
   playMatch,
   sideDetails,
@@ -154,7 +155,7 @@ export const MatchDetails = ({
                     key={side}
                     className={`max-w-32 truncate text-right ${place === 1 ? 'text-primary' : ''}`}
                   >
-                    {!isTraining(game) && `${place}. `}
+                    {!isTraining(game) && !isWinnerOnly(game) && `${place}. `}
                     {names[side]}
                   </TableHead>
                 ))}
@@ -242,6 +243,7 @@ export const GameDetails = ({ game }: { game: SavedGame }) => {
         <p className='text-sm text-muted-foreground'>
           {date.format(new Date(finishedAt))} · {settings.startScore} {settings.out} out
           {settings.doubleIn && ' · double in'}
+          {isWinnerOnly(game) && ` · ${t('match.winnerOnly')}`}
         </p>
       </div>
 

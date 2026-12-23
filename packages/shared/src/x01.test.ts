@@ -393,3 +393,24 @@ test('match places follow sets, then legs, then the last leg', () => {
     places: [0, 2, 1],
   });
 });
+
+test('with only a winner the leg ends at the first finish', () => {
+  const settings = { ...quick, legsToWin: 2, setsToWin: 1, winnerOnly: true };
+  const match = { settings, sides: trio };
+  const legs = [legInOrder(0, 'b'), legInOrder(1, 'b')];
+
+  expect(playMatch({ ...match, sets: [{ legs: legs.slice(0, 1) }] })).toMatchObject({
+    legsWon: [0, 1, 0],
+    next: { set: 0, leg: 1, playerId: 'b' },
+  });
+  expect(playMatch({ ...match, sets: [{ legs }] })).toMatchObject({
+    legsWon: [0, 2, 0],
+    places: [1],
+    next: null,
+  });
+});
+
+test('two sides are both placed even with only a winner', () => {
+  const settings = { ...quick, winnerOnly: true };
+  expect(playLeg(pair, wonBy('a', 'a').turns, settings).places).toEqual([0, 1]);
+});

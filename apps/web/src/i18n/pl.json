@@ -34,6 +34,8 @@
     "doubleInHint": "Punkty liczą się od pierwszego podwójnego",
     "legsToWin": "Legi do wygrania",
     "setsToWin": "Sety do wygrania",
+    "winnerOnly": "Tylko zwycięzca, bez podium",
+    "winnerOnlyHint": "Od 3 graczy: leg kończy się, gdy pierwsza osoba dojdzie do zera",
     "start": "Rozpocznij grę",
     "train": "Trenuj solo",
     "trainHint": "Gra bez przeciwnika. Ma osobne statystyki, jeśli grasz na swoim koncie.",
@@ -227,6 +229,7 @@
     "failed": "Nie udało się wczytać gier. Spróbuj ponownie."
   },
   "match": {
+    "winnerOnly": "tylko zwycięzca",
     "back": "Wszystkie gry",
     "gameLoading": "Wczytuję grę…",
     "gameMissing": "Nie ma takiej gry w Twojej historii.",

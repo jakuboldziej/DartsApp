@@ -157,7 +157,7 @@ export const Game = ({
                   ? t('game.trainingDone')
                   : t('game.wonBy', { name: sideName(match, places[0] ?? 0) })}
               </h2>
-              {!isTraining && (
+              {places.length > 1 && (
                 <ol className='flex flex-col gap-1'>
                   {places.map((side, index) => (
                     <li key={side}>
