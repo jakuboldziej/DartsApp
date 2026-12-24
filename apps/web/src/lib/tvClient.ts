@@ -37,6 +37,8 @@ export const waitForPhone = (
   };
 };
 
+export const tvTokenOf = (text: string) => /\/tv\/connect\/([\w-]+)$/.exec(text)?.[1] ?? null;
+
 export const openOnTv = async (
   token: string,
   code: string,

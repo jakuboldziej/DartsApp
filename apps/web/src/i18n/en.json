@@ -160,6 +160,28 @@
       "no-room": "Enter a game code to show it on the TV. You can also create a new game and scan the code again.",
       "expired": "Scan the code the TV is showing now.",
       "failed": "Check your connection and try again."
+    },
+    "connect": "Connect a TV",
+    "connectHint": "Scan the QR code on the TV screen",
+    "view": "Turn on the TV view",
+    "viewHint": "Full-screen scores on this device",
+    "aim": "Open {{address}} on the TV and point the camera at the QR code.",
+    "preview": "Camera preview",
+    "otherCode": "This is not a code from a TV",
+    "opened": "Done, the game is on the TV.",
+    "scanAgain": "Scan again",
+    "phoneCamera": "You can also scan the TV code with the phone's own camera app.",
+    "camera": {
+      "denied": "The app has no permission to use the camera",
+      "no-camera": "This device has no camera",
+      "unsupported": "This browser does not give access to the camera",
+      "failed": "The camera could not be started"
+    },
+    "cameraHints": {
+      "denied": "Allow the camera in the browser's site settings and open the scanner again.",
+      "no-camera": "Open the game on a phone.",
+      "unsupported": "The camera works only on a page with https.",
+      "failed": "Close other apps that use the camera and try again."
     }
   },
   "auth": {
@@ -282,9 +304,6 @@
     "scope": "All your games saved under this name will move. The link works once, for 7 days.",
     "qr": "QR code with the link to the guest games",
     "link": "Link to the games",
-    "copy": "Copy link",
-    "copied": "Copied",
-    "share": "Send link",
     "failed": "The link could not be created. Try again.",
     "takeTitle": "Your games as a guest",
     "takeIntro": "Someone you play with is handing over the games you played as a guest. They will count in your stats.",
@@ -293,6 +312,28 @@
     "taken": "Games added: {{games}}",
     "nothing": "There were no games to add. If this is your own link, create a new one and send it to the other person.",
     "openStats": "See stats"
+  },
+  "link": {
+    "copy": "Copy link",
+    "copied": "Copied",
+    "send": "Send link"
+  },
+  "share": {
+    "title": "Share the result",
+    "image": "Picture with the game result",
+    "drawing": "Creating the picture…",
+    "imageFailed": "The picture could not be created.",
+    "sendImage": "Share the picture",
+    "download": "Download the picture",
+    "linkHint": "Anyone who gets the link sees the result, player nicks and all throws, even without an account.",
+    "link": "Link to the game",
+    "createLink": "Create a link to the game",
+    "linkFailed": "The link could not be created. Try again.",
+    "missing": "There is no game at this link.",
+    "legs": "Legs",
+    "average": "Average",
+    "bestTurn": "Best turn",
+    "checkout": "Checkout"
   },
   "cancel": "Cancel"
 }

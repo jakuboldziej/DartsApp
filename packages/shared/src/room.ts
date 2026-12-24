@@ -70,6 +70,9 @@ export type RoomAccess = {
 };
 
 export type Room = z.infer<typeof roomSchema>;
+export const gameIdOf = ({ code, createdAt, matchNumber }: Room) =>
+  `${code}-${createdAt}-${matchNumber}`;
+
 export type CreateRoom = z.infer<typeof createRoomSchema>;
 export type RoomAction = z.infer<typeof roomActionSchema>;
 export type RoomRequest = z.infer<typeof roomRequestSchema>;

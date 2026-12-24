@@ -44,6 +44,21 @@ export const createGamesRouter = (services: AuthServices) => {
     res.json({ added: await games.linkGuest(fromUserId, name, user) });
   });
 
+  router.get('/shared/:token', async (req, res) => {
+    const game = await games.getShared(req.params.token);
+    if (game) res.json({ game });
+    else res.status(404).json({ error: 'not-found' });
+  });
+
+  router.post('/:id/share', async (req, res) => {
+    const user = await session.requireUser(req, res);
+    if (!user) return;
+
+    const token = await games.share(user.id, req.params.id);
+    if (token) res.json({ token });
+    else res.status(404).json({ error: 'not-found' });
+  });
+
   router.get('/:id', async (req, res) => {
     const user = await session.requireUser(req, res);
     if (!user) return;

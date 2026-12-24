@@ -36,6 +36,7 @@ export const App = () => (
         path='stats'
         element={<RequireAuth>{(user) => <StatsPage user={user} />}</RequireAuth>}
       />
+      <Route path='shared/:id' element={<GameDetailsPage isShared />} />
       <Route path='stats/:id' element={<RequireAuth>{() => <GameDetailsPage />}</RequireAuth>} />
       <Route
         path='account'

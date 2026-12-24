@@ -1,4 +1,4 @@
-import { playerNames } from '@dartsapp/shared';
+import { gameIdOf, playerNames } from '@dartsapp/shared';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -25,10 +25,10 @@ export const RoomPage = ({ isWatching = false }: { isWatching?: boolean }) => {
   const { act, ask, answer, closeRoom, enterAsPlayer } = send;
   const isPlayer = access.role === 'player';
   const canEnter = access.role !== null && !isWatching;
-  const isOwnGame =
+  const isPlaying =
     user !== null &&
-    (room?.ownerId === user.id ||
-      Boolean(room?.match.sides.some(({ players }) => players.some((p) => p.userId === user.id))));
+    Boolean(room?.match.sides.some(({ players }) => players.some((p) => p.userId === user.id)));
+  const isOwnGame = isPlaying || (user !== null && room?.ownerId === user.id);
   const needsAccess = isOwnGame && !isPlayer && isConnected;
 
   useEffect(() => {
@@ -97,6 +97,7 @@ export const RoomPage = ({ isWatching = false }: { isWatching?: boolean }) => {
             <ViewerPanel code={code} access={access} wasDenied={wasDenied} onAsk={ask} />
           }
           roomCode={code}
+          gameId={isPlaying && room.ownerId ? gameIdOf(room) : undefined}
           isDisabled={!isConnected}
         />
       ) : (

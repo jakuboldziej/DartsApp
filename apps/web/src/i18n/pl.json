@@ -160,6 +160,28 @@
       "no-room": "Wpisz kod gry, żeby pokazać ją na telewizorze. Możesz też utworzyć nową grę i potem zeskanować kod jeszcze raz.",
       "expired": "Zeskanuj kod, który telewizor pokazuje teraz.",
       "failed": "Sprawdź połączenie i spróbuj ponownie."
+    },
+    "connect": "Podłącz telewizor",
+    "connectHint": "Zeskanuj kod QR z ekranu telewizora",
+    "view": "Włącz widok TV",
+    "viewHint": "Wyniki na cały ekran na tym urządzeniu",
+    "aim": "Otwórz na telewizorze {{address}} i skieruj aparat na kod QR.",
+    "preview": "Podgląd z aparatu",
+    "otherCode": "To nie jest kod z telewizora",
+    "opened": "Gotowe, gra jest na telewizorze.",
+    "scanAgain": "Skanuj ponownie",
+    "phoneCamera": "Kod z telewizora możesz też zeskanować zwykłym aparatem telefonu.",
+    "camera": {
+      "denied": "Aplikacja nie ma zgody na aparat",
+      "no-camera": "To urządzenie nie ma aparatu",
+      "unsupported": "Ta przeglądarka nie udostępnia aparatu",
+      "failed": "Nie udało się włączyć aparatu"
+    },
+    "cameraHints": {
+      "denied": "Zezwól na aparat w ustawieniach strony w przeglądarce i otwórz skaner ponownie.",
+      "no-camera": "Otwórz grę na telefonie.",
+      "unsupported": "Aparat działa tylko na stronie z https.",
+      "failed": "Zamknij inne aplikacje, które używają aparatu, i spróbuj ponownie."
     }
   },
   "auth": {
@@ -282,9 +304,6 @@
     "scope": "Przejdą wszystkie Wasze gry zapisane pod tym imieniem. Link działa raz, przez 7 dni.",
     "qr": "Kod QR z linkiem do gier gościa",
     "link": "Link do gier",
-    "copy": "Kopiuj link",
-    "copied": "Skopiowano",
-    "share": "Wyślij link",
     "failed": "Nie udało się utworzyć linku. Spróbuj ponownie.",
     "takeTitle": "Twoje gry jako gość",
     "takeIntro": "Ktoś, z kim grasz, przekazuje Ci wspólne gry zapisane dotąd na gościa. Trafią do Twoich statystyk.",
@@ -293,6 +312,28 @@
     "taken": "Dodane gry: {{games}}",
     "nothing": "Nie było gier do dodania. Jeśli to Twój własny link, utwórz nowy i wyślij go drugiej osobie.",
     "openStats": "Zobacz statystyki"
+  },
+  "link": {
+    "copy": "Kopiuj link",
+    "copied": "Skopiowano",
+    "send": "Wyślij link"
+  },
+  "share": {
+    "title": "Udostępnij wynik",
+    "image": "Obrazek z wynikiem gry",
+    "drawing": "Tworzę obrazek…",
+    "imageFailed": "Nie udało się utworzyć obrazka.",
+    "sendImage": "Udostępnij obrazek",
+    "download": "Pobierz obrazek",
+    "linkHint": "Każdy, kto dostanie link, zobaczy wynik, nicki graczy i wszystkie rzuty, także bez konta.",
+    "link": "Link do gry",
+    "createLink": "Utwórz link do gry",
+    "linkFailed": "Nie udało się utworzyć linku. Spróbuj ponownie.",
+    "missing": "Nie ma gry pod tym linkiem.",
+    "legs": "Legi",
+    "average": "Średnia",
+    "bestTurn": "Naj. tura",
+    "checkout": "Zamkn."
   },
   "cancel": "Anuluj"
 }

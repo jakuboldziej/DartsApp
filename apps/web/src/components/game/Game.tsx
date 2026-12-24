@@ -1,4 +1,4 @@
-import { playMatch, type Match, type MatchAction } from '@dartsapp/shared';
+import { gameSides, playMatch, type Match, type MatchAction } from '@dartsapp/shared';
 import { Tv, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +15,9 @@ import { Scoreboard } from '@/components/game/Scoreboard';
 import { TotalKeypad } from '@/components/game/TotalKeypad';
 import { TurnDarts } from '@/components/game/TurnDarts';
 import { UndoKey } from '@/components/game/UndoKey';
+import { TvButton } from '@/components/room/TvButton';
 import { SegmentedControl } from '@/components/SegmentedControl';
+import { ShareResult } from '@/components/ShareResult';
 import { lastLegWinner } from '@/lib/celebration';
 import { currentTurn, sideName } from '@/lib/currentTurn';
 import { dartLabel } from '@/lib/dartLabel';
@@ -27,6 +29,7 @@ type GameProps = {
   onAbandon?: () => void;
   viewerPanel?: ReactNode;
   roomCode?: string;
+  gameId?: string | undefined;
   isDisabled?: boolean;
 };
 
@@ -36,6 +39,7 @@ export const Game = ({
   onAbandon,
   viewerPanel,
   roomCode,
+  gameId,
   isDisabled = false,
 }: GameProps) => {
   const { t } = useTranslation();
@@ -77,11 +81,11 @@ export const Game = ({
           )}
         </div>
         {roomCode && (
-          <Button asChild variant='ghost' size='icon' className='size-11'>
-            <Link to={`/tv/${roomCode}`} aria-label={t('room.tv')}>
+          <TvButton code={roomCode}>
+            <Button variant='ghost' size='icon' className='size-11' aria-label={t('room.tv')}>
               <Tv aria-hidden className='size-5' />
-            </Link>
-          </Button>
+            </Button>
+          </TvButton>
         )}
       </header>
 
@@ -184,6 +188,7 @@ export const Game = ({
                   <UndoKey onClick={undo} />
                 </>
               )}
+              <ShareResult game={{ ...match, sides: gameSides(match) }} gameId={gameId} />
               <MatchMenu match={match} />
             </section>
           )}

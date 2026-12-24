@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import { X } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +16,7 @@ type MatchDialogProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   trigger?: ReactNode;
+  className?: string;
   children: ReactNode;
 } & Pick<ComponentProps<typeof DialogContent>, 'onCloseAutoFocus'>;
 
@@ -23,6 +25,7 @@ export const MatchDialog = ({
   isOpen,
   onOpenChange,
   trigger,
+  className,
   children,
   onCloseAutoFocus,
 }: MatchDialogProps) => {
@@ -35,7 +38,10 @@ export const MatchDialog = ({
         aria-describedby={undefined}
         showCloseButton={false}
         onCloseAutoFocus={onCloseAutoFocus}
-        className='flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-3xl xl:max-w-5xl'
+        className={cn(
+          'flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-3xl xl:max-w-5xl',
+          className,
+        )}
       >
         <div className='flex items-center justify-between'>
           <DialogTitle className='font-display text-lg font-semibold'>{title}</DialogTitle>

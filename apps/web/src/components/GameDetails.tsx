@@ -14,6 +14,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MatchDialog } from '@/components/MatchDialog';
 import { MatchReplay } from '@/components/MatchReplay';
+import { ShareResult } from '@/components/ShareResult';
 import {
   Accordion,
   AccordionContent,
@@ -226,7 +227,13 @@ export const MatchDetails = ({
   );
 };
 
-export const GameDetails = ({ game }: { game: SavedGame }) => {
+export const GameDetails = ({
+  game,
+  isShared = false,
+}: {
+  game: SavedGame;
+  isShared?: boolean;
+}) => {
   const { t, i18n } = useTranslation();
   const [isReplayOpen, setIsReplayOpen] = useState(false);
   const { settings, sides, sets, finishedAt } = game;
@@ -247,21 +254,24 @@ export const GameDetails = ({ game }: { game: SavedGame }) => {
         </p>
       </div>
 
-      {sets.length > 0 && (
-        <MatchDialog
-          title={t('match.replay')}
-          isOpen={isReplayOpen}
-          onOpenChange={setIsReplayOpen}
-          trigger={
-            <Button variant='outline' className='sm:self-start'>
-              <Play aria-hidden />
-              {t('match.replay')}
-            </Button>
-          }
-        >
-          <MatchReplay match={game} />
-        </MatchDialog>
-      )}
+      <div className='flex flex-col gap-3 empty:hidden sm:flex-row'>
+        {sets.length > 0 && (
+          <MatchDialog
+            title={t('match.replay')}
+            isOpen={isReplayOpen}
+            onOpenChange={setIsReplayOpen}
+            trigger={
+              <Button variant='outline'>
+                <Play aria-hidden />
+                {t('match.replay')}
+              </Button>
+            }
+          >
+            <MatchReplay match={game} />
+          </MatchDialog>
+        )}
+        {!isShared && <ShareResult game={game} gameId={game.id} />}
+      </div>
 
       <MatchDetails game={game} />
     </>

@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MatchDialog } from '@/components/MatchDialog';
 import { JoinQr } from '@/components/room/JoinQr';
+import { SendLink } from '@/components/SendLink';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { createGuestLink } from '@/lib/games';
 
 type GuestLinkProps = { name: string; games: number };
@@ -13,8 +13,6 @@ const LinkToSend = ({ name, games }: GuestLinkProps) => {
   const { t } = useTranslation();
   const [link, setLink] = useState('');
   const [hasFailed, setHasFailed] = useState(false);
-  const [isCopied, setIsCopied] = useState(false);
-  const canShare = 'share' in navigator;
 
   useEffect(() => {
     let isCurrent = true;
@@ -30,19 +28,6 @@ const LinkToSend = ({ name, games }: GuestLinkProps) => {
     };
   }, [name]);
 
-  const send = async () => {
-    try {
-      if (canShare) {
-        await navigator.share({ url: link });
-      } else {
-        await navigator.clipboard.writeText(link);
-        setIsCopied(true);
-      }
-    } catch {
-      setIsCopied(false);
-    }
-  };
-
   if (hasFailed) {
     return (
       <Alert variant='destructive'>
@@ -57,17 +42,7 @@ const LinkToSend = ({ name, games }: GuestLinkProps) => {
       {link && (
         <>
           <JoinQr path={link} title={t('guestGames.qr')} className='size-52 self-center' />
-          <Input
-            readOnly
-            aria-label={t('guestGames.link')}
-            value={link}
-            onFocus={(event) => {
-              event.target.select();
-            }}
-          />
-          <Button onClick={() => void send()}>
-            {t(canShare ? 'guestGames.share' : isCopied ? 'guestGames.copied' : 'guestGames.copy')}
-          </Button>
+          <SendLink link={link} label={t('guestGames.link')} />
         </>
       )}
       <p className='text-sm text-muted-foreground'>{t('guestGames.scope')}</p>

@@ -1,5 +1,7 @@
+import { randomBytes } from 'node:crypto';
 import {
   DELETED_PLAYER,
+  gameIdOf,
   gameSides,
   isRoomOver,
   playerStats,
@@ -22,6 +24,7 @@ export type GameDocument = Timestamps & {
   settings: Match['settings'];
   sides: GameSide[];
   sets?: Match['sets'];
+  shareToken?: string;
 };
 
 const PAGE_SIZE = 20;
@@ -40,11 +43,10 @@ const toGame = ({
   sides,
 });
 
-const idOf = ({ code, createdAt, matchNumber }: Room) => `${code}-${createdAt}-${matchNumber}`;
-
 export const createGameStore = async (db: Db, users: UserStore) => {
   const games = await timestampedCollection<GameDocument>(db, 'games', 'finishedAt');
   await games.createIndex({ 'sides.players.userId': 1, finishedAt: -1 }, {}, {});
+  await games.createIndex({ shareToken: 1 }, { unique: true, sparse: true }, {});
 
   const withCurrentAccount = async ({ id, name, userId }: Player): Promise<Player> => {
     if (!userId) return { id, name };
@@ -64,7 +66,7 @@ export const createGameStore = async (db: Db, users: UserStore) => {
 
     const game = { settings, sets, sides };
     await games.updateOne(
-      { _id: idOf(room) },
+      { _id: gameIdOf(room) },
       { $set: game, $setOnInsert: { finishedAt: new Date() } },
       { upsert: true },
     );
@@ -75,7 +77,7 @@ export const createGameStore = async (db: Db, users: UserStore) => {
       if (isRecorded(before) === isRecorded(after)) return;
       if (isRecorded(after)) await save(after);
       else if (before.matchNumber === after.matchNumber)
-        await games.deleteOne({ _id: idOf(after) });
+        await games.deleteOne({ _id: gameIdOf(after) });
     },
 
     list: async (userId: string, offset: number): Promise<Game[]> => {
@@ -91,6 +93,25 @@ export const createGameStore = async (db: Db, users: UserStore) => {
     get: async (userId: string, id: string): Promise<GameDetails | null> => {
       const game = await games.findOne({ _id: id, 'sides.players.userId': userId });
       return game && { ...toGame(game), sets: game.sets ?? [] };
+    },
+
+    share: async (userId: string, id: string): Promise<string | null> => {
+      const own = { _id: id, 'sides.players.userId': userId };
+      await games.updateOne(
+        { ...own, shareToken: { $exists: false } },
+        { $set: { shareToken: randomBytes(16).toString('base64url') } },
+      );
+      return (await games.findOne(own))?.shareToken ?? null;
+    },
+
+    getShared: async (shareToken: string): Promise<GameDetails | null> => {
+      const game = await games.findOne({ shareToken });
+      if (!game) return null;
+      const sides = game.sides.map((side) => ({
+        ...side,
+        players: side.players.map(({ id, name }) => ({ id, name })),
+      }));
+      return { ...toGame({ ...game, _id: shareToken, sides }), sets: game.sets ?? [] };
     },
 
     stats: async (userId: string): Promise<PlayerStats> => {

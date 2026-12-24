@@ -130,6 +130,32 @@ test('only its players open a saved game with all throws', async () => {
   expect((await open(request.agent(server.httpServer))).status).toBe(401);
 });
 
+test('a shared game opens without an account and hides who has one', async () => {
+  const [ania, stranger] = [await signUp(), await signUp()];
+  const act = await openRoom(ania.client, [ania.nick, 'Gość']);
+  await act({ type: 'start' }, ...firstWins);
+  const [{ id } = { id: '' }] = await ania.games();
+  const share = (client: ReturnType<typeof request.agent>) => client.post(`/api/games/${id}/share`);
+  const visitor = request.agent(server.httpServer);
+  const open = (token: string) => visitor.get(`/api/games/shared/${token}`);
+
+  expect((await share(stranger.client)).status).toBe(404);
+  expect((await share(visitor)).status).toBe(401);
+  expect((await open(id)).status).toBe(404);
+
+  const { token } = (await share(ania.client)).body as { token: string };
+  expect((await share(ania.client)).body).toEqual({ token });
+  const body = (await open(token)).body as unknown;
+  expect(body).toMatchObject({
+    game: {
+      id: token,
+      sides: [{ place: 1, players: [{ id: '0', name: ania.nick }] }, { place: 2 }],
+      sets: [{ legs: [{ turns: [{ total: 180 }, {}, {}, {}, {}] }] }],
+    },
+  });
+  expect(JSON.stringify(body)).not.toContain('userId');
+});
+
 test('undoing the last dart takes the game back and a rematch adds another', async () => {
   const [ania, bartek] = [await signUp(), await signUp()];
   const act = await openRoom(ania.client, [ania.nick, bartek.nick]);

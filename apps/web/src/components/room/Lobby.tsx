@@ -1,7 +1,6 @@
 import { playerNames, type Room, type RoomAction } from '@dartsapp/shared';
 import { Tv } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { AlertDialogAction } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
@@ -9,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { PlayerList } from '@/components/PlayerList';
 import { JoinQr } from '@/components/room/JoinQr';
 import { RoomRules } from '@/components/room/RoomRules';
+import { TvButton } from '@/components/room/TvButton';
 import { useAuth } from '@/lib/auth';
 
 type LobbyProps = {
@@ -87,12 +87,12 @@ export const Lobby = ({ room, isPlayer, isDisabled, onAction, onClose }: LobbyPr
           ) : (
             <p className='text-center text-sm text-muted-foreground'>{t('control.joinHint')}</p>
           )}
-          <Button asChild variant='secondary'>
-            <Link to={`/tv/${code}`}>
+          <TvButton code={code}>
+            <Button variant='secondary'>
               <Tv aria-hidden className='size-5' />
               {t('room.tv')}
-            </Link>
-          </Button>
+            </Button>
+          </TvButton>
           {isPlayer && (
             <ConfirmDialog
               trigger={
