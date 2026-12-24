@@ -62,7 +62,7 @@ export const GuestLink = ({ name, games }: GuestLinkProps) => {
       trigger={
         <Button
           variant='ghost'
-          className='h-11 px-2 text-sm text-primary'
+          className='h-8 px-2 text-sm text-primary'
           aria-label={t('guestGames.giveTo', { name })}
         >
           {t('guestGames.give')}

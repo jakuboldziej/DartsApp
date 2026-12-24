@@ -53,8 +53,8 @@ export const StatsPage = ({ user }: { user: User }) => {
     <div className='mx-auto flex max-w-xl flex-col gap-5 xl:max-w-5xl'>
       <h1 className='font-display text-2xl font-semibold'>{t('stats.title')}</h1>
       {stats && savedGames > 0 && (
-        <div className='grid gap-5 xl:grid-cols-2 xl:items-start'>
-          <div className='flex flex-col gap-5 xl:sticky xl:top-8'>
+        <div className='grid grid-cols-1 gap-5 xl:grid-cols-2 xl:items-start'>
+          <div className='flex min-w-0 flex-col gap-5'>
             <StatsSummary stats={stats} />
           </div>
           <div className='flex flex-col gap-3'>

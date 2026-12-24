@@ -263,7 +263,9 @@
     "more": "Pokaż starsze",
     "empty": "Nie masz jeszcze zapisanych gier. Utwórz grę na wiele urządzeń i dodaj gracza {{nick}}.",
     "loading": "Wczytuję statystyki…",
-    "failed": "Nie udało się wczytać gier. Spróbuj ponownie."
+    "failed": "Nie udało się wczytać gier. Spróbuj ponownie.",
+    "allRivals": "Pokaż wszystkich ({{rivals}})",
+    "fewerRivals": "Pokaż mniej"
   },
   "match": {
     "winnerOnly": "tylko zwycięzca",
@@ -334,6 +336,12 @@
     "average": "Średnia",
     "bestTurn": "Naj. tura",
     "checkout": "Zamkn."
+  },
+  "install": {
+    "button": "Zainstaluj aplikację",
+    "share": "Stuknij „Udostępnij” w pasku przeglądarki.",
+    "addToHome": "Wybierz „Do ekranu początkowego”.",
+    "logIn": "Otwórz DartsApp z nowej ikony i zaloguj się jeszcze raz."
   },
   "cancel": "Anuluj"
 }
