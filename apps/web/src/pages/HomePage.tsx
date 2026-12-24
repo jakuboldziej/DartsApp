@@ -2,6 +2,7 @@ import { Play, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { InstallApp } from '@/components/InstallApp';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { JoinForm } from '@/components/room/JoinForm';
@@ -30,6 +31,7 @@ export const HomePage = () => {
           </Button>
         )}
         <JoinForm />
+        <InstallApp />
       </CardContent>
     </Card>
   );

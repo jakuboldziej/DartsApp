@@ -3,11 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { JoinQr } from '@/components/room/JoinQr';
 import { waitForPhone } from '@/lib/tvClient';
+import { useWakeLock } from '@/lib/useWakeLock';
 
 export const TvWaitPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [token, setToken] = useState<string | null>(null);
+
+  useWakeLock();
 
   useEffect(
     () =>

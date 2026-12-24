@@ -22,6 +22,7 @@ import { lastLegWinner } from '@/lib/celebration';
 import { currentTurn, sideName } from '@/lib/currentTurn';
 import { dartLabel } from '@/lib/dartLabel';
 import { shuffle } from '@/lib/shuffle';
+import { useWakeLock } from '@/lib/useWakeLock';
 
 type GameProps = {
   match: Match;
@@ -48,6 +49,7 @@ export const Game = ({
   const { next, isTurnOpen, places } = state;
   const { darts, playerName, remaining, checkout } = currentTurn(match, state);
   const mode = isTurnOpen ? 'darts' : chosenMode;
+  useWakeLock(next !== null);
   const canUndo = match.sets.length > 0;
   const winner = lastLegWinner(match);
   const isTraining = match.sides.length === 1;

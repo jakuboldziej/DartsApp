@@ -12,6 +12,7 @@ import { RoomStatus } from '@/components/room/RoomStatus';
 import { currentTurn, sideName } from '@/lib/currentTurn';
 import { dartLabel } from '@/lib/dartLabel';
 import { useRoom } from '@/lib/useRoom';
+import { useWakeLock } from '@/lib/useWakeLock';
 
 const TvLobby = ({ room }: { room: Room }) => {
   const { t } = useTranslation();
@@ -145,6 +146,7 @@ const TvGame = ({ match, code }: { match: Match; code: string }) => {
 export const TvPage = () => {
   const { code = '' } = useParams();
   const { room, isMissing, isConnected } = useRoom(code);
+  useWakeLock();
 
   if (!room || isMissing) {
     return <RoomMessage code={code} isMissing={isMissing} isConnected={isConnected} />;
