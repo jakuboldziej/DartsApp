@@ -39,6 +39,8 @@ export const NewGamePage = () => {
   const [chosenNames, setNames] = useState(previous?.names);
   const names = chosenNames ?? (user ? [user.nick] : []);
   const isSolo = names.length === 1;
+  const canSkipPodium = names.length > 2;
+  const winnerOnly = canSkipPodium && (settings.winnerOnly ?? false);
   const statuses = usePlayerStatuses(names, user !== null);
   const [isRandomOrder, setIsRandomOrder] = useState(previous?.isRandomOrder ?? false);
   const [busy, setBusy] = useState<BusyPlayer | null>(null);
@@ -57,7 +59,7 @@ export const NewGamePage = () => {
 
   const startLocally = () => {
     remember();
-    saveMatch(createMatch(settings, orderedNames(), isRandomOrder));
+    saveMatch(createMatch({ ...settings, winnerOnly }, orderedNames(), isRandomOrder));
     void navigate('/game');
   };
 
@@ -68,7 +70,7 @@ export const NewGamePage = () => {
     try {
       if (user) await fetchUser();
       const created = await createOnlineRoom({
-        settings,
+        settings: { ...settings, winnerOnly },
         names: orderedNames(),
         isTraining,
         isRandomOrder,
@@ -180,9 +182,10 @@ export const NewGamePage = () => {
             <SwitchField
               label={t('newGame.winnerOnly')}
               hint={t('newGame.winnerOnlyHint')}
-              checked={settings.winnerOnly ?? false}
-              onChange={(winnerOnly) => {
-                change({ winnerOnly });
+              checked={winnerOnly}
+              disabled={!canSkipPodium}
+              onChange={(checked) => {
+                change({ winnerOnly: checked });
               }}
             />
           </CardContent>
