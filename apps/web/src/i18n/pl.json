@@ -100,6 +100,21 @@
     "enter": "Wpisuj rzuty",
     "joinHint": "Dołącz do gry, żeby móc wpisywać rzuty."
   },
+  "rules": {
+    "yes": "tak",
+    "no": "nie",
+    "out": {
+      "straight": "Straight, dowolnym polem",
+      "double": "Double, podwójnym polem",
+      "master": "Master, podwójnym lub potrójnym"
+    },
+    "order": "Kolejność",
+    "randomOrder": "losowa, nowa w każdym rewanżu",
+    "listOrder": "z listy graczy",
+    "legEnd": "Koniec lega",
+    "firstWinner": "po pierwszym zwycięzcy, bez podium",
+    "everyPlace": "gdy zostanie ostatni gracz"
+  },
   "room": {
     "close": "Zamknij poczekalnię",
     "closeHint": "Gra zniknie u wszystkich, a jej kod przestanie działać.",

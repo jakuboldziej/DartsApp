@@ -100,6 +100,21 @@
     "enter": "Enter darts",
     "joinHint": "Join the game to be able to enter darts."
   },
+  "rules": {
+    "yes": "yes",
+    "no": "no",
+    "out": {
+      "straight": "Straight, any field",
+      "double": "Double, a double field",
+      "master": "Master, a double or triple"
+    },
+    "order": "Order",
+    "randomOrder": "random, new in every rematch",
+    "listOrder": "as in the player list",
+    "legEnd": "End of a leg",
+    "firstWinner": "at the first winner, no podium",
+    "everyPlace": "when one player is left"
+  },
   "room": {
     "close": "Close the lobby",
     "closeHint": "The game will disappear for everyone and its code will stop working.",

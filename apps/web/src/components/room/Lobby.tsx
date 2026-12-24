@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { PlayerList } from '@/components/PlayerList';
 import { JoinQr } from '@/components/room/JoinQr';
+import { RoomRules } from '@/components/room/RoomRules';
 import { useAuth } from '@/lib/auth';
 
 type LobbyProps = {
@@ -36,7 +37,7 @@ export const Lobby = ({ room, isPlayer, isDisabled, onAction, onClose }: LobbyPr
         </p>
       </div>
 
-      <div className='grid gap-5 short:grid-cols-2 xl:grid-cols-2 xl:items-start'>
+      <div className='grid gap-5 short:grid-cols-2 xl:grid-cols-2 xl:items-start short:grid-rows-[auto_1fr] xl:grid-rows-[auto_1fr]'>
         <Card>
           <CardContent className='flex flex-col items-center gap-3'>
             <JoinQr path={`/room/${code}`} title={t('room.qr')} />
@@ -48,7 +49,7 @@ export const Lobby = ({ room, isPlayer, isDisabled, onAction, onClose }: LobbyPr
           </CardContent>
         </Card>
 
-        <div className='flex flex-col gap-5'>
+        <div className='flex flex-col gap-5 short:row-span-2 xl:row-span-2'>
           <Card>
             <CardContent className='flex flex-col gap-4'>
               <PlayerList
@@ -108,6 +109,8 @@ export const Lobby = ({ room, isPlayer, isDisabled, onAction, onClose }: LobbyPr
             </ConfirmDialog>
           )}
         </div>
+
+        <RoomRules match={match} />
       </div>
     </fieldset>
   );
