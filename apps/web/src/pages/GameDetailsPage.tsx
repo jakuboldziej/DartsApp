@@ -3,18 +3,35 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { GameDetails } from '@/components/GameDetails';
-import { fetchGame, fetchSharedGame } from '@/lib/games';
+import { fetchAnyGame, fetchGame, fetchSharedGame } from '@/lib/games';
 
-export const GameDetailsPage = ({ isShared = false }: { isShared?: boolean }) => {
+const sources = {
+  own: { load: fetchGame, back: '/stats', backLabel: 'match.back', missing: 'match.gameMissing' },
+  shared: {
+    load: fetchSharedGame,
+    back: '/',
+    backLabel: 'room.backHome',
+    missing: 'share.missing',
+  },
+  admin: {
+    load: fetchAnyGame,
+    back: '/admin/games',
+    backLabel: 'match.back',
+    missing: 'admin.gameMissing',
+  },
+} as const;
+
+export const GameDetailsPage = ({ source = 'own' }: { source?: keyof typeof sources }) => {
   const { t } = useTranslation();
   const { id = '' } = useParams();
+  const { load, back, backLabel, missing } = sources[source];
   const [game, setGame] = useState<SavedGame | null>(null);
   const [status, setStatus] = useState<'gameLoading' | 'gameMissing' | 'gameFailed'>('gameLoading');
 
   useEffect(() => {
     window.scrollTo(0, 0);
     let isCurrent = true;
-    (isShared ? fetchSharedGame(id) : fetchGame(id))
+    load(id)
       .then((loaded) => {
         if (!isCurrent) return;
         setGame(loaded);
@@ -26,22 +43,20 @@ export const GameDetailsPage = ({ isShared = false }: { isShared?: boolean }) =>
     return () => {
       isCurrent = false;
     };
-  }, [id, isShared]);
+  }, [id, load]);
 
   return (
     <div className='mx-auto flex max-w-xl flex-col gap-5 xl:max-w-5xl'>
       <Link
-        to={isShared ? '/' : '/stats'}
+        to={back}
         className='inline-flex min-h-11 items-center self-start text-sm text-muted-foreground'
       >
-        ← {t(isShared ? 'room.backHome' : 'match.back')}
+        ← {t(backLabel)}
       </Link>
       {game ? (
-        <GameDetails game={game} isShared={isShared} />
+        <GameDetails game={game} canShare={source === 'own'} />
       ) : (
-        <p role='status'>
-          {t(isShared && status === 'gameMissing' ? 'share.missing' : `match.${status}`)}
-        </p>
+        <p role='status'>{t(status === 'gameMissing' ? missing : `match.${status}`)}</p>
       )}
     </div>
   );

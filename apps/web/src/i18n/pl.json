@@ -5,7 +5,8 @@
     "home": "Start",
     "play": "Graj",
     "stats": "Statystyki",
-    "account": "Konto"
+    "account": "Konto",
+    "admin": "Admin"
   },
   "home": {
     "title": "Zagraj 501 ze znajomymi",
@@ -212,7 +213,9 @@
       "invalid-input": "Nieprawidłowe dane. Otwórz link z e-maila jeszcze raz.",
       "no-session": "Zaloguj się ponownie",
       "invalid-token": "Ten link jest nieważny albo wygasł. Poproś o nowy.",
-      "too-many-attempts": "Za dużo prób. Odczekaj chwilę i spróbuj ponownie."
+      "too-many-attempts": "Za dużo prób. Odczekaj chwilę i spróbuj ponownie.",
+      "account-blocked": "To konto jest zablokowane",
+      "forbidden": "Nie masz do tego uprawnień"
     },
     "fields": {
       "email": "E-mail",
@@ -342,6 +345,51 @@
     "share": "Stuknij „Udostępnij” w pasku przeglądarki.",
     "addToHome": "Wybierz „Do ekranu początkowego”.",
     "logIn": "Otwórz DartsApp z nowej ikony i zaloguj się jeszcze raz."
+  },
+  "report": {
+    "title": "Zgłoś problem",
+    "text": "Co nie działa albo czego brakuje?",
+    "send": "Wyślij zgłoszenie",
+    "sent": "Zgłoszenie wysłane. Dziękujemy."
+  },
+  "admin": {
+    "title": "Panel administratora",
+    "sections": "Działy panelu",
+    "users": "Użytkownicy",
+    "games": "Gry",
+    "reports": "Zgłoszenia",
+    "loading": "Wczytuję…",
+    "failed": "Nie udało się wczytać danych. Spróbuj ponownie.",
+    "searchLabel": "Nick lub e-mail",
+    "search": "Szukaj",
+    "found": "Konta: {{users}}",
+    "noUsers": "Nie ma takiego konta.",
+    "since": "Konto od {{date}}",
+    "role": "Administrator",
+    "blocked": "Zablokowane",
+    "unverified": "E-mail niepotwierdzony",
+    "manage": "Zarządzaj",
+    "manageUser": "Zarządzaj kontem {{nick}}",
+    "changeEmail": "Zmień e-mail",
+    "emailChanged": "Adres zmieniony. Wcześniejsze linki do tego konta już nie działają.",
+    "passwordLink": "Link do ustawienia hasła",
+    "passwordLinkHint": "Wyślij link właścicielowi konta. Działa raz, przez 24 godziny. Każdy, kto go ma, może ustawić hasło.",
+    "createPasswordLink": "Utwórz link do hasła",
+    "block": "Zablokuj konto",
+    "unblock": "Odblokuj konto",
+    "blockHint": "Blokada wylogowuje ze wszystkich urządzeń i nie pozwala się zalogować.",
+    "deleteTitle": "Usunąć konto {{nick}}?",
+    "deleteHint": "Znikną e-mail, nick, hasło i zgłoszenia, a także gry, w których nie ma innego konta. Tego nie da się cofnąć.",
+    "liveGames": "Trwające gry",
+    "finishedGames": "Zakończone gry",
+    "refresh": "Odśwież",
+    "noLiveGames": "Nikt teraz nie gra.",
+    "noGames": "Nie ma jeszcze zapisanych gier.",
+    "gameMissing": "Nie ma takiej gry.",
+    "noReports": "Nie ma zgłoszeń.",
+    "resolved": "Załatwione",
+    "resolve": "Oznacz jako załatwione",
+    "reopen": "Otwórz ponownie"
   },
   "cancel": "Anuluj"
 }

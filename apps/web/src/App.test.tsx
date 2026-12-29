@@ -80,6 +80,15 @@ test.each([
   },
 );
 
+test('the admin panel opens only for an admin', async () => {
+  const admin = { ...ania, role: 'admin' as const };
+
+  expect(await render('/admin', 'pl', { ...signedOut, user: admin })).toContain(pl.admin.title);
+  expect(await render('/', 'pl', { ...signedOut, user: admin })).toContain('href="/admin"');
+  expect(await render('/admin', 'pl', { ...signedOut, user: ania })).not.toContain(pl.admin.title);
+  expect(await render('/', 'pl', { ...signedOut, user: ania })).not.toContain('href="/admin"');
+});
+
 test('a link with guest games asks to log in or shows the account that takes them', async () => {
   const signedIn = await render('/guest-games', 'pl', { ...signedOut, user: ania });
 

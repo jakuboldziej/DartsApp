@@ -1,9 +1,10 @@
-import { ChartColumn, CircleUser, House, Target } from 'lucide-react';
+import { ChartColumn, CircleUser, House, ShieldUser, Target } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { ConnectionStatus } from '@/components/ConnectionStatus';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { ActiveGame } from '@/components/room/ActiveGame';
+import { useAuth } from '@/lib/auth';
 import { useConnection } from '@/lib/useConnection';
 
 const links = [
@@ -12,6 +13,8 @@ const links = [
   { to: '/stats', label: 'nav.stats', Icon: ChartColumn },
   { to: '/account', label: 'nav.account', Icon: CircleUser },
 ] as const;
+
+const adminLink = { to: '/admin', label: 'nav.admin', Icon: ShieldUser } as const;
 
 const Logo = () => (
   <span className='flex items-center gap-2.5 font-display text-xl font-bold'>
@@ -23,6 +26,7 @@ const Logo = () => (
 export const Layout = () => {
   const { t } = useTranslation();
   const isConnected = useConnection();
+  const isAdmin = useAuth().user?.role === 'admin';
 
   return (
     <div className='flex min-h-dvh flex-col lg:flex-row'>
@@ -42,7 +46,7 @@ export const Layout = () => {
           aria-label={t('nav.label')}
           className='flex h-18 short:h-12 lg:h-auto lg:flex-col lg:gap-1'
         >
-          {links.map(({ to, label, Icon }) => (
+          {[...links, ...(isAdmin ? [adminLink] : [])].map(({ to, label, Icon }) => (
             <NavLink
               key={to}
               to={to}

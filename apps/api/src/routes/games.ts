@@ -1,10 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { guestLinkSchema, takeGuestGamesSchema } from '@dartsapp/shared';
 import { Router } from 'express';
-import { z } from 'zod';
-import { createHttpSession, fail, readBody, type AuthServices } from '@/auth/http';
-
-const offsetSchema = z.coerce.number().int().min(0).catch(0);
+import { createHttpSession, fail, offsetSchema, readBody, type AuthServices } from '@/auth/http';
 
 export const createGamesRouter = (services: AuthServices) => {
   const { games, links } = services;

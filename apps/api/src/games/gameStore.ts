@@ -9,13 +9,15 @@ import {
   type GameDetails,
   type GameSide,
   type Match,
+  type Page,
   type Player,
   type PlayerStats,
   type Room,
   type User,
 } from '@dartsapp/shared';
-import type { Db } from 'mongodb';
+import type { Db, Filter } from 'mongodb';
 import type { UserStore } from '@/auth/userStore';
+import { escapePattern } from '@/escapePattern';
 import { timestampedCollection, type Timestamps } from '@/timestamps';
 
 export type GameDocument = Timestamps & {
@@ -46,6 +48,7 @@ const toGame = ({
 export const createGameStore = async (db: Db, users: UserStore) => {
   const games = await timestampedCollection<GameDocument>(db, 'games', 'finishedAt');
   await games.createIndex({ 'sides.players.userId': 1, finishedAt: -1 }, {}, {});
+  await games.createIndex({ finishedAt: -1 }, {}, {});
   await games.createIndex({ shareToken: 1 }, { unique: true, sparse: true }, {});
 
   const withCurrentAccount = async ({ id, name, userId }: Player): Promise<Player> => {
@@ -72,6 +75,21 @@ export const createGameStore = async (db: Db, users: UserStore) => {
     );
   };
 
+  const findPage = async (filter: Filter<GameDocument>, offset: number): Promise<Game[]> => {
+    const found = await games
+      .find(filter, { projection: { sets: 0 } })
+      .sort({ finishedAt: -1, _id: 1 })
+      .skip(offset)
+      .limit(PAGE_SIZE)
+      .toArray();
+    return found.map(toGame);
+  };
+
+  const findDetails = async (filter: Filter<GameDocument>): Promise<GameDetails | null> => {
+    const game = await games.findOne(filter);
+    return game && { ...toGame(game), sets: game.sets ?? [] };
+  };
+
   return {
     record: async (before: Room, after: Room) => {
       if (isRecorded(before) === isRecorded(after)) return;
@@ -80,20 +98,16 @@ export const createGameStore = async (db: Db, users: UserStore) => {
         await games.deleteOne({ _id: gameIdOf(after) });
     },
 
-    list: async (userId: string, offset: number): Promise<Game[]> => {
-      const found = await games
-        .find({ 'sides.players.userId': userId }, { projection: { sets: 0 } })
-        .sort({ finishedAt: -1, _id: 1 })
-        .skip(offset)
-        .limit(PAGE_SIZE)
-        .toArray();
-      return found.map(toGame);
+    list: (userId: string, offset: number) => findPage({ 'sides.players.userId': userId }, offset),
+
+    listAll: async (offset: number): Promise<Page<Game>> => {
+      const [items, total] = await Promise.all([findPage({}, offset), games.countDocuments()]);
+      return { items, total };
     },
 
-    get: async (userId: string, id: string): Promise<GameDetails | null> => {
-      const game = await games.findOne({ _id: id, 'sides.players.userId': userId });
-      return game && { ...toGame(game), sets: game.sets ?? [] };
-    },
+    get: (userId: string, id: string) => findDetails({ _id: id, 'sides.players.userId': userId }),
+
+    getAny: (id: string) => findDetails({ _id: id }),
 
     share: async (userId: string, id: string): Promise<string | null> => {
       const own = { _id: id, 'sides.players.userId': userId };
@@ -123,7 +137,7 @@ export const createGameStore = async (db: Db, users: UserStore) => {
     },
 
     linkGuest: async (fromUserId: string, name: string, { id, nick }: User): Promise<number> => {
-      const pattern = new RegExp(`^${name.replace(/[$()*+.?[\\\]^{|}]/g, '\\$&')}$`, 'i');
+      const pattern = new RegExp(`^${escapePattern(name)}$`, 'i');
       const { modifiedCount } = await games.updateMany(
         {
           'sides.players.userId': { $eq: fromUserId, $ne: id },

@@ -13,6 +13,7 @@ import { createSessionStore } from '@/auth/sessionStore';
 import { createUserStore } from '@/auth/userStore';
 import { createGameStore } from '@/games/gameStore';
 import { logger } from '@/logger';
+import { createReportStore } from '@/reportStore';
 import { createAccessStore } from '@/rooms/accessStore';
 import { handleRooms, type RoomServer } from '@/rooms/roomSocket';
 import { createRoomPlayers } from '@/rooms/roomPlayers';
@@ -69,6 +70,7 @@ export const startServer = async ({
       auth: {
         users,
         games,
+        reports: await createReportStore(mongo.db(), users),
         sessions: createSessionStore(redis),
         tokens: createAccessTokens(jwtSecret),
         links: createLinkStore(redis),

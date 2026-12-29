@@ -1,14 +1,10 @@
 import { loginSchema, MIN_PASSWORD_LENGTH, registerSchema } from '@dartsapp/shared';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, NavLink, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { z } from 'zod';
 import { AuthForm } from '@/components/AuthForm';
+import { TabLinks } from '@/components/TabLinks';
 import { useAuth } from '@/lib/auth';
-
-const tabs = [
-  { to: '/login', label: 'auth.login' },
-  { to: '/register', label: 'auth.register' },
-] as const;
 
 const loginFormSchema = z
   .object({ email: loginSchema.shape.email, currentPassword: loginSchema.shape.password })
@@ -36,19 +32,14 @@ export const AuthPage = ({ mode }: { mode: 'login' | 'register' }) => {
         <p className='mt-2 text-muted-foreground'>{t('auth.intro')}</p>
       </div>
 
-      <nav aria-label={t('auth.mode')} className='flex rounded-xl border border-border bg-card p-1'>
-        {tabs.map(({ to, label }) => (
-          <NavLink
-            key={to}
-            to={to}
-            replace
-            state={state}
-            className='flex min-h-11 flex-1 items-center justify-center rounded-lg text-sm font-semibold text-muted-foreground aria-[current=page]:bg-secondary aria-[current=page]:text-foreground'
-          >
-            {t(label)}
-          </NavLink>
-        ))}
-      </nav>
+      <TabLinks
+        label={t('auth.mode')}
+        tabs={[
+          { to: '/login', label: t('auth.login') },
+          { to: '/register', label: t('auth.register') },
+        ]}
+        state={state}
+      />
 
       <AuthForm
         key={mode}

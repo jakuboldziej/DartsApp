@@ -11,7 +11,7 @@ return stored[2]
 
 type LinkData = {
   email: { from: string; to: string };
-  password: { email: string };
+  password: { email: string; isHandedOver?: boolean };
   guest: { fromUserId: string; name: string };
 };
 type Purpose = keyof LinkData;
@@ -27,11 +27,16 @@ const keyOf = (purpose: Purpose, userId: string) => `dartsapp:link:${purpose}:${
 const digest = (secret: string) => createHash('sha256').update(secret).digest('hex');
 
 export const createLinkStore = (redis: RedisCommands) => ({
-  create: async <P extends Purpose>(purpose: P, userId: string, data: LinkData[P]) => {
+  create: async <P extends Purpose>(
+    purpose: P,
+    userId: string,
+    data: LinkData[P],
+    seconds = TTL_SECONDS[purpose],
+  ) => {
     const secret = randomBytes(32).toString('base64url');
     const key = keyOf(purpose, userId);
     await redis.hSet(key, { secret: digest(secret), data: JSON.stringify(data) });
-    await redis.expire(key, TTL_SECONDS[purpose]);
+    await redis.expire(key, seconds);
     return `${userId}.${secret}`;
   },
 

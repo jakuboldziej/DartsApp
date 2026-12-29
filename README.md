@@ -87,6 +87,16 @@ Po wypchnięciu zmian na `main` GitHub Actions uruchamia testy, buduje obraz i p
 
 Błędy wdrożenia pokazuje `journalctl -t dartsapp`. Ręczna aktualizacja z własnym buildem: `git pull` i `docker compose up -d --build`.
 
+## Panel administratora
+
+Panel jest pod adresem `/admin` i widzą go tylko konta z rolą administratora. Pokazuje użytkowników (wyszukiwanie, blokada, zmiana adresu e-mail, link do ustawienia hasła, usunięcie konta), trwające i zakończone gry oraz zgłoszenia wysłane ze strony „Konto”. Rolę nadaje się w bazie, w `mongosh`:
+
+```js
+db.users.updateOne({ email: 'adres@example.com' }, { $set: { role: 'admin' } });
+```
+
+Konta administratorów nie można zablokować, zmienić ani usunąć w panelu. Najpierw trzeba odebrać mu rolę: `{ $unset: { role: '' } }`.
+
 ## Logi
 
 API zapisuje logi w JSON (pino), lokalnie w czytelnej postaci. Każde żądanie ma `requestId`, zwracany też w nagłówku `X-Request-Id`. Poziom ustawia `LOG_LEVEL`: domyślnie `debug` lokalnie i `info` na produkcji, `debug` pokazuje też wiadomości pokojów. Logi nie zawierają haseł, ciasteczek, treści żądań ani adresów IP graczy. Podgląd: `docker compose logs -f app`.

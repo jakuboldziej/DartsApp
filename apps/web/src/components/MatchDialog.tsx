@@ -44,7 +44,9 @@ export const MatchDialog = ({
         )}
       >
         <div className='flex items-center justify-between'>
-          <DialogTitle className='font-display text-lg font-semibold'>{title}</DialogTitle>
+          <DialogTitle className='min-w-0 font-display text-lg font-semibold break-words'>
+            {title}
+          </DialogTitle>
           <DialogClose asChild>
             <Button variant='ghost' size='icon' className='size-11' aria-label={t('match.close')}>
               <X aria-hidden className='size-5' />

@@ -8,6 +8,7 @@ import {
   verifyEmailSchema,
 } from '@dartsapp/shared';
 import { Router } from 'express';
+import { removeAccount } from '@/auth/removeAccount';
 import {
   createHttpSession,
   fail,
@@ -18,7 +19,7 @@ import {
 } from '@/auth/http';
 
 export const createAccountRouter = (services: AuthServices) => {
-  const { users, sessions, links, mails, games } = services;
+  const { users, sessions, links, mails } = services;
   const session = createHttpSession(services);
   const router = Router();
 
@@ -68,11 +69,11 @@ export const createAccountRouter = (services: AuthServices) => {
 
     const link = await links.take('password', input.token);
     const { userId, data } = link ?? {};
-    if (
-      !userId ||
-      !data ||
-      (await users.confirmEmail(userId, data.email, data.email)) !== 'confirmed'
-    ) {
+    const isValid = async (id: string, email: string) =>
+      data?.isHandedOver
+        ? (await users.get(id))?.email === email
+        : (await users.confirmEmail(id, email, email)) === 'confirmed';
+    if (!userId || !data || !(await isValid(userId, data.email))) {
       fail(res, 400, 'invalid-token');
       return;
     }
@@ -125,10 +126,7 @@ export const createAccountRouter = (services: AuthServices) => {
     const user = input && (await session.requireUser(req, res));
     if (!user || !(await session.confirmPassword(res, user, input.currentPassword))) return;
 
-    await games.forgetPlayer(user.id);
-    await users.remove(user.id);
-    await Promise.all([links.revoke('email', user.id), links.revoke('password', user.id)]);
-    await sessions.removeAll(user.id);
+    await removeAccount(services, user.id);
     session.clearCookies(res);
     res.status(204).end();
   });

@@ -44,6 +44,7 @@ export const userSchema = z.object({
   nick: z.string(),
   isEmailVerified: z.boolean(),
   locale: localeSchema.optional(),
+  role: z.literal('admin').optional(),
 });
 
 export const authErrorSchema = z.enum([
@@ -54,6 +55,8 @@ export const authErrorSchema = z.enum([
   'no-session',
   'invalid-token',
   'too-many-attempts',
+  'account-blocked',
+  'forbidden',
 ]);
 
 export type Registration = z.infer<typeof registerSchema>;

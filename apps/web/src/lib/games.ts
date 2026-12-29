@@ -7,15 +7,8 @@ import {
   type PlayerStats,
 } from '@dartsapp/shared';
 import { z } from 'zod';
+import { parse, post, read } from '@/lib/api';
 import { fetchWithSession } from '@/lib/auth';
-
-const parse = async <T>(response: Response, schema: z.ZodType<T>): Promise<T> => {
-  if (!response.ok) throw new Error(`Games were not loaded: ${response.status}`);
-  return schema.parse(await response.json());
-};
-
-const read = async <T>(path: string, schema: z.ZodType<T>) =>
-  parse(await fetchWithSession(path), schema);
 
 const readGame = async (response: Response): Promise<GameDetails | null> => {
   if (response.status === 404) return null;
@@ -26,15 +19,11 @@ export const fetchGame = async (id: string): Promise<GameDetails | null> => {
   return readGame(await fetchWithSession(`/api/games/${encodeURIComponent(id)}`));
 };
 
+export const fetchAnyGame = async (id: string): Promise<GameDetails | null> =>
+  readGame(await fetchWithSession(`/api/admin/games/${encodeURIComponent(id)}`));
+
 export const fetchSharedGame = async (token: string): Promise<GameDetails | null> =>
   readGame(await fetch(`/api/games/shared/${encodeURIComponent(token)}`));
-
-const post = (path: string, body: object) =>
-  fetchWithSession(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
 
 export const createGuestLink = async (name: string): Promise<string> => {
   const response = await post('/api/games/guest-link', { name });

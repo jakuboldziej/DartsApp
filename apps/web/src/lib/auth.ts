@@ -38,7 +38,7 @@ const post = (path: string, body: object = {}) =>
     body: JSON.stringify(body),
   });
 
-const readFailure = async (response: Response): Promise<AuthFailure | null> => {
+export const readFailure = async (response: Response): Promise<AuthFailure | null> => {
   if (response.ok) return null;
   const { error } = (await response.json()) as { error: unknown };
   return authErrorSchema.parse(error);

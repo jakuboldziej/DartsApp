@@ -8,6 +8,7 @@ const LIMITS = {
   login: { max: 5, seconds: 15 * MINUTE },
   password: { max: 5, seconds: 15 * MINUTE },
   players: { max: 300, seconds: 15 * MINUTE },
+  report: { max: 5, seconds: 60 * MINUTE },
   mail: { max: 3, seconds: 60 * MINUTE },
 };
 

@@ -45,6 +45,10 @@ export const createAuthRouter = (services: AuthServices) => {
       fail(res, 401, 'invalid-credentials');
       return;
     }
+    if (user === 'account-blocked') {
+      fail(res, 403, user);
+      return;
+    }
     await limits.reset('login', attempt);
     await session.start(req, res, user);
     res.json({ user });
@@ -53,7 +57,7 @@ export const createAuthRouter = (services: AuthServices) => {
   router.post('/refresh', async (req, res) => {
     const token = readRefresh(req);
     const rotated = token && (await sessions.rotate(token));
-    const user = rotated && (await users.get(rotated.userId));
+    const user = rotated && (await users.getActive(rotated.userId));
     if (!user) {
       session.clearCookies(res);
       fail(res, 401, 'no-session');

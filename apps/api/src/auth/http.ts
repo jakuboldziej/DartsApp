@@ -8,7 +8,7 @@ import {
 } from '@dartsapp/shared';
 import type { CookieOptions, Request, Response } from 'express';
 import type { Logger } from 'pino';
-import type { ZodType } from 'zod';
+import { z, type ZodType } from 'zod';
 import { ACCESS_TTL_SECONDS, type AccessTokens } from '@/auth/accessToken';
 import type { AccountMails } from '@/auth/accountMails';
 import type { LinkStore } from '@/auth/linkStore';
@@ -16,6 +16,7 @@ import type { LimitName, RateLimits } from '@/auth/rateLimits';
 import { REFRESH_TTL_SECONDS, type SessionStore } from '@/auth/sessionStore';
 import type { UserStore } from '@/auth/userStore';
 import type { GameStore } from '@/games/gameStore';
+import type { ReportStore } from '@/reportStore';
 
 export type AuthServices = {
   users: UserStore;
@@ -25,6 +26,7 @@ export type AuthServices = {
   limits: RateLimits;
   mails: AccountMails;
   games: GameStore;
+  reports: ReportStore;
 };
 
 const ACCESS_COOKIE = 'access';
@@ -42,6 +44,8 @@ const readCookie = (req: Request, name: string) => {
   const value = (req.cookies as Record<string, unknown>)[name];
   return typeof value === 'string' ? value : null;
 };
+
+export const offsetSchema = z.coerce.number().int().min(0).catch(0);
 
 export const readRefresh = (req: Request) => readCookie(req, REFRESH_COOKIE);
 
@@ -82,7 +86,7 @@ export const createHttpSession = ({ users, sessions, tokens, limits }: AuthServi
   const currentUser = async (req: Request): Promise<User | null> => {
     const token = readCookie(req, ACCESS_COOKIE);
     const userId = token && (await tokens.verify(token));
-    return userId ? users.get(userId) : null;
+    return userId ? users.getActive(userId) : null;
   };
 
   const isLimited = async (res: Response, name: LimitName, subject: string) => {

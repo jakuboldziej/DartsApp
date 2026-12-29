@@ -1,6 +1,8 @@
 import type { Locale } from '@dartsapp/shared';
 import type { SendMail } from '@/auth/mailer';
 
+const RESET_PATH = '/reset-password';
+
 const texts = {
   pl: {
     confirm: {
@@ -35,16 +37,22 @@ const texts = {
 } satisfies Record<Locale, unknown>;
 
 export const createAccountMails = (sendMail: SendMail, appUrl: string) => {
+  const linkTo = (path: string, token: string) => new URL(`${path}#${token}`, appUrl).href;
+
   const sendLink =
     (kind: 'confirm' | 'reset', path: string) => (to: string, token: string, locale: Locale) => {
       const { subject, text } = texts[locale][kind];
-      const link = new URL(`${path}#${token}`, appUrl).href;
-      return sendMail({ to, subject, text: `${text}\n\n${link}\n\n${texts[locale].ignore}` });
+      return sendMail({
+        to,
+        subject,
+        text: `${text}\n\n${linkTo(path, token)}\n\n${texts[locale].ignore}`,
+      });
     };
 
   return {
     sendConfirmation: sendLink('confirm', '/verify-email'),
-    sendReset: sendLink('reset', '/reset-password'),
+    sendReset: sendLink('reset', RESET_PATH),
+    resetLink: (token: string) => linkTo(RESET_PATH, token),
     sendChangeNotice: (to: string, locale: Locale) => sendMail({ to, ...texts[locale].changed }),
   };
 };

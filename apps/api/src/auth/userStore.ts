@@ -1,6 +1,7 @@
 import { hash, verify } from '@node-rs/argon2';
-import type { Credentials, Locale, Registration, User } from '@dartsapp/shared';
+import type { AdminUser, Credentials, Locale, Page, Registration, User } from '@dartsapp/shared';
 import { MongoServerError, ObjectId, type Db, type WithId } from 'mongodb';
+import { escapePattern } from '@/escapePattern';
 import { timestampedCollection, type Timestamps } from '@/timestamps';
 
 type UserDocument = Timestamps & {
@@ -9,17 +10,34 @@ type UserDocument = Timestamps & {
   passwordHash: string;
   emailVerifiedAt?: Date;
   locale?: Locale;
+  role?: 'admin';
+  blockedAt?: Date;
 };
 
 const DUPLICATE_KEY = 11000;
 const MAX_FOUND_NICKS = 5;
+const PAGE_SIZE = 20;
 
-const toUser = ({ _id, email, nick, emailVerifiedAt, locale }: WithId<UserDocument>): User => ({
+const toUser = ({
+  _id,
+  email,
+  nick,
+  emailVerifiedAt,
+  locale,
+  role,
+}: WithId<UserDocument>): User => ({
   id: _id.toHexString(),
   email,
   nick,
   isEmailVerified: emailVerifiedAt !== undefined,
   locale,
+  role,
+});
+
+const toAdminUser = (user: WithId<UserDocument>): AdminUser => ({
+  ...toUser(user),
+  createdAt: user.createdAt.toISOString(),
+  isBlocked: user.blockedAt !== undefined,
 });
 
 const NICK_COLLATION = { locale: 'pl', strength: 2 };
@@ -58,15 +76,36 @@ export const createUserStore = async (db: Db) => {
       return toUser(user);
     },
 
-    logIn: async ({ email, password }: Credentials): Promise<User | null> => {
+    logIn: async ({ email, password }: Credentials): Promise<User | 'account-blocked' | null> => {
       const user = await users.findOne({ email });
       const isValid = await verify(user?.passwordHash ?? unknownUserHash, password);
-      return user && isValid ? toUser(user) : null;
+      if (!user || !isValid) return null;
+      return user.blockedAt ? 'account-blocked' : toUser(user);
     },
 
     get: async (id: string): Promise<User | null> => {
       const user = await users.findOne({ _id: new ObjectId(id) });
       return user && toUser(user);
+    },
+
+    getActive: async (id: string): Promise<User | null> => {
+      const user = await users.findOne({ _id: new ObjectId(id), blockedAt: { $exists: false } });
+      return user && toUser(user);
+    },
+
+    find: async (id: string): Promise<User | null> => {
+      const user = ObjectId.isValid(id) && (await users.findOne({ _id: new ObjectId(id) }));
+      return user ? toUser(user) : null;
+    },
+
+    list: async (search: string, offset: number): Promise<Page<AdminUser>> => {
+      const pattern = new RegExp(escapePattern(search), 'i');
+      const filter = search ? { $or: [{ nick: pattern }, { email: pattern }] } : {};
+      const [found, total] = await Promise.all([
+        users.find(filter).sort({ createdAt: -1, _id: 1 }).skip(offset).limit(PAGE_SIZE).toArray(),
+        users.countDocuments(filter),
+      ]);
+      return { items: found.map(toAdminUser), total };
     },
 
     findByEmail: async (email: string): Promise<User | null> => {
@@ -98,6 +137,26 @@ export const createUserStore = async (db: Db) => {
     setPassword: async (id: string, password: string) => {
       const passwordHash = await hash(password);
       await users.updateOne({ _id: new ObjectId(id) }, { $set: { passwordHash } });
+    },
+
+    setEmail: async (id: string, email: string): Promise<'changed' | 'email-taken'> => {
+      try {
+        await users.updateOne(
+          { _id: new ObjectId(id), email: { $ne: email } },
+          { $set: { email }, $unset: { emailVerifiedAt: '' } },
+        );
+        return 'changed';
+      } catch (error) {
+        if (!isDuplicate(error)) throw error;
+        return 'email-taken';
+      }
+    },
+
+    setBlocked: async (id: string, isBlocked: boolean) => {
+      await users.updateOne(
+        { _id: new ObjectId(id) },
+        isBlocked ? { $set: { blockedAt: new Date() } } : { $unset: { blockedAt: '' } },
+      );
     },
 
     setLocale: async (id: string, locale: Locale) => {

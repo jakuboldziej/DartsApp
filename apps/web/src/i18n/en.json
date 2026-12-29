@@ -5,7 +5,8 @@
     "home": "Home",
     "play": "Play",
     "stats": "Stats",
-    "account": "Account"
+    "account": "Account",
+    "admin": "Admin"
   },
   "home": {
     "title": "Play 501 with friends",
@@ -212,7 +213,9 @@
       "invalid-input": "Invalid data. Open the link from the email again.",
       "no-session": "Log in again",
       "invalid-token": "This link is invalid or has expired. Ask for a new one.",
-      "too-many-attempts": "Too many attempts. Wait a moment and try again."
+      "too-many-attempts": "Too many attempts. Wait a moment and try again.",
+      "account-blocked": "This account is blocked",
+      "forbidden": "You are not allowed to do this"
     },
     "fields": {
       "email": "Email",
@@ -342,6 +345,51 @@
     "share": "Tap Share in the browser bar.",
     "addToHome": "Choose Add to Home Screen.",
     "logIn": "Open DartsApp from the new icon and log in again."
+  },
+  "report": {
+    "title": "Report a problem",
+    "text": "What does not work or is missing?",
+    "send": "Send report",
+    "sent": "Report sent. Thank you."
+  },
+  "admin": {
+    "title": "Admin panel",
+    "sections": "Panel sections",
+    "users": "Users",
+    "games": "Games",
+    "reports": "Reports",
+    "loading": "Loading…",
+    "failed": "The data could not be loaded. Try again.",
+    "searchLabel": "Nickname or email",
+    "search": "Search",
+    "found": "Accounts: {{users}}",
+    "noUsers": "There is no such account.",
+    "since": "Account since {{date}}",
+    "role": "Administrator",
+    "blocked": "Blocked",
+    "unverified": "Email not confirmed",
+    "manage": "Manage",
+    "manageUser": "Manage the account of {{nick}}",
+    "changeEmail": "Change email",
+    "emailChanged": "Address changed. Earlier links to this account no longer work.",
+    "passwordLink": "Link to set a password",
+    "passwordLinkHint": "Send the link to the account owner. It works once, for 24 hours. Anyone who has it can set the password.",
+    "createPasswordLink": "Create a password link",
+    "block": "Block account",
+    "unblock": "Unblock account",
+    "blockHint": "Blocking logs the user out on all devices and prevents logging in.",
+    "deleteTitle": "Delete the account of {{nick}}?",
+    "deleteHint": "The email, nickname, password and reports will be removed, as well as games with no other account. This cannot be undone.",
+    "liveGames": "Games in progress",
+    "finishedGames": "Finished games",
+    "refresh": "Refresh",
+    "noLiveGames": "Nobody is playing right now.",
+    "noGames": "There are no saved games yet.",
+    "gameMissing": "There is no such game.",
+    "noReports": "There are no reports.",
+    "resolved": "Resolved",
+    "resolve": "Mark as resolved",
+    "reopen": "Reopen"
   },
   "cancel": "Cancel"
 }

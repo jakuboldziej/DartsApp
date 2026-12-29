@@ -1,8 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { Layout } from '@/components/Layout';
+import { RequireAdmin } from '@/components/RequireAdmin';
 import { RequireAuth } from '@/components/RequireAuth';
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from '@/pages/AccountLinkPages';
 import { AccountPage } from '@/pages/AccountPage';
+import { AdminPage } from '@/pages/AdminPage';
 import { AuthPage } from '@/pages/AuthPage';
 import { GameDetailsPage } from '@/pages/GameDetailsPage';
 import { GamePage } from '@/pages/GamePage';
@@ -36,12 +38,18 @@ export const App = () => (
         path='stats'
         element={<RequireAuth>{(user) => <StatsPage user={user} />}</RequireAuth>}
       />
-      <Route path='shared/:id' element={<GameDetailsPage isShared />} />
+      <Route path='shared/:id' element={<GameDetailsPage source='shared' />} />
       <Route path='stats/:id' element={<RequireAuth>{() => <GameDetailsPage />}</RequireAuth>} />
       <Route
         path='account'
         element={<RequireAuth>{(user) => <AccountPage user={user} />}</RequireAuth>}
       />
+      <Route path='admin' element={<RequireAdmin />}>
+        <Route index element={<AdminPage view='users' />} />
+        <Route path='games' element={<AdminPage view='games' />} />
+        <Route path='games/:id' element={<GameDetailsPage source='admin' />} />
+        <Route path='reports' element={<AdminPage view='reports' />} />
+      </Route>
       <Route path='*' element={<Navigate to='/' replace />} />
     </Route>
   </Routes>

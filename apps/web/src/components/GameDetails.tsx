@@ -227,13 +227,7 @@ export const MatchDetails = ({
   );
 };
 
-export const GameDetails = ({
-  game,
-  isShared = false,
-}: {
-  game: SavedGame;
-  isShared?: boolean;
-}) => {
+export const GameDetails = ({ game, canShare = true }: { game: SavedGame; canShare?: boolean }) => {
   const { t, i18n } = useTranslation();
   const [isReplayOpen, setIsReplayOpen] = useState(false);
   const { settings, sides, sets, finishedAt } = game;
@@ -270,7 +264,7 @@ export const GameDetails = ({
             <MatchReplay match={game} />
           </MatchDialog>
         )}
-        {!isShared && <ShareResult game={game} gameId={game.id} />}
+        {canShare && <ShareResult game={game} gameId={game.id} />}
       </div>
 
       <MatchDetails game={game} />

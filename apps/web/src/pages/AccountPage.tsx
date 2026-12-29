@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { AuthForm } from '@/components/AuthForm';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { ReportForm } from '@/components/ReportForm';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/lib/auth';
@@ -76,6 +77,13 @@ export const AccountPage = ({ user }: { user: User }) => {
               doneText={t('auth.changeEmailSent')}
               onSend={(values) => send('change-email', values)}
             />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className='flex flex-col gap-4'>
+            <h2 className='text-lg font-semibold'>{t('report.title')}</h2>
+            <ReportForm />
           </CardContent>
         </Card>
 

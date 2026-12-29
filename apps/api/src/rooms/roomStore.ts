@@ -10,6 +10,7 @@ import {
 
 const TTL_SECONDS = 24 * 60 * 60;
 const MAX_CODE_ATTEMPTS = 5;
+const SCAN_BATCH = 500;
 
 const SAVE_IF_VERSION = `
 local version = redis.call('HGET', KEYS[1], 'version') or '0'
@@ -26,6 +27,7 @@ return redis.call('DEL', KEYS[1])
 
 type RedisCommands = {
   hGet: (key: string, field: string) => Promise<string | null>;
+  scanIterator: (options: { MATCH: string; COUNT: number }) => AsyncIterable<string[]>;
   eval: (script: string, options: { keys: string[]; arguments: string[] }) => Promise<unknown>;
 };
 
@@ -50,6 +52,11 @@ export const createRoomStore = (redis: RedisCommands) => {
     return saved === 1;
   };
 
+  const read = async (key: string): Promise<Room | null> => {
+    const stored = await redis.hGet(key, 'room');
+    return stored ? roomSchema.parse(JSON.parse(stored)) : null;
+  };
+
   return {
     save,
 
@@ -61,9 +68,16 @@ export const createRoomStore = (redis: RedisCommands) => {
       return removed === 1;
     },
 
-    get: async (code: string): Promise<Room | null> => {
-      const stored = await redis.hGet(keyOf(code), 'room');
-      return stored ? roomSchema.parse(JSON.parse(stored)) : null;
+    get: (code: string) => read(keyOf(code)),
+
+    list: async (): Promise<Room[]> => {
+      const keys = new Set<string>();
+      const pattern = keyOf('?'.repeat(ROOM_CODE_LENGTH));
+      for await (const batch of redis.scanIterator({ MATCH: pattern, COUNT: SCAN_BATCH })) {
+        for (const key of batch) keys.add(key);
+      }
+      const rooms = await Promise.all([...keys].map(read));
+      return rooms.filter((room) => room !== null);
     },
 
     create: async (match: Match, ownerId?: string): Promise<Room> => {

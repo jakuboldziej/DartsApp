@@ -7,7 +7,9 @@ import { useNumberFormat } from '@/lib/useNumberFormat';
 
 const outShortcuts = { straight: 'SO', double: 'DO', master: 'MO' };
 
-export const GameList = ({ games, userId }: { games: Game[]; userId: string }) => {
+type GameListProps = { games: Game[]; userId?: string; basePath?: string };
+
+export const GameList = ({ games, userId, basePath = '/stats' }: GameListProps) => {
   const { t, i18n } = useTranslation();
   const average = useNumberFormat(1);
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
@@ -26,7 +28,7 @@ export const GameList = ({ games, userId }: { games: Game[]; userId: string }) =
               <CardContent className='flex flex-col gap-3'>
                 <div className='flex flex-wrap justify-between gap-x-4 text-sm text-muted-foreground'>
                   <Link
-                    to={`/stats/${id}`}
+                    to={`${basePath}/${id}`}
                     title={`${settings.doubleIn ? 'double in, ' : ''}${settings.out} out`}
                     className='inline-flex items-center gap-1 after:absolute after:inset-0 after:rounded-2xl'
                   >
@@ -37,9 +39,11 @@ export const GameList = ({ games, userId }: { games: Game[]; userId: string }) =
                   {isTraining(game) ? (
                     <b className='text-foreground'>{t('stats.training')}</b>
                   ) : (
-                    <b className={isWon ? 'text-primary' : 'text-destructive'}>
-                      {t(isWon ? 'stats.won' : 'stats.lost')}
-                    </b>
+                    userId && (
+                      <b className={isWon ? 'text-primary' : 'text-destructive'}>
+                        {t(isWon ? 'stats.won' : 'stats.lost')}
+                      </b>
+                    )
                   )}
                 </div>
                 <ol className='flex flex-col gap-1.5'>
