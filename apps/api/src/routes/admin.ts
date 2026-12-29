@@ -97,6 +97,10 @@ export const createAdminRouter = (rooms: RoomStore, services: AuthServices) => {
     res.json(await games.listAll(offsetSchema.parse(req.query.offset)));
   });
 
+  router.post('/games/recalculate', async (req, res) => {
+    res.json(await games.recalculate(req.log));
+  });
+
   router.get('/games/live', async (_req, res) => {
     const live = (await rooms.list())
       .filter(isRoomPlaying)

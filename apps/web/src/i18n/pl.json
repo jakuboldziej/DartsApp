@@ -389,7 +389,12 @@
     "noReports": "Nie ma zgłoszeń.",
     "resolved": "Załatwione",
     "resolve": "Oznacz jako załatwione",
-    "reopen": "Otwórz ponownie"
+    "reopen": "Otwórz ponownie",
+    "recalculate": "Przelicz statystyki",
+    "recalculating": "Przeliczam…",
+    "recalculateHint": "Liczy wyniki gier od nowa z zapisanych rzutów i poprawia te, które się nie zgadzają. Gry bez rzutów zostają bez zmian.",
+    "recalculated": "Sprawdzone gry: {{checked}}. Poprawione: {{corrected}}, bez zapisanych rzutów: {{withoutThrows}}, z błędem: {{failed}}.",
+    "recalculateFailed": "Nie udało się przeliczyć statystyk. Spróbuj ponownie."
   },
   "cancel": "Anuluj"
 }

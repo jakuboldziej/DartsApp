@@ -12,12 +12,15 @@ import {
   type Page,
   type Player,
   type PlayerStats,
+  type Recalculation,
   type Room,
   type User,
 } from '@dartsapp/shared';
 import type { Db, Filter } from 'mongodb';
+import type { Logger } from 'pino';
 import type { UserStore } from '@/auth/userStore';
 import { escapePattern } from '@/escapePattern';
+import { hasSameResults, recalculateSides } from '@/games/recalculate';
 import { timestampedCollection, type Timestamps } from '@/timestamps';
 
 export type GameDocument = Timestamps & {
@@ -90,6 +93,26 @@ export const createGameStore = async (db: Db, users: UserStore) => {
     return game && { ...toGame(game), sets: game.sets ?? [] };
   };
 
+  const recalculateGame = async (
+    { _id, updatedAt, settings, sides, sets }: GameDocument,
+    log: Logger,
+  ): Promise<'correct' | 'corrected' | 'withoutThrows' | 'failed'> => {
+    if (!sets?.length) return 'withoutThrows';
+    try {
+      const recalculated = recalculateSides({ settings, sides, sets });
+      if (hasSameResults(recalculated, sides)) return 'correct';
+      const { matchedCount } = await games.updateOne(
+        { _id, updatedAt },
+        { $set: { sides: recalculated } },
+      );
+      if (matchedCount === 1) return 'corrected';
+      log.warn({ gameId: _id }, 'Game changed during recalculation');
+    } catch (err) {
+      log.warn({ err, gameId: _id }, 'Game was not recalculated');
+    }
+    return 'failed';
+  };
+
   return {
     record: async (before: Room, after: Room) => {
       if (isRecorded(before) === isRecorded(after)) return;
@@ -134,6 +157,14 @@ export const createGameStore = async (db: Db, users: UserStore) => {
         .sort({ finishedAt: -1 })
         .toArray();
       return playerStats(found, userId);
+    },
+
+    recalculate: async (log: Logger): Promise<Recalculation> => {
+      const counts = { correct: 0, corrected: 0, withoutThrows: 0, failed: 0 };
+      for await (const game of games.find()) counts[await recalculateGame(game, log)] += 1;
+      const { correct, corrected, withoutThrows, failed } = counts;
+      const checked = correct + corrected + withoutThrows + failed;
+      return { checked, corrected, withoutThrows, failed };
     },
 
     linkGuest: async (fromUserId: string, name: string, { id, nick }: User): Promise<number> => {

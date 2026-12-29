@@ -2,6 +2,7 @@ import {
   adminGamesSchema,
   adminUsersSchema,
   liveGameSchema,
+  recalculationSchema,
   reportsSchema,
   type AdminUser,
   type LiveGame,
@@ -32,6 +33,9 @@ export const fetchLiveGames = async (): Promise<Page<LiveGame>> => {
   );
   return { items: games, total: games.length };
 };
+
+export const recalculateGames = async () =>
+  parse(await post('/api/admin/games/recalculate', {}), recalculationSchema);
 
 export const fetchReports = (offset: number) =>
   read(`/api/admin/reports?offset=${offset}`, reportsSchema);

@@ -89,7 +89,7 @@ Błędy wdrożenia pokazuje `journalctl -t dartsapp`. Ręczna aktualizacja z wł
 
 ## Panel administratora
 
-Panel jest pod adresem `/admin` i widzą go tylko konta z rolą administratora. Pokazuje użytkowników (wyszukiwanie, blokada, zmiana adresu e-mail, link do ustawienia hasła, usunięcie konta), trwające i zakończone gry oraz zgłoszenia wysłane ze strony „Konto”. Rolę nadaje się w bazie, w `mongosh`:
+Panel jest pod adresem `/admin` i widzą go tylko konta z rolą administratora. Pokazuje użytkowników (wyszukiwanie, blokada, zmiana adresu e-mail, link do ustawienia hasła, usunięcie konta), trwające i zakończone gry (z przeliczaniem wyników z zapisanych rzutów) oraz zgłoszenia wysłane ze strony „Konto”. Rolę nadaje się w bazie, w `mongosh`:
 
 ```js
 db.users.updateOne({ email: 'adres@example.com' }, { $set: { role: 'admin' } });

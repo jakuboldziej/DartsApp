@@ -389,7 +389,12 @@
     "noReports": "There are no reports.",
     "resolved": "Resolved",
     "resolve": "Mark as resolved",
-    "reopen": "Reopen"
+    "reopen": "Reopen",
+    "recalculate": "Recalculate stats",
+    "recalculating": "Recalculating…",
+    "recalculateHint": "Works out game results again from the saved throws and corrects those that differ. Games without throws stay as they are.",
+    "recalculated": "Games checked: {{checked}}. Corrected: {{corrected}}, without saved throws: {{withoutThrows}}, with errors: {{failed}}.",
+    "recalculateFailed": "The stats could not be recalculated. Try again."
   },
   "cancel": "Cancel"
 }

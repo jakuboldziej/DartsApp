@@ -1,13 +1,14 @@
-import type { LiveGame } from '@dartsapp/shared';
+import type { LiveGame, Recalculation } from '@dartsapp/shared';
 import { ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PagedList } from '@/components/admin/PagedList';
 import { GameList } from '@/components/GameList';
+import { Alert, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { fetchAllGames, fetchLiveGames } from '@/lib/admin';
+import { fetchAllGames, fetchLiveGames, recalculateGames } from '@/lib/admin';
 import { usePages } from '@/lib/usePages';
 
 const LiveGameCard = ({ game }: { game: LiveGame }) => {
@@ -50,10 +51,61 @@ const LiveGames = () => {
   );
 };
 
+const FinishedGames = () => {
+  const { t } = useTranslation();
+  const pages = usePages(fetchAllGames);
+
+  return (
+    <PagedList pages={pages} empty={t('admin.noGames')}>
+      {(games) => <GameList games={games} basePath='/admin/games' />}
+    </PagedList>
+  );
+};
+
+type RecalculateProps = { onCorrected: () => void };
+
+const Recalculate = ({ onCorrected }: RecalculateProps) => {
+  const { t } = useTranslation();
+  const [result, setResult] = useState<Recalculation | null>(null);
+  const [isRunning, setIsRunning] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
+
+  const recalculate = async () => {
+    setIsRunning(true);
+    setHasFailed(false);
+    setResult(null);
+    try {
+      const recalculated = await recalculateGames();
+      setResult(recalculated);
+      if (recalculated.corrected > 0) onCorrected();
+    } catch {
+      setHasFailed(true);
+    }
+    setIsRunning(false);
+  };
+
+  return (
+    <div className='flex flex-col gap-3'>
+      <p className='text-sm text-muted-foreground'>{t('admin.recalculateHint')}</p>
+      <Button variant='secondary' disabled={isRunning} onClick={() => void recalculate()}>
+        {t(isRunning ? 'admin.recalculating' : 'admin.recalculate')}
+      </Button>
+      <p role='status' className='text-sm font-semibold text-primary empty:hidden'>
+        {result && t('admin.recalculated', result)}
+      </p>
+      {hasFailed && (
+        <Alert variant='destructive'>
+          <AlertTitle>{t('admin.recalculateFailed')}</AlertTitle>
+        </Alert>
+      )}
+    </div>
+  );
+};
+
 export const AllGames = () => {
   const { t } = useTranslation();
   const [refreshes, setRefreshes] = useState(0);
-  const pages = usePages(fetchAllGames);
+  const [corrections, setCorrections] = useState(0);
 
   return (
     <div className='grid grid-cols-1 gap-5 xl:grid-cols-2 xl:items-start'>
@@ -75,9 +127,12 @@ export const AllGames = () => {
         <h2 className='flex min-h-12 items-center text-lg font-semibold'>
           {t('admin.finishedGames')}
         </h2>
-        <PagedList pages={pages} empty={t('admin.noGames')}>
-          {(games) => <GameList games={games} basePath='/admin/games' />}
-        </PagedList>
+        <Recalculate
+          onCorrected={() => {
+            setCorrections(corrections + 1);
+          }}
+        />
+        <FinishedGames key={corrections} />
       </section>
     </div>
   );

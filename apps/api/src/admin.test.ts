@@ -1,5 +1,14 @@
 import type { AddressInfo } from 'node:net';
-import type { AdminUser, Game, LiveGame, Page, Report, RoomAction } from '@dartsapp/shared';
+import type {
+  AdminUser,
+  Game,
+  GameDetails,
+  LiveGame,
+  Page,
+  Recalculation,
+  Report,
+  RoomAction,
+} from '@dartsapp/shared';
 import { MongoClient } from 'mongodb';
 import { io } from 'socket.io-client';
 import request from 'supertest';
@@ -76,6 +85,7 @@ test.each([
   ['get', '/games'],
   ['get', '/games/live'],
   ['get', '/games/any'],
+  ['post', '/games/recalculate'],
   ['get', '/reports'],
   ['post', '/users/any/email'],
   ['post', '/users/any/block'],
@@ -232,4 +242,52 @@ test('the admin sees a game while it is played and after it ends', async () => {
   const opened = await admin.client.get(`/api/admin/games/${saved?.id ?? ''}`);
   expect(opened.body).toMatchObject({ game: { id: saved?.id, sets: [{}] } });
   expect((await admin.client.get('/api/admin/games/none')).status).toBe(404);
+});
+
+test('recalculation restores results from throws and leaves other games alone', async () => {
+  const user = await signUp();
+  const games = mongo.db().collection<{ _id: string; sides: object[] }>('games');
+  const turn = (playerId: string, total: number, dartCount = 3) => ({ playerId, total, dartCount });
+  const sets = [
+    {
+      legs: [
+        {
+          turns: [turn('0', 180), turn('1', 60), turn('0', 81), turn('1', 45), turn('0', 40, 2)],
+        },
+      ],
+    },
+  ];
+  const wrong = { points: 1, darts: 1, bestTurn: 1, checkout: 0 };
+  const sides = [
+    { ...wrong, place: 2, players: [{ id: '0', name: user.nick, userId: user.id }] },
+    { ...wrong, place: 1, players: [{ id: '1', name: 'Gość' }] },
+  ];
+  const now = new Date();
+  const game = { finishedAt: now, createdAt: now, updatedAt: now, settings, sides };
+  const [wrongId, oldId, brokenId] = ['wrong', 'old', 'broken'].map((name) => `${name}-${run}`) as [
+    string,
+    string,
+    string,
+  ];
+  await games.insertMany([
+    { ...game, _id: wrongId, sets },
+    { ...game, _id: oldId },
+    { ...game, _id: brokenId, sets: [{ legs: [{ turns: [turn('0', 180)] }] }] },
+  ] as never[]);
+  const recalculate = async () =>
+    (await admin.client.post('/api/admin/games/recalculate')).body as Recalculation;
+  const open = async (id: string) =>
+    ((await admin.client.get(`/api/admin/games/${id}`)).body as { game: GameDetails }).game;
+
+  expect(await recalculate()).toMatchObject({ corrected: 1, withoutThrows: 1, failed: 1 });
+  expect((await open(wrongId)).sides).toEqual([
+    { ...sides[0], place: 1, points: 301, darts: 8, bestTurn: 180, checkout: 40 },
+    { ...sides[1], place: 2, points: 105, darts: 6, bestTurn: 60, checkout: 0 },
+  ]);
+  expect((await open(oldId)).sides).toEqual(sides);
+  expect((await open(brokenId)).sides).toEqual(sides);
+  expect((await user.client.get('/api/games/stats')).body).toMatchObject({
+    stats: { games: 3, wins: 1, bestTurn: 180, bestCheckout: 40 },
+  });
+  expect(await recalculate()).toMatchObject({ corrected: 0, withoutThrows: 1, failed: 1 });
 });
