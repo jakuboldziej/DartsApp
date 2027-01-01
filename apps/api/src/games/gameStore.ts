@@ -48,6 +48,11 @@ const toGame = ({
   sides,
 });
 
+const toDetails = (game: GameDocument): GameDetails => ({
+  ...toGame(game),
+  sets: game.sets ?? [],
+});
+
 export const createGameStore = async (db: Db, users: UserStore) => {
   const games = await timestampedCollection<GameDocument>(db, 'games', 'finishedAt');
   await games.createIndex({ 'sides.players.userId': 1, finishedAt: -1 }, {}, {});
@@ -90,7 +95,7 @@ export const createGameStore = async (db: Db, users: UserStore) => {
 
   const findDetails = async (filter: Filter<GameDocument>): Promise<GameDetails | null> => {
     const game = await games.findOne(filter);
-    return game && { ...toGame(game), sets: game.sets ?? [] };
+    return game && toDetails(game);
   };
 
   const recalculateGame = async (
@@ -148,15 +153,15 @@ export const createGameStore = async (db: Db, users: UserStore) => {
         ...side,
         players: side.players.map(({ id, name }) => ({ id, name })),
       }));
-      return { ...toGame({ ...game, _id: shareToken, sides }), sets: game.sets ?? [] };
+      return toDetails({ ...game, _id: shareToken, sides });
     },
 
     stats: async (userId: string): Promise<PlayerStats> => {
       const found = await games
-        .find({ 'sides.players.userId': userId }, { projection: { sides: 1 } })
+        .find({ 'sides.players.userId': userId })
         .sort({ finishedAt: -1 })
         .toArray();
-      return playerStats(found, userId);
+      return playerStats(found.map(toDetails), userId);
     },
 
     recalculate: async (log: Logger): Promise<Recalculation> => {

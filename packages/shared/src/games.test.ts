@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { gameSides, playerStats } from './games';
 import type { Match, Turn } from './match';
 
+const finishedAt = '2026-12-22T12:00:00.000Z';
 const total = (playerId: string, points: number, dartCount = 3): Turn => ({
   playerId,
   total: points,
@@ -51,7 +52,7 @@ test('without a podium the losers share second place and do not beat each other'
   const saved = gameSides(winnerOnly);
 
   expect(saved.map(({ place }) => place)).toEqual([1, 2, 2]);
-  expect(playerStats([{ sides: saved }], 'user-b')).toMatchObject({
+  expect(playerStats([{ ...winnerOnly, finishedAt, sides: saved }], 'user-b')).toMatchObject({
     wins: 0,
     rivals: [
       { name: 'a', games: 1, wins: 0, losses: 1 },
@@ -70,23 +71,42 @@ test('player stats compare places with each rival and keep training apart', () =
     checkout: 0,
   };
   const training = { ...guest, players: sides[1]?.players ?? [], place: 1, points: 301, darts: 9 };
+  const older = '2026-12-20T12:00:00.000Z';
+  const withoutThrows = { settings: match.settings, sets: [] };
+  const average = (205 / 9) * 3;
   const games = [
-    { sides },
-    { sides: [...sides, { ...guest, place: 3 }] },
-    { sides: [{ ...training, bestTurn: 180, checkout: 121 }] },
+    { ...match, finishedAt, sides },
+    { ...withoutThrows, finishedAt: older, sides: [...sides, { ...guest, place: 3 }] },
+    { ...withoutThrows, finishedAt, sides: [{ ...training, bestTurn: 180, checkout: 121 }] },
   ];
 
   expect(playerStats(games, 'user-b')).toEqual({
     games: 2,
     wins: 0,
-    average: (205 / 9) * 3,
+    average,
     bestTurn: 100,
     bestCheckout: 0,
+    firstNineAverage: average,
+    tons: { from100: 1, from140: 0, max: 0 },
+    checkouts: { hit: 0, tried: 0 },
+    trend: [
+      { finishedAt: older, average },
+      { finishedAt, average },
+    ],
     rivals: [
       { name: 'a', isGuest: false, games: 2, wins: 0, losses: 2 },
       { name: 'Gość', isGuest: true, games: 1, wins: 1, losses: 0 },
     ],
-    training: { games: 1, average: (301 / 9) * 3, bestTurn: 180, bestCheckout: 121 },
+    training: {
+      games: 1,
+      average: (301 / 9) * 3,
+      bestTurn: 180,
+      bestCheckout: 121,
+      firstNineAverage: 0,
+      tons: { from100: 0, from140: 0, max: 0 },
+      checkouts: { hit: 0, tried: 0 },
+      trend: [{ finishedAt, average: (301 / 9) * 3 }],
+    },
   });
   expect(playerStats(games, 'nobody')).toMatchObject({ games: 0, average: 0, rivals: [] });
 });

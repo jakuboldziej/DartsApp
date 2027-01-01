@@ -111,6 +111,8 @@ test('a finished game counts for every player whose nick was entered', async () 
     games: 1,
     wins: 1,
     rivals: [{ name: bartek.nick, games: 1, wins: 1 }],
+    tons: { from100: 0, from140: 0, max: 1 },
+    trend: [{ average: (301 / 8) * 3 }],
   });
 });
 

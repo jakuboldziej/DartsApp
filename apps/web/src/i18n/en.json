@@ -255,6 +255,8 @@
     "average": "3-dart average",
     "bestTurn": "Best turn",
     "bestCheckout": "Highest checkout",
+    "tons": "100+ / 140+ / 180 turns",
+    "trend": "Average in the last {{games}} games",
     "rivals": "Record against rivals",
     "history": "Game history",
     "won": "Won",

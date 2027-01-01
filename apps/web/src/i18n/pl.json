@@ -255,6 +255,8 @@
     "average": "Średnia z 3 lotek",
     "bestTurn": "Najlepsza tura",
     "bestCheckout": "Najwyższe zamknięcie",
+    "tons": "Tury 100+ / 140+ / 180",
+    "trend": "Średnia w ostatnich {{games}} grach",
     "rivals": "Bilans z rywalami",
     "history": "Historia gier",
     "won": "Wygrana",

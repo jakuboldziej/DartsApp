@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { suggestCheckout } from './checkouts';
 import type { Match, Turn } from './match';
 import { threeDartAverage } from './stats';
@@ -15,11 +16,17 @@ export type PlayedTurn = X01TurnResult & {
 
 export type PlayedLeg = { set: number; leg: number; turns: PlayedTurn[]; winner: number };
 
-export type SideDetails = {
-  firstNineAverage: number;
-  tons: { from100: number; from140: number; max: number };
-  checkouts: { hit: number; tried: number };
-};
+const countSchema = z.int().min(0);
+
+export const sideDetailsSchema = z.object({
+  firstNineAverage: z.number(),
+  tons: z.object({ from100: countSchema, from140: countSchema, max: countSchema }),
+  checkouts: z.object({ hit: countSchema, tried: countSchema }),
+});
+
+export type SideDetails = z.infer<typeof sideDetailsSchema>;
+
+export type SideLeg = { turns: PlayedTurn[]; settings: Match['settings'] };
 
 export const playedLegs = ({ sides, sets, settings }: Match): PlayedLeg[] =>
   sets.flatMap(({ legs }, set) =>
@@ -52,26 +59,32 @@ const checkoutTries = ({ turn, before }: PlayedTurn, settings: Match['settings']
   }).length;
 };
 
-export const sideDetails = (match: Match): SideDetails[] => {
-  const legs = playedLegs(match);
+export const sideLegs = (match: Match, side: number): SideLeg[] =>
+  playedLegs(match).map(({ turns }) => ({
+    turns: turns.filter((turn) => turn.side === side),
+    settings: match.settings,
+  }));
 
-  return match.sides.map((_, side) => {
-    const turnsByLeg = legs.map(({ turns }) => turns.filter((turn) => turn.side === side));
-    const turns = turnsByLeg.flat();
-    const countBetween = (from: number, to: number) =>
-      turns.filter(({ points }) => points >= from && points < to).length;
+export const detailsOf = (legs: SideLeg[]): SideDetails => {
+  const turns = legs.flatMap((leg) => leg.turns);
+  const countBetween = (from: number, to: number) =>
+    turns.filter(({ points }) => points >= from && points < to).length;
 
-    return {
-      firstNineAverage: averageOf(turnsByLeg.flatMap((own) => own.slice(0, TURNS_IN_FIRST_NINE))),
-      tons: {
-        from100: countBetween(100, 140),
-        from140: countBetween(140, 180),
-        max: countBetween(180, 181),
-      },
-      checkouts: {
-        hit: turns.filter(({ turn, result }) => 'darts' in turn && result === 'won').length,
-        tried: turns.reduce((sum, turn) => sum + checkoutTries(turn, match.settings), 0),
-      },
-    };
-  });
+  return {
+    firstNineAverage: averageOf(legs.flatMap((leg) => leg.turns.slice(0, TURNS_IN_FIRST_NINE))),
+    tons: {
+      from100: countBetween(100, 140),
+      from140: countBetween(140, 180),
+      max: countBetween(180, 181),
+    },
+    checkouts: {
+      hit: turns.filter(({ turn, result }) => 'darts' in turn && result === 'won').length,
+      tried: legs
+        .flatMap((leg) => leg.turns.map((turn) => checkoutTries(turn, leg.settings)))
+        .reduce((sum, tries) => sum + tries, 0),
+    },
+  };
 };
+
+export const sideDetails = (match: Match): SideDetails[] =>
+  match.sides.map((_, side) => detailsOf(sideLegs(match, side)));

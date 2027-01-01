@@ -115,8 +115,21 @@ test('the summary and history show results from the point of view of the player'
           average: 50.14,
           bestTurn: 140,
           bestCheckout: 0,
+          firstNineAverage: 58.3,
+          tons: { from100: 12, from140: 3, max: 1 },
+          checkouts: { hit: 1, tried: 4 },
+          trend: [],
           rivals: [{ name: 'Bartek', isGuest: true, games: 4, wins: 3, losses: 1 }],
-          training: { games: 7, average: 61.24, bestTurn: 180, bestCheckout: 0 },
+          training: {
+            games: 7,
+            average: 61.24,
+            bestTurn: 180,
+            bestCheckout: 0,
+            firstNineAverage: 0,
+            tons: { from100: 0, from140: 0, max: 0 },
+            checkouts: { hit: 0, tried: 0 },
+            trend: [],
+          },
         }}
       />
       <GameList
@@ -143,6 +156,9 @@ test('the summary and history show results from the point of view of the player'
   );
 
   expect(page).toContain('3 (75%)');
+  expect(page).toContain('58,3');
+  expect(page).toContain('>25%<');
+  expect(page).toContain('12 / 3 / 1');
   expect(page).toContain('3 : 1');
   expect(page).toContain(pl.guestGames.give);
   expect(page).toContain('50,1');
